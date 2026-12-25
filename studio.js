@@ -8,7 +8,6 @@ const POTONGAN = [
 ];
 const wadah = document.getElementById("huruf");
 const rapikan = document.getElementById("rapikan");
-const petunjuk = document.getElementById("petunjuk");
 let lapis = 1;
 
 for (const [nama, warna, lebar, miring, jalur] of POTONGAN) {
@@ -27,7 +26,6 @@ for (const [nama, warna, lebar, miring, jalur] of POTONGAN) {
     b.style.setProperty("--x", x + "px");
     b.style.setProperty("--y", y + "px");
     rapikan.hidden = false;
-    petunjuk.hidden = true;
   };
   b.addEventListener("pointerdown", (e) => {
     wadah.classList.remove("pulang");
@@ -54,7 +52,6 @@ const pulangSemua = () => {
   wadah.classList.add("pulang");
   for (const b of wadah.children) b.pulang();
   rapikan.hidden = true;
-  petunjuk.hidden = false;
 };
 rapikan.addEventListener("click", pulangSemua);
 let lebarLayar = innerWidth;
@@ -65,7 +62,7 @@ const labelWaktu = () => {
   const siang = document.body.classList.contains("siang");
   waktu.setAttribute("aria-label", siang ? "Ubah jadi malam" : "Ubah jadi siang");
   document.querySelector("meta[name=theme-color]").content = siang ? "#2370c2" : "#1c2052";
-  petunjuk.textContent = `Geser hurufnya, klik ${siang ? "matahari" : "bulan"} dan warungnya, angkat gunungnya.`;
+  document.getElementById("iklan").textContent = `Klik ${siang ? "matahari" : "bulan"} dan warungnya.`;
 };
 labelWaktu();
 waktu.addEventListener("click", () => { document.body.classList.toggle("siang"); labelWaktu(); });
@@ -90,7 +87,7 @@ const bicara = (teks, i, lama) => {
   balon.textContent = teks;
   balon.hidden = false;
   // acuan = titik kaki tokoh, supaya tidak ikut bergerak saat tokohnya melompat
-  const m = tokoh[i].parentNode.getScreenCTM(), a = meja.getBoundingClientRect();
+  const m = (i.nodeType ? i : tokoh[i].parentNode).getScreenCTM(), a = meja.getBoundingClientRect();
   const x = m.e, y = m.f - 185 * m.a, w = balon.offsetWidth;
   const kiri = Math.min(Math.max(16, x - w / 2), document.documentElement.clientWidth - w - 16);
   balon.style.left = kiri - a.left + "px";
@@ -163,6 +160,54 @@ document.querySelectorAll(".gunung").forEach((g, i) => {
     if (!sibuk && !awal) angkatSendiri();
   });
 });
+
+// papan reklame: di kiri warung; di layar sempit naik ke atap warung
+const reklame = document.getElementById("reklame"), anak = document.getElementById("anak");
+const papan = document.getElementById("papan"), stiker = document.getElementById("stiker"), ucapPapan = document.getElementById("ucapPapan");
+const pasangReklame = () => {
+  const kiri = 800 - document.documentElement.clientWidth / 2 / (tanah.getBoundingClientRect().height / 330);
+  const x = Math.max(465, kiri + 146), atap = x > 540;
+  reklame.classList.toggle("atap", atap);
+  reklame.setAttribute("transform", atap ? "translate(850 549) scale(.72) translate(-172 -622)" : `translate(${x} 872) scale(.72) translate(-172 -872)`);
+  // papan berdiri menutupi gunung kedua, jadi anak gunung mengintip dari atas papan
+  const rubuh = reklame.classList.contains("rubuh"), tertutup = !rubuh && !atap;
+  anak.setAttribute("transform", tertutup ? `translate(${x} 660)` : "translate(440 726)");
+  ucapPapan.setAttribute("transform", `translate(172 ${730 + (rubuh ? (atap ? 300 : 155) - 20 : 0)})`);
+};
+pasangReklame();
+addEventListener("resize", pasangReklame);
+
+// papan bisa dirubuhkan (klik atau dorong), klik lagi supaya berdiri
+const RUBUH = ["WOI! PAPANNYA BELUM LUNAS!", "Rubuh lagi?! Tukangnya baru pulang!", "Ya sudah, iklannya di tanah saja."];
+let kaliRubuh = 0, papanSibuk = false, dorong = null;
+const senggol = (arah) => {
+  if (papanSibuk) return;
+  papanSibuk = true;
+  const rubuh = reklame.classList.toggle("rubuh");
+  papan.setAttribute("aria-pressed", rubuh);
+  if (rubuh) reklame.style.setProperty("--arah", arah);
+  balon.hidden = true;
+  setTimeout(() => {
+    pasangReklame();
+    stiker.textContent = rubuh ? "DISKON" : "GRATIS";
+    if (rubuh) {
+      tanah.classList.add("gempa");
+      setTimeout(() => tanah.classList.remove("gempa"), 420);
+    }
+    bicara(rubuh ? RUBUH[kaliRubuh++ % RUBUH.length] : "Nah, tegak lagi. Awas kalau diulang.", ucapPapan, 2600);
+  }, rubuh ? 650 : 500);
+  setTimeout(() => (papanSibuk = false), 950);
+};
+papan.addEventListener("pointerdown", (e) => { dorong = e.clientX; papan.setPointerCapture(e.pointerId); });
+papan.addEventListener("pointercancel", () => (dorong = null));
+papan.addEventListener("pointerup", (e) => {
+  if (dorong === null) return;
+  const dx = e.clientX - dorong, r = papan.getBoundingClientRect();
+  dorong = null;
+  // didorong: ikut arah dorongan; diklik: jatuh menjauhi sisi yang diklik
+  senggol((Math.abs(dx) > 6 ? dx > 0 : e.clientX < r.left + r.width / 2) ? 1 : -1);
+});
+papan.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); senggol(1); } });
 
 const daftar = document.getElementById("daftar");
 if (!PROJECT.length) {
