@@ -3,7 +3,7 @@ import * as T from '../pustaka/three.module.min.js';
 
 export const KULIT = ['#7fd858', '#ff9a3d', '#9a6cf5', '#ff7fb0', '#45a6ff', '#c9dbe6', '#f4574a', '#36cdb6'];
 export const BAJU = ['#f5f0e4', '#e2452f', '#1f56c4', '#17786f', '#f3b01c', '#2a2438'];
-export const TOPI = ['Jambul', 'Caping', 'Helm proyek', 'Ember', 'Gulungan benang', 'Peci'];
+export const TOPI = ['Jambul', 'Caping', 'Helm proyek', 'Ember', 'Benang', 'Peci', 'Ayam', 'Corong'];
 const TINTA = '#1d1630';
 
 const tangga = new T.DataTexture(new Uint8Array([120, 195, 255]), 3, 1, T.RedFormat);
@@ -77,124 +77,185 @@ function buatTopi(j) {
   if (j === 3) { tambah(new T.CylinderGeometry(0.28, 0.37, 0.42, 16), '#45a6ff', 0.1); const p = tambah(new T.TorusGeometry(0.37, 0.028, 6, 20), '#f5f0e4', -0.1); p.rotation.x = Math.PI / 2; const q = tambah(new T.TorusGeometry(0.33, 0.018, 6, 16, Math.PI), '#f5f0e4', -0.08); q.rotation.x = 2.2; }
   if (j === 4) { tambah(new T.CylinderGeometry(0.22, 0.22, 0.34, 14), '#f4574a', 0.16); for (const y of [-0.02, 0.34]) tambah(new T.CylinderGeometry(0.31, 0.31, 0.06, 16), '#e6bd6a', y); for (const y of [0.08, 0.16, 0.24]) { const p = tambah(new T.TorusGeometry(0.22, 0.02, 5, 16), '#c93324', y); p.rotation.x = Math.PI / 2; } }
   if (j === 5) { const m = tambah(new T.CylinderGeometry(0.29, 0.32, 0.27, 18), '#231c33', 0.04); m.scale.z = 1.12; }
+  if (j === 6) {   // ayam bertengger
+    const b = (sx, sy, sz, y, z, w, x = 0) => { const m = tambah(new T.SphereGeometry(1, 12, 9).scale(sx, sy, sz), w, y, z); m.position.x = x; return m; };
+    b(0.23, 0.2, 0.29, 0.18, -0.02, '#fff6e6'); b(0.12, 0.17, 0.12, 0.42, 0.18, '#fff6e6'); for (const s of [-1, 1]) { b(0.05, 0.12, 0.17, 0.2, -0.04, '#f3dcc0', s * 0.23); b(0.022, 0.026, 0.02, 0.47, 0.285, '#1d1630', s * 0.055); }
+    for (const z of [0.12, 0.19, 0.25]) b(0.03, 0.06, 0.04, 0.6, z, '#e2452f'); const p = tambah(new T.ConeGeometry(0.045, 0.13, 6), '#ffc233', 0.41, 0.34); p.rotation.x = Math.PI / 2; b(0.03, 0.05, 0.03, 0.32, 0.31, '#e2452f'); const e = tambah(new T.ConeGeometry(0.13, 0.3, 7), '#f3dcc0', 0.33, -0.3); e.rotation.x = -0.7;
+  }
+  if (j === 7) { tambah(new T.BoxGeometry(0.62, 0.05, 0.62), '#ff7a2f', 0); tambah(new T.CylinderGeometry(0.05, 0.25, 0.72, 16), '#ff7a2f', 0.38); tambah(new T.CylinderGeometry(0.125, 0.185, 0.17, 16), '#fff6e6', 0.4); }
   return g;
 }
 
 const bola = new T.SphereGeometry(1, 14, 10);
 const pegas = (o, n, tujuan, k, r, dt) => { const v = n + 'v'; o[v] += ((tujuan - o[n]) * k - o[v] * r) * dt; o[n] += o[v] * dt; };
 
+// Enam muka. Angka dalam satuan arena (tinggi badan sekitar 2,5).
+// profil: [jari-jari, tinggi]; mata: x, y, z, r, pupil; tangkai = mata menonjol di ujung selang.
+export const MUKA = [
+  { nama: 'Terong', leher: 0.16, profil: [[0.001, 0], [0.24, 0.03], [0.33, 0.17], [0.31, 0.36], [0.22, 0.6], [0.19, 0.85], [0.15, 1], [0.001, 1.06]], mata: [{ x: -0.13, y: 0.6, z: 0.19, r: 0.19, p: 0.05 }, { x: 0.14, y: 0.68, z: 0.15, r: 0.1, p: 0.045 }], hidung: 'belalai', hy: 0.42, hz: 0.27, mulut: 'tonggos', my: 0.16, mz: 0.3, perut: [0.85, 0.85], kuping: [0.24, 0.55, 0.09], lari: 0 },
+  { nama: 'Kentang', leher: 0.02, profil: [[0.001, 0], [0.34, 0.03], [0.5, 0.2], [0.48, 0.38], [0.39, 0.55], [0.2, 0.64], [0.001, 0.66]], mata: [{ x: -0.33, y: 0.62, z: 0.12, r: 0.17, p: 0.04 }, { x: 0.33, y: 0.62, z: 0.12, r: 0.17, p: 0.075 }], hidung: 'titik', hy: 0.4, hz: 0.47, mulut: 'melet', my: 0.22, mz: 0.48, perut: [1.35, 1.4], kuping: null, lari: 1 },
+  { nama: 'Jerapah', leher: 0.95, profil: [[0.001, 0], [0.15, 0.02], [0.23, 0.13], [0.24, 0.3], [0.2, 0.44], [0.1, 0.51], [0.001, 0.52]], mata: [{ x: -0.13, y: 0.4, z: 0.13, r: 0.145, p: 0.035 }, { x: 0.13, y: 0.4, z: 0.13, r: 0.145, p: 0.035 }], hidung: 'titik', hy: 0.25, hz: 0.24, mulut: 'monyong', my: 0.12, mz: 0.22, perut: [1, 1.35], kuping: [0.27, 0.36, 0.14], lari: 2 },
+  { nama: 'Siput', leher: 0.12, profil: [[0.001, 0], [0.28, 0.02], [0.37, 0.14], [0.35, 0.3], [0.25, 0.42], [0.001, 0.46]], mata: [{ x: -0.26, y: 0.98, z: 0.1, r: 0.18, p: 0.05, tangkai: 1 }, { x: 0.3, y: 0.76, z: 0.14, r: 0.14, p: 0.055, tangkai: 1 }], hidung: 'titik', hy: 0.3, hz: 0.34, mulut: 'nyengir', my: 0.17, mz: 0.345, perut: [0.95, 0.95], naik: 0.11, kuping: null, lari: 3 },
+  { nama: 'Kacang', leher: 0.1, profil: [[0.001, 0], [0.24, 0.03], [0.33, 0.17], [0.27, 0.34], [0.215, 0.44], [0.29, 0.58], [0.35, 0.74], [0.27, 0.92], [0.001, 1]], mata: [{ x: 0, y: 0.72, z: 0.2, r: 0.25, p: 0.075 }], hidung: 'tomat', hy: 0.42, hz: 0.27, mulut: 'melet', my: 0.17, mz: 0.31, perut: [1.15, 1.05], naik: 0.1, kuping: [0.33, 0.7, 0.1], lari: 0 },
+  { nama: 'Rahang', leher: 0.04, profil: [[0.001, 0], [0.36, 0.02], [0.52, 0.14], [0.5, 0.3], [0.3, 0.44], [0.19, 0.58], [0.15, 0.72], [0.001, 0.78]], mata: [{ x: -0.1, y: 0.57, z: 0.2, r: 0.1, p: 0.036 }, { x: 0.12, y: 0.6, z: 0.19, r: 0.145, p: 0.04 }], hidung: 'belalai', hy: 0.47, hz: 0.24, mulut: 'cakil', my: 0.25, mz: 0.49, perut: [1.1, 0.8], naik: 0.12, kuping: [0.18, 0.58, 0.12], lari: 2 },
+];
+
 export class Orang {
   constructor(f) {
     this.akar = new T.Group(); this.tubuh = new T.Group(); this.akar.add(this.tubuh);
     this.fase = Math.random() * 6; this.jam = Math.random() * 9; this.kunci = '';
-    this.s = { mx: 0, mxv: 0, mz: 0, mzv: 0, kx: 0, kxv: 0, kz: 0, kzv: 0, gp: 1, gpv: 0, tg: 0, tgv: 0 };
-    this.tangan = [new T.Vector3(), new T.Vector3()]; this.siapTangan = false; this.dorongSisa = 0; this.lx = this.lz = 0;
+    this.s = {}; for (const n of ['mx', 'mz', 'kx', 'kz', 'px', 'py', 'nx', 'nz']) this.s[n] = this.s[n + 'v'] = 0;
+    this.tangan = [new T.Vector3(), new T.Vector3()]; this.siapTangan = false; this.dorongSisa = 0;
     this.dandani(f);
   }
 
   dandani(f) {
-    const kunci = [f.kulit, f.topi, f.baju, f.nomor].join();
+    const kunci = [f.kulit, f.topi, f.baju, f.nomor, f.muka].join();
     if (kunci === this.kunci) return; this.kunci = kunci;
     this.tubuh.traverse(o => { if (o.isMesh && o.geometry !== bola) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
     this.tubuh.clear();
+    const M = this.M = MUKA[f.muka] || MUKA[0];
     const kulit = new T.Color(KULIT[f.kulit]), baju = new T.Color(BAJU[f.baju]), celana = new T.Color(f.baju === 5 ? '#e2452f' : '#2f3f63');
-    const bahan = kartun({ color: kulit });
+    const merona = kulit.clone().lerp(new T.Color('#e2452f'), 0.5), bahan = kartun({ color: kulit });
     const bulat = (induk, sx, sy, sz, x, y, z, b = bahan, garis = true) => { const m = new T.Mesh(bola, b); m.scale.set(sx, sy, sz); m.position.set(x, y, z); induk.add(m); if (garis) { const g = new T.Mesh(bola, HITAM); g.scale.set(1 + 0.028 / sx, 1 + 0.028 / sy, 1 + 0.028 / sz); m.add(g); } m.castShadow = garis; return m; };
+    const kotak = (induk, l, t, d, x, y, z, b) => { const m = beriGaris(new T.Mesh(new T.BoxGeometry(l, t, d), b)); m.position.set(x, y, z); induk.add(m); return m; };
 
     // badan
+    const [pl, pt] = M.perut; this.TB = 0.72 * pt;
     this.badan = new T.Group(); this.tubuh.add(this.badan);
-    const profil = [[0.001, -0.1], [0.2, -0.09], [0.25, 0], [0.235, 0.2], [0.25, 0.42], [0.27, 0.56], [0.2, 0.68], [0.1, 0.73], [0.001, 0.74]].map(p => new T.Vector2(p[0], p[1]));
+    const profil = [[0.001, -0.1], [0.22, -0.09], [0.285, 0.02], [0.29, 0.18], [0.25, 0.38], [0.225, 0.54], [0.17, 0.67], [0.09, 0.73], [0.001, 0.74]].map(p => new T.Vector2(p[0] * pl, p[1] * pt));
     const torso = new T.Mesh(new T.LatheGeometry(profil, 22, Math.PI / 2), kartun({ map: kainBaju(BAJU[f.baju], f.nomor) }));
-    torso.scale.z = 0.82; torso.castShadow = true; beriGaris(torso); this.badan.add(torso);
-    this.pinggul = bulat(this.tubuh, 0.255, 0.17, 0.22, 0, 1.14, 0, kartun({ color: celana }));
+    torso.scale.z = 0.88; torso.castShadow = true; beriGaris(torso); this.badan.add(torso);
+    this.pinggul = bulat(this.tubuh, 0.27 * pl, 0.18, 0.24 * pl, 0, 1.14, 0, kartun({ color: celana }));
 
-    // kepala
-    this.kepala = new T.Group(); this.kepala.position.set(0, 0.72, 0); this.badan.add(this.kepala);
-    const leher = beriGaris(new T.Mesh(new T.CylinderGeometry(0.085, 0.1, 0.24, 10), bahan)); leher.position.y = 0.06; this.kepala.add(leher);
-    const muka = [[0.001, 0], [0.17, 0.02], [0.27, 0.12], [0.285, 0.24], [0.25, 0.4], [0.235, 0.52], [0.2, 0.64], [0.11, 0.72], [0.001, 0.74]].map(p => new T.Vector2(p[0], p[1]));
-    const wajah = beriGaris(new T.Mesh(new T.LatheGeometry(muka, 20), bahan)); wajah.position.y = 0.13; wajah.castShadow = true; this.kepala.add(wajah);
-    bulat(this.kepala, 0.075, 0.1, 0.05, 0.28, 0.5, -0.02); bulat(this.kepala, 0.075, 0.1, 0.05, -0.28, 0.5, -0.02);
-    bulat(this.kepala, 0.085, 0.075, 0.12, 0, 0.45, 0.31);                                       // hidung
-    this.mulut = bulat(this.kepala, 0.12, 0.028, 0.05, 0.02, 0.28, 0.262, kartun({ color: '#5a1730' }), false);
-    this.mata = [-1, 1].map(s => {
-      const g = new T.Group(); g.position.set(s * 0.115, 0.6, 0.2); this.kepala.add(g);
-      bulat(g, 0.115, 0.13, 0.1, 0, 0, 0, PUTIH); const p = bulat(g, 0.036, 0.042, 0.02, -s * 0.02, -0.015, 0.098, HITAM_DEPAN, false);
-      const kelopak = new T.Mesh(new T.SphereGeometry(1, 14, 8, 0, 6.29, 0, 1.35), bahan); kelopak.scale.set(0.125, 0.14, 0.112); g.add(kelopak);
-      return { g, p, kelopak, s };
+    // kepala di ujung leher lentur
+    this.leher = new Selang(() => 0.075, () => kulit, 8, 8); this.badan.add(this.leher.mesh);
+    const K = this.kepala = new T.Group(); this.badan.add(K);
+    const wajah = beriGaris(new T.Mesh(new T.LatheGeometry(M.profil.map(p => new T.Vector2(p[0], p[1])), 22), bahan)); wajah.castShadow = true; K.add(wajah);
+    if (M.kuping) for (const s of [-1, 1]) bulat(K, 0.05, M.kuping[2] * (s < 0 ? 1.35 : 1), M.kuping[2] * 0.8, s * M.kuping[0], M.kuping[1] - (s < 0 ? 0.05 : 0), -0.02);
+    this.belalai = null;
+    if (M.hidung === 'belalai') { this.belalai = new Selang(t => 0.06 + t * t * 0.055, t => t > 0.7 ? merona : kulit, 8, 8); K.add(this.belalai.mesh); this.ujung = bulat(K, 0.115, 0.1, 0.115, 0, 0, 0, kartun({ color: merona })); }
+    else if (M.hidung === 'tomat') bulat(K, 0.15, 0.13, 0.15, 0, M.hy, M.hz + 0.06, kartun({ color: merona }));
+    else bulat(K, 0.055, 0.045, 0.06, 0, M.hy, M.hz);
+
+    // mulut
+    const gelap = kartun({ color: '#5a1730' }), gigi = kartun({ color: '#fff6d8' }), lidah = new T.Color('#ff6f8e');
+    this.mulut = new T.Group(); this.mulut.position.set(0, M.my, M.mz); K.add(this.mulut); this.lidah = null;
+    if (M.mulut === 'tonggos') { bulat(this.mulut, 0.14, 0.035, 0.05, 0, 0, 0, gelap, false); kotak(this.mulut, 0.095, 0.15, 0.04, -0.052, -0.055, 0.045, gigi); kotak(this.mulut, 0.095, 0.12, 0.04, 0.055, -0.04, 0.045, gigi).rotation.z = 0.14; }
+    if (M.mulut === 'cakil') { bulat(this.mulut, 0.28, 0.045, 0.06, 0, 0, -0.03, gelap, false); for (const [x, t] of [[-0.2, 0.16], [-0.07, 0.09], [0.06, 0.1], [0.19, 0.2]]) kotak(this.mulut, 0.085, t, 0.05, x, t * 0.4, 0.02 - x * x * 1.6, gigi); }
+    if (M.mulut === 'nyengir') { bulat(this.mulut, 0.24, 0.085, 0.05, 0, 0, -0.04, gelap, false); for (let i = -2; i <= 2; i++) if (i !== 1) kotak(this.mulut, 0.07, 0.075, 0.03, i * 0.082, 0.025, 0.01 - i * i * 0.017, gigi); }
+    if (M.mulut === 'monyong') for (const y of [0.045, -0.04]) bulat(this.mulut, 0.13, 0.05, 0.13, 0, y, 0.06, kartun({ color: merona }));
+    if (M.mulut === 'melet') { bulat(this.mulut, 0.17, 0.07, 0.05, 0, 0, -0.015, gelap, false); this.lidah = new Selang(t => 0.055 + Math.sin(t * 3) * 0.02, () => lidah, 8, 7); K.add(this.lidah.mesh); this.ujungLidah = bulat(K, 0.065, 0.06, 0.05, 0, 0, 0, kartun({ color: lidah })); }
+
+    // mata melotot dengan bola hitam yang bergulir
+    this.mata = M.mata.map((d) => {
+      const g = new T.Group(); g.position.set(d.x, d.y, d.z); K.add(g);
+      bulat(g, d.r, d.r * 1.06, d.r * 0.92, 0, 0, 0, PUTIH); const p = bulat(g, d.p, d.p, d.p * 0.5, 0, 0, d.r * 0.92, HITAM_DEPAN, false);
+      let tangkai = null; if (d.tangkai) { tangkai = new Selang(() => 0.05, () => kulit, 7, 7); K.add(tangkai.mesh); }
+      const kelopak = new T.Mesh(new T.SphereGeometry(1, 14, 8, 0, 6.29, 0, 1.3), bahan); kelopak.scale.setScalar(d.r * 1.08); g.add(kelopak);
+      return { g, p, d, tangkai, kelopak };
     });
-    const topi = buatTopi(f.topi); topi.position.set(0, 0.83, -0.02); topi.rotation.z = f.topi ? 0.1 : 0; this.kepala.add(topi);
+    const puncak = M.profil[M.profil.length - 1][1], topi = buatTopi(f.topi), lt = M.profil[M.profil.length - 2][0];
+    topi.position.set(0, puncak - 0.03 + ([1, 2, 3].includes(f.topi) ? M.naik || 0 : 0), -0.03); topi.rotation.z = f.topi ? 0.16 : 0; topi.scale.setScalar(0.8 + lt * 0.7); K.add(topi);
+    this.tinggi = 1.22 + this.TB + M.leher + Math.max(puncak + 0.4, ...M.mata.map(d => d.y + d.r + 0.1));
 
-    // tangan dan kaki
-    this.lengan = [0, 1].map(() => new Selang(t => t < 0.38 ? 0.1 - t * 0.02 : 0.062, t => t < 0.38 ? baju : kulit));
-    this.kaki = [0, 1].map(() => new Selang(t => t < 0.42 ? 0.135 : 0.075, t => t < 0.42 ? celana : kulit));
-    this.telapak = [0, 1].map(() => bulat(this.tubuh, 0.085, 0.085, 0.085, 0, 0, 0));
-    this.tapak = [0, 1].map(() => bulat(this.tubuh, 0.095, 0.065, 0.175, 0, 0, 0));
+    // tangan mulur dengan telapak besar, kaki kurus dengan telapak bebek
+    this.lengan = [0, 1].map(() => new Selang(t => t < 0.3 ? 0.125 - t * 0.05 : 0.05, t => t < 0.3 ? baju : kulit, 11));
+    this.kaki = [0, 1].map(() => new Selang(t => t < 0.45 ? 0.16 : 0.055, t => t < 0.45 ? celana : kulit, 10));
+    this.telapak = [0, 1].map((i) => { const g = new T.Group(); this.tubuh.add(g); bulat(g, 0.12, 0.12, 0.1, 0, 0, 0); for (let n = -1; n <= 1; n++) bulat(g, 0.045, 0.09, 0.045, n * 0.085, -0.125 + Math.abs(n) * 0.03, 0.01); bulat(g, 0.045, 0.075, 0.045, (i ? -1 : 1) * 0.13, -0.01, 0.03); return g; });
+    this.tapak = [0, 1].map((i) => { const g = new T.Group(); this.tubuh.add(g); bulat(g, 0.125, 0.07, 0.25, 0, 0, 0.09); for (let n = -1; n <= 1; n++) bulat(g, 0.055, 0.055, 0.06, n * 0.085, 0, 0.33 - Math.abs(n) * 0.035); return g; });
     for (const s of [...this.lengan, ...this.kaki]) this.tubuh.add(s.mesh);
   }
 
   // d: { x, z, vx, vz, sudut, pusing, hidup, mati, waktuMati (detik sejak kalah), joget }
   gerakkan(d, dt) {
     dt = Math.min(dt, 0.05); this.jam += dt;
-    const s = this.s, j = this.jam, laju = Math.hypot(d.vx, d.vz), lari = Math.min(1, laju / 5);
+    const s = this.s, j = this.jam, M = this.M, laju = Math.hypot(d.vx, d.vz), lari = Math.min(1, laju / 5), rata = !d.hidup;
     this.akar.position.set(d.x, 0, d.z); this.akar.rotation.y = d.sudut;
-    this.fase += dt * (laju > 0.3 ? 5 + laju * 1.35 : 0);
+    this.fase += dt * (laju > 0.3 ? 5 + laju * 1.5 : 0);
     const f = this.fase, si = Math.sin(d.sudut), co = Math.cos(d.sudut);
     const maju = d.vx * si + d.vz * co, samping = d.vx * co - d.vz * si;
     const pusing = d.pusing > 0 && d.hidup;
     if (this.dorongSisa > 0) this.dorongSisa -= dt;
     const dor = Math.max(0, this.dorongSisa) / 0.28;
 
-    // Badan sempoyongan: miring mengejar arah gerak seperti pegas yang kurang kencang.
-    const oleng = d.joget ? 0 : 1 - lari * 0.45;
-    pegas(s, 'mx', maju * 0.055 + Math.sin(j * 1.7) * 0.07 * oleng + (pusing ? -0.5 : 0) + dor * 0.4, 46, 5, dt);
-    pegas(s, 'mz', -samping * 0.05 + Math.sin(j * 1.15 + 1) * 0.12 * oleng + Math.sin(f) * 0.13 * lari, 46, 5, dt);
-    pegas(s, 'kx', -s.mx * 0.7 - s.mxv * 0.09, 70, 5, dt); pegas(s, 'kz', -s.mz * 0.8 - s.mzv * 0.1, 70, 5, dt);
+    // Badan sempoyongan, kepala tertinggal di belakang seperti pegas kendur.
+    const oleng = d.joget ? 0 : 1 - lari * 0.4;
+    pegas(s, 'mx', maju * 0.06 + Math.sin(j * 1.7) * 0.1 * oleng + (pusing ? -0.65 : 0) + dor * 0.5, 46, 4.4, dt);
+    pegas(s, 'mz', -samping * 0.06 + Math.sin(j * 1.15 + 1) * 0.19 * oleng + Math.sin(f) * 0.2 * lari, 46, 4.4, dt);
+    pegas(s, 'kx', -s.mx * 0.8 - s.mxv * 0.16 + (d.joget ? Math.sin(j * 12) * 0.35 : 0), 60, 3.6, dt); pegas(s, 'kz', -s.mz * 0.9 - s.mzv * 0.16 + Math.sin(f + 1) * 0.22 * lari, 60, 3.6, dt);
+    pegas(s, 'nx', s.kzv * 0.05 + s.mzv * 0.05, 90, 4, dt); pegas(s, 'nz', s.kxv * 0.05 + s.mxv * 0.05 + lari * 0.1, 90, 4, dt);
+    pegas(s, 'px', -(s.kzv + s.mzv) * 0.35 + Math.sin(j * 0.8) * 0.4, 70, 3, dt); pegas(s, 'py', -0.45 + (s.kxv + s.mxv) * 0.35 + Math.cos(f * 2) * 0.5 * lari, 70, 3, dt);
     const joget = d.joget ? Math.abs(Math.sin(j * 6)) : 0;
-    const pantul = Math.abs(Math.cos(f)) * 0.07 * lari + joget * 0.16;
-    const yP = 1.14 + pantul - (pusing ? 0.12 : 0), gx = d.joget ? Math.sin(j * 6) * 0.14 : Math.sin(f) * 0.05 * lari;
+    const pantul = Math.abs(Math.cos(f)) * 0.13 * lari + joget * 0.2;
+    const yP = 1.1 + pantul - (pusing ? 0.2 : 0) + Math.sin(j * 2.2) * 0.025 * oleng, gx = d.joget ? Math.sin(j * 6) * 0.26 : Math.sin(f) * 0.09 * lari;
     this.pinggul.position.set(gx, yP, 0);
-    this.badan.position.set(gx, yP + 0.08, 0); this.badan.rotation.set(s.mx, d.joget ? Math.sin(j * 3) * 0.5 : Math.sin(f) * 0.2 * lari, s.mz); this.badan.updateMatrix();
-    this.kepala.rotation.set(s.kx + (d.joget ? Math.sin(j * 12) * 0.12 : 0), Math.sin(j * 0.9) * 0.15, s.kz);
+    this.badan.position.set(gx, yP + 0.08, 0); if (rata) this.badan.rotation.set(0, 0, 0); else this.badan.rotation.set(s.mx, d.joget ? Math.sin(j * 3) * 0.7 : Math.sin(f) * 0.32 * lari, s.mz); this.badan.updateMatrix();
 
+    // leher melengkung ke arah kepala terlempar
+    const L = M.leher, y0 = this.TB - 0.04, ulur = 1 + (d.joget ? Math.sin(j * 12) * 0.25 : pantul * 1.2) + (pusing ? 0.35 : 0);
+    const hx = -s.kz * (0.1 + L * 0.75) + (L > 0.5 ? Math.sin(j * 2.6) * 0.1 : 0), hz = s.kx * (0.1 + L * 0.75) + lari * L * 0.3;
+    this.kepala.position.set(hx, y0 + 0.05 + L * ulur, hz);
+    A.set(0, y0 - 0.06, 0); B.set(-hx * 0.5, y0 + L * 0.55, -hz * 0.4); C.set(hx, y0 + 0.12 + L * ulur, hz); this.leher.atur(A, B, C);
+    if (rata) this.kepala.rotation.set(0, 0, 0); else this.kepala.rotation.set(s.kx * 0.9 + (lari * L * 0.25), Math.sin(j * 0.9) * 0.25, s.kz * 0.9 + Math.sin(j * 1.3) * 0.08);
+
+    const gaya = M.lari;
     for (let i = 0; i < 2; i++) {
       const sisi = i ? 1 : -1, g = f + (i ? Math.PI : 0);
-      // kaki
-      A.set(gx + sisi * 0.12, yP - 0.03, 0);
-      const ang = d.joget ? Math.max(0, Math.sin(j * 6) * sisi) * 0.35 : Math.max(0, Math.cos(g)) * 0.3 * lari;
-      C.set(sisi * (0.17 + (1 - lari) * 0.05) + (d.joget ? gx * 0.4 : 0), 0.08 + ang + (pusing && i ? 0.35 : 0), Math.sin(g) * 0.5 * lari * Math.sign(maju || 1) + (pusing && i ? 0.35 : 0));
-      B.addVectors(A, C).multiplyScalar(0.5); B.z += 0.16 + ang * 0.9; B.x += sisi * 0.1;
-      this.kaki[i].atur(A, B, C); this.tapak[i].position.set(C.x, C.y - 0.01, C.z + 0.07); this.tapak[i].rotation.x = ang * 1.2;
-      // tangan: melebar mencari keseimbangan
-      A.set(sisi * 0.23, 0.6, 0).applyMatrix4(this.badan.matrix);
-      const kepak = Math.sin(j * (pusing ? 22 : 2.1) + i * 2) * (pusing ? 0.35 : 0.1);
-      C.set(sisi * (0.72 + 0.08 * lari), yP + 0.3 + kepak - s.mz * sisi * 0.9 + lari * 0.12, -Math.sin(g) * 0.42 * lari + 0.08);
-      if (d.joget) C.set(sisi * 0.5 + gx, yP + 1.25 + Math.sin(j * 12 + i * 3) * 0.18, 0.1);
-      if (dor > 0) C.lerp(D.set(sisi * 0.16, yP + 0.55, 0.95), Math.min(1, dor * 1.8));
-      if (!this.siapTangan) this.tangan[i].copy(C); this.tangan[i].lerp(C, 1 - Math.exp(-(dor > 0 ? 34 : 15) * dt));
-      const T1 = this.tangan[i]; B.addVectors(A, T1).multiplyScalar(0.5); B.y -= d.joget ? 0 : 0.12; B.x += sisi * (d.joget ? 0.2 : 0.04); B.z -= 0.06;
-      this.lengan[i].atur(A, B, T1); this.telapak[i].position.copy(T1);
+      // kaki: lutut bebek mekar ke samping
+      A.set(gx + sisi * 0.13, yP - 0.03, 0);
+      const ang = d.joget ? Math.max(0, Math.sin(j * 6) * sisi) * 0.5 : Math.max(0, Math.cos(g)) * 0.46 * lari;
+      C.set(sisi * (0.2 + (1 - lari) * 0.07) + (d.joget ? gx * 0.4 : 0), 0.08 + ang + (pusing && i ? 0.5 : 0), Math.sin(g) * 0.66 * lari * Math.sign(maju || 1) + (pusing && i ? 0.4 : 0));
+      B.addVectors(A, C).multiplyScalar(0.5); B.z += 0.12 + ang * 1.1; B.x += sisi * (0.22 + ang * 0.4);
+      this.kaki[i].atur(A, B, C); this.tapak[i].position.set(C.x, C.y - 0.01, C.z); this.tapak[i].rotation.set(-ang * 0.7 + Math.max(0, -Math.cos(g)) * 0.2 * lari, sisi * 0.35, 0);
+
+      // tangan: tiap muka punya cara lari sendiri
+      A.set(sisi * 0.2 * M.perut[0], this.TB * 0.82, 0).applyMatrix4(this.badan.matrix);
+      const yB = A.y;
+      C.set(sisi * (0.62 + Math.sin(j * 1.9 + i) * 0.08) - s.mz * 0.5, yB - 0.95 + Math.sin(j * 2.1 + i * 2) * 0.07, 0.12 - s.mx * 0.5);   // menjuntai
+      if (gaya === 0) D.set(sisi * (0.45 + Math.sin(j * 15 + i * 2) * 0.35), yB + 0.75 + Math.sin(j * 19 + i * 3) * 0.3, Math.cos(j * 13 + i) * 0.3);  // balon tiup
+      else if (gaya === 1) D.set(sisi * 0.5, yB + 0.05 + Math.sin(j * 24) * 0.12, -0.85);            // ninja
+      else if (gaya === 2) D.set(sisi * 0.24, yB + 0.08 + Math.sin(g * 2) * 0.22, 1.0);              // mayat hidup
+      else D.set(sisi * (0.95 - Math.abs(Math.sin(f * 2)) * 0.12), yB + Math.sin(f * 2) * 0.62, 0);   // mengepak
+      C.lerp(D, lari);
+      if (pusing) C.set(sisi * 0.8, yB + 0.4 + Math.sin(j * 26 + i * 2) * 0.5, 0.35);
+      if (d.joget) C.set(sisi * (0.45 + Math.sin(j * 12 + i * 2) * 0.35) + gx, yB + 0.75 + Math.sin(j * 12 + i * 3) * 0.35, 0.15);
+      if (dor > 0) C.lerp(D.set(sisi * 0.17, yB - 0.05, 1.5), Math.min(1, dor * 1.8));
+      if (!this.siapTangan) this.tangan[i].copy(C); this.tangan[i].lerp(C, 1 - Math.exp(-(dor > 0 ? 34 : 16) * dt));
+      const H = this.tangan[i]; B.addVectors(A, H).multiplyScalar(0.5); B.x += sisi * (0.28 - dor * 0.2); B.y += (H.y - A.y) * -0.25 - 0.08; B.z -= 0.12;
+      this.lengan[i].atur(A, B, H); this.telapak[i].position.copy(H);
+      V1.subVectors(H, B); this.telapak[i].rotation.set(Math.atan2(-V1.z, Math.hypot(V1.x, V1.y)) * (V1.y > 0 ? -1 : 1), 0, Math.atan2(V1.x, -V1.y));
     }
     this.siapTangan = true;
 
-    // mata: kelopak malas, kedip, melotot saat kaget
-    const kedip = (j % 3.4) < 0.12, lebar = pusing || !d.hidup;
-    for (const m of this.mata) {
-      m.kelopak.rotation.x = lebar ? -1.25 : kedip ? 0.75 : -0.42 + m.s * 0.16;
-      m.p.position.x = -m.s * 0.02 + (lebar ? Math.cos(j * 14 + m.s) * 0.035 : Math.sin(j * 0.8) * 0.03);
-      m.p.position.y = -0.015 + (lebar ? Math.sin(j * 14 + m.s) * 0.035 : 0);
-    }
-    this.mulut.scale.y = lebar || d.joget ? 0.09 : 0.028 + dor * 0.05;
+    // hidung dan lidah terayun
+    const e = this.lidah ? 0.2 + lari * 0.22 + (pusing || rata ? 0.2 : 0) : 0;
+    if (this.belalai) { A.set(0, M.hy, M.hz - 0.08); B.set(s.nx * 0.4, M.hy + 0.06, M.hz + 0.26); C.set(clampN(s.nx * 2.2, 0.35), M.hy - 0.24 + lari * 0.16, M.hz + 0.27 + clampN(s.nz, 0.3)); this.belalai.atur(A, B, C); this.ujung.position.copy(C); }
+    if (this.lidah) { A.set(0.03, M.my, M.mz - 0.05); B.set(0.04, M.my + 0.02, M.mz + 0.18); C.set(0.05 + clampN(s.nx * 2.4, 0.35), M.my - e + Math.abs(Math.sin(f)) * 0.22 * lari, M.mz + 0.12 - lari * 0.02); this.lidah.atur(A, B, C); this.ujungLidah.position.copy(C); }
 
-    // kalah: gepeng lalu bergetar seperti stiker
+    // kalah: gepeng, matanya tetap bulat dan menonjol
     let ty = 1, tx = 1;
-    if (!d.hidup && d.mati === 'gepeng') {
-      const w = d.waktuMati, e = Math.exp(-w * 5) * Math.sin(w * 26) * 0.12;
-      ty = 0.045 + Math.max(0, e * 0.5); tx = 1.75 + e;
-    }
+    if (!d.hidup && d.mati === 'gepeng') { const w = d.waktuMati, u = Math.exp(-w * 5) * Math.sin(w * 26) * 0.12; ty = 0.045 + Math.max(0, u * 0.5); tx = 1.6 + u; }
     this.tubuh.scale.set(tx, ty, tx); this.tubuh.position.y = ty < 0.5 ? 0.03 : 0;
+
+    const kaget = pusing || rata, jauh = Math.hypot(s.px, s.py), batas = jauh > 1 ? 1 / jauh : 1;
+    this.mata.forEach((m, n) => {
+      const r = m.d.r, tahan = Math.max(0, r * 0.92 - m.d.p) * 0.72, balik = n && !kaget ? 0.55 : 1;
+      let x = s.px * batas * tahan * balik, y = s.py * batas * tahan * balik;
+      if (kaget) { const q = j * (n ? -13 : 15); x = Math.cos(q) * tahan; y = Math.sin(q) * tahan; }
+      m.p.position.set(x, y, Math.sqrt(Math.max(0.01, 1 - (x * x + y * y) / (r * r))) * r * 0.92);
+      if (rata) m.p.position.set(x, Math.sqrt(Math.max(0.01, 1 - (x * x + y * y) / (r * r))) * r * 1.03, -y);
+      m.g.position.set(m.d.x, m.d.y, m.d.z);
+      if (m.tangkai) { m.g.position.x += clampN(-s.kz * 0.5 + s.nx * 1.5, 0.3); m.g.position.z += clampN(s.kx * 0.5, 0.3); m.g.position.y += Math.sin(j * 3 + n * 2) * 0.05 + pantul * 0.8; A.set(m.d.x * 0.5, 0.36, 0.02); B.set(m.d.x * 0.4, m.d.y * 0.8, 0.02); this.mata[n].tangkai.atur(A, B, m.g.position); }
+      const b = kaget ? 1.25 : 1; if (rata) m.g.scale.set(b, b * tx / ty, b); else m.g.scale.setScalar(b);
+      const kedip = ((j + n * 0.13) % 3.1) < 0.12;
+      m.kelopak.visible = !kaget; m.kelopak.rotation.x = kedip ? 0.8 : n ? -0.75 : -0.3;
+    });
+    const buka = kaget || d.joget; this.mulut.scale.set(1, buka ? 1.7 : 1 + dor * 0.6, 1);
   }
   dorong() { this.dorongSisa = 0.28; }
   buang() { this.akar.removeFromParent(); this.tubuh.traverse(o => { if (o.isMesh && o.geometry !== bola) o.geometry.dispose(); }); }
 }
+const clampN = (v, n) => Math.max(-n, Math.min(n, v));
 const A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), D = new T.Vector3();
 const HITAM = new T.MeshBasicMaterial({ color: TINTA, side: T.BackSide }), HITAM_DEPAN = new T.MeshBasicMaterial({ color: TINTA }), PUTIH = kartun({ color: '#fffaf0' });

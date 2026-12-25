@@ -87,13 +87,13 @@ export class Permainan {
 
   tambahBot() {
     const nama = NAMA_BOT.find(n => !this.pemain.some(p => p.nama === n)) || 'Bot';
-    return this.tambah({ nama, kulit: Math.floor(acak(0, 8)), topi: Math.floor(acak(0, 6)), baju: Math.floor(acak(0, 6)), nomor: Math.floor(acak(1, 99)) }, true);
+    return this.tambah({ nama, kulit: Math.floor(acak(0, 8)), muka: Math.floor(acak(0, 6)), topi: Math.floor(acak(0, 8)), baju: Math.floor(acak(0, 6)), nomor: Math.floor(acak(1, 99)) }, true);
   }
 
   pasangProfil(p, f) {
     const bulat = (v, n) => { v = Math.floor(Number(v)); return Number.isFinite(v) ? ((v % n) + n) % n : 0; };
     p.nama = String((f && f.nama) || '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 10) || 'Buruh ' + p.id;
-    p.topi = bulat(f && f.topi, 6); p.baju = bulat(f && f.baju, 6); p.nomor = bulat(f && f.nomor, 100);
+    p.muka = bulat(f && f.muka, 6); p.topi = bulat(f && f.topi, 8); p.baju = bulat(f && f.baju, 6); p.nomor = bulat(f && f.nomor, 100);
     let k = bulat(f && f.kulit, 8);       // warna kulit tidak boleh kembar dalam satu room
     while (this.pemain.some(q => q !== p && q.kulit === k)) k = (k + 1) % 8;
     p.kulit = k; this.revisi++;
@@ -258,7 +258,7 @@ export class Permainan {
   ambilKejadian() { const k = this.kejadian; this.kejadian = []; return k; }
 
   // Data yang jarang berubah (nama, warna, skor) dipisah dari data gerak.
-  daftar() { return this.pemain.map(p => ({ id: p.id, nama: p.nama, kulit: p.kulit, topi: p.topi, baju: p.baju, nomor: p.nomor, bot: p.bot, skor: p.skor, dapat: p.dapat })); }
+  daftar() { return this.pemain.map(p => ({ id: p.id, nama: p.nama, kulit: p.kulit, muka: p.muka, topi: p.topi, baju: p.baju, nomor: p.nomor, bot: p.bot, skor: p.skor, dapat: p.dapat })); }
   potret() {
     const b = (v) => Math.round(v * 1000) / 1000;
     return {

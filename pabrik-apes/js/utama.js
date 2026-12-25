@@ -1,6 +1,6 @@
 import * as T from '../pustaka/three.module.min.js';
 import { ATUR, GAME, Permainan, gerak } from './aturan.js';
-import { Orang, KULIT, BAJU, TOPI } from './orang.js';
+import { Orang, KULIT, BAJU, TOPI, MUKA } from './orang.js';
 import { buatPabrik, arenaPress, Serpih } from './arena.js';
 import { bukaRoom, masukRoom, rapikanKode, PANJANG_KODE } from './jaringan.js';
 import { bunyi, bangunkan, gantiSenyap, apaSenyap, musik } from './suara.js';
@@ -14,7 +14,7 @@ document.body.classList.toggle('sentuh', sentuh);
 
 /* ---------- profil ---------- */
 const acakN = (n) => Math.floor(Math.random() * n);
-let profil = { nama: '', kulit: acakN(8), topi: 1 + acakN(5), baju: acakN(6), nomor: 1 + acakN(98) };
+let profil = { nama: '', kulit: acakN(8), muka: acakN(6), topi: 1 + acakN(7), baju: acakN(6), nomor: 1 + acakN(98) };
 try { Object.assign(profil, JSON.parse(localStorage.getItem('apes-profil') || '{}')); } catch { /* pakai bawaan */ }
 const simpanProfil = () => localStorage.setItem('apes-profil', JSON.stringify(profil));
 
@@ -40,9 +40,9 @@ addEventListener('resize', ukur); ukur();
 function aturKamera(suasana, dt, aku) {
   const pendek = innerHeight < 560 && innerWidth > 640, lebar = innerWidth > 760 || pendek, tegak = kamera.aspect < 1, pusat = VA, arah = VB; let jarak, geser = [0, 0];
   const th = Math.tan(kamera.fov * Math.PI / 360);
-  if (suasana === 'menu') { pusat.set(0, 1.45, 0); arah.set(0.12, 0.16, 1).normalize(); jarak = lebar ? 6 : 10.5; geser = pendek ? [-0.11, 0] : lebar ? [-0.17, 0] : [-0.13, 0.225]; }
-  else if (suasana === 'lobi') { pusat.set(0, 1.3, 0); arah.set(0, 0.24, 1).normalize(); jarak = Math.max(9, 3.7 / (th * kamera.aspect)); geser = pendek ? [-0.1, 0.05] : [0, -0.05]; }
-  else if (suasana === 'juara') { pusat.set(0, 1.2, 0); arah.set(0, 0.26, 1).normalize(); jarak = Math.max(11, 3.4 / (th * kamera.aspect)); geser = pendek ? [0.17, 0] : [0, tegak ? 0.14 : 0.15]; }
+  if (suasana === 'menu') { pusat.set(0, 1.72, 0); arah.set(0.12, 0.16, 1).normalize(); jarak = lebar ? 7 : 13; geser = pendek ? [-0.11, 0] : lebar ? [-0.17, 0] : [-0.15, 0.245]; }
+  else if (suasana === 'lobi') { pusat.set(0, 1.5, 0); arah.set(0, 0.24, 1).normalize(); jarak = Math.max(10.5, 3.9 / (th * kamera.aspect)); geser = pendek ? [-0.1, 0.05] : [0, -0.05]; }
+  else if (suasana === 'juara') { pusat.set(0, 1.4, 0); arah.set(0, 0.26, 1).normalize(); jarak = Math.max(12, 3.7 / (th * kamera.aspect)); geser = pendek ? [0.17, 0] : [0, tegak ? 0.14 : 0.15]; }
   else {
     pusat.set(0, 0.3, 0.2); arah.set(0, tegak ? 0.9 : 0.76, tegak ? 0.52 : 0.72).normalize();
     // Mundur secukupnya sampai keempat sudut arena masuk layar.
@@ -247,13 +247,14 @@ function isiWarna(kotak, warna, kunci) {
 }
 function segarkanDandan() {
   for (const k of ['kulit', 'baju']) [...$(k).children].forEach((b, i) => b.setAttribute('aria-pressed', i === profil[k]));
-  tulis($('topiNama'), TOPI[profil.topi]); simpanProfil();
+  tulis($('topiNama'), TOPI[profil.topi]); tulis($('mukaNama'), MUKA[profil.muka].nama); simpanProfil();
 }
 isiWarna($('kulit'), KULIT, 'kulit'); isiWarna($('baju'), BAJU, 'baju');
 $('nama').value = profil.nama; $('nomor').value = profil.nomor;
 $('nama').oninput = (e) => { profil.nama = e.target.value.trim(); simpanProfil(); };
 $('nomor').oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, ''); profil.nomor = Number(e.target.value) || 0; simpanProfil(); };
-$('topiKiri').onclick = () => { profil.topi = (profil.topi + 5) % 6; segarkanDandan(); }; $('topiKanan').onclick = () => { profil.topi = (profil.topi + 1) % 6; segarkanDandan(); };
+for (const [k, n] of [['topi', TOPI.length], ['muka', MUKA.length]]) for (const [arah, l] of [['Kiri', n - 1], ['Kanan', 1]]) $(k + arah).onclick = () => { profil[k] = (profil[k] + l) % n; segarkanDandan(); };
+$('acak').onclick = () => { Object.assign(profil, { muka: acakN(6), topi: acakN(8), kulit: acakN(8), baju: acakN(6), nomor: 1 + acakN(98) }); $('nomor').value = profil.nomor; segarkanDandan(); };
 $('dandan').onsubmit = (e) => e.preventDefault(); segarkanDandan();
 document.addEventListener('pointerdown', bangunkan); document.addEventListener('keydown', bangunkan);
 document.addEventListener('click', (e) => { if (e.target.closest('button,.tombol')) bunyi.klik(); });
@@ -337,7 +338,7 @@ function gambar(kini) {
       p = { x: p.x, z: p.z, vx: f === 'papan' ? 0 : p.vx, vz: f === 'papan' ? 0 : p.vz, sudut: joget ? 0 : p.sudut, pusing: p.pusing, hidup: p.hidup, mati: p.mati, joget };
     }
     o.o.akar.visible = tampak; o.label.hidden = !tampak || f === 'menu' || f === 'papan';
-    if (tampak) { p.waktuMati = o.matiPada ? (kini - o.matiPada) / 1000 : 0; o.o.gerakkan(p, dt); o.y = p.hidup ? 3.02 : 0.7; }
+    if (tampak) { p.waktuMati = o.matiPada ? (kini - o.matiPada) / 1000 : 0; o.o.gerakkan(p, dt); o.y = p.hidup ? o.o.tinggi + 0.12 : 1.4; }
   });
 
   press.hidup(peran === 'tuan' ? G.m : mesinKini(), lokalJam); pabrik.hidup(lokalJam, dt);
