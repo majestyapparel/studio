@@ -81,7 +81,7 @@ const UCAPAN = [
 ];
 const tanah = document.querySelector(".tanah"), balon = document.getElementById("balon"), meja = document.querySelector(".meja");
 const tokoh = [...document.querySelectorAll(".tokoh")], ketemu = new Set();
-let jamBalon;
+let jamBalon, rapat = [1, 1]; // rapat = skala barisan gunung, dipakai di layar sempit
 const bicara = (teks, i, lama) => {
   clearTimeout(jamBalon);
   balon.textContent = teks;
@@ -100,7 +100,7 @@ document.querySelectorAll(".gunung").forEach((g, i) => {
   const taruh = (nx, ny) => {
     x = Math.min(260, Math.max(-260, nx));
     y = Math.min(0, Math.max(-460, ny));
-    g.style.transform = `translate(${x}px,${y}px) rotate(${x / 26}deg)`;
+    g.style.transform = `translate(${x / rapat[0]}px,${y / rapat[1]}px) rotate(${x / 26}deg)`;
     const buka = y < -50;
     if (buka !== tokoh[i].classList.contains("muncul")) {
       tokoh[i].classList.toggle("muncul", buka);
@@ -161,18 +161,36 @@ document.querySelectorAll(".gunung").forEach((g, i) => {
   });
 });
 
-// papan reklame: di kiri warung; di layar sempit naik ke atap warung
-const reklame = document.getElementById("reklame"), anak = document.getElementById("anak");
+// touch-action tidak selalu berlaku di dalam SVG: tanpa ini, HP menggulir halaman dan tarikannya batal
+for (const g of document.querySelectorAll(".gunung, .papan")) g.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+
+// papan reklame di kiri warung; di layar sempit semuanya dirapatkan supaya kelima gunung terlihat
+const reklame = document.getElementById("reklame");
+const RUMAH = [[140, 738, 1], [440, 726, 1], [664, 700, .84], [1066, 720, 1], [1425, 752, 1]]; // tempat tokoh: x, y, skala
+const PUNCAK = [[390, 756], [630, 696], [840, 754], [1080, 704], [1300, 756]]; // garis bukit tengah
 const papan = document.getElementById("papan"), stiker = document.getElementById("stiker"), ucapPapan = document.getElementById("ucapPapan");
+const atur = (id, t) => document.getElementById(id).setAttribute("transform", t);
 const pasangReklame = () => {
-  const kiri = 800 - document.documentElement.clientWidth / 2 / (tanah.getBoundingClientRect().height / 330);
-  const x = Math.max(465, kiri + 146), atap = x > 540;
-  reklame.classList.toggle("atap", atap);
-  reklame.setAttribute("transform", atap ? "translate(850 549) scale(.72) translate(-172 -622)" : `translate(${x} 872) scale(.72) translate(-172 -872)`);
-  // papan berdiri menutupi gunung kedua, jadi anak gunung mengintip dari atas papan
-  const rubuh = reklame.classList.contains("rubuh"), tertutup = !rubuh && !atap;
-  anak.setAttribute("transform", tertutup ? `translate(${x} 660)` : "translate(440 726)");
-  ucapPapan.setAttribute("transform", `translate(172 ${730 + (rubuh ? (atap ? 300 : 155) - 20 : 0)})`);
+  const lebar = document.documentElement.clientWidth / (tanah.getBoundingClientRect().height / 330), kiri = 800 - lebar / 2;
+  const x = Math.max(465, kiri + 146), sempit = x > 540, rubuh = reklame.classList.contains("rubuh");
+  const tepi = 800 - Math.min(lebar, 450) / 2, kanan = 1600 - tepi;
+  tanah.classList.toggle("sempit", sempit);
+  rapat = sempit ? [lebar / 1600, .62] : [1, 1];
+  atur("barisan", sempit ? `translate(${kiri} 725) scale(${rapat}) translate(0 -790)` : "");
+  atur("bukit", sempit ? "translate(0 -50)" : "");
+  atur("warung", sempit ? `translate(${kanan - 94} 814) scale(.75) translate(-965 -814)` : "translate(849 814) scale(1.25) translate(-965 -814)");
+  atur("sinar", sempit ? `translate(${kanan - 94} 814) scale(.6) translate(-849 -814)` : "");
+  atur("reklame", sempit ? `translate(${tepi + 122} 900) scale(.66) translate(-172 -872)` : `translate(${x} 872) scale(.72) translate(-172 -872)`);
+  RUMAH.forEach(([tx, ty, skala], i) => {
+    if (sempit) {
+      tx = kiri + tx * rapat[0];
+      const n = PUNCAK.findIndex((p) => p[0] >= tx), [a, b] = [PUNCAK[n - 1], PUNCAK[n]];
+      ty = a[1] + (b[1] - a[1]) * (tx - a[0]) / (b[0] - a[0]) - 42;
+      skala *= .55;
+    } else if (i === 1 && !rubuh) [tx, ty] = [x, 660]; // papan berdiri menutupi gunung ini: tokohnya mengintip dari atas papan
+    tokoh[i].parentNode.setAttribute("transform", `translate(${tx} ${ty}) scale(${skala})`);
+  });
+  ucapPapan.setAttribute("transform", `translate(172 ${rubuh ? 865 : 730})`);
 };
 pasangReklame();
 addEventListener("resize", pasangReklame);
@@ -198,14 +216,21 @@ const senggol = (arah) => {
   }, rubuh ? 650 : 500);
   setTimeout(() => (papanSibuk = false), 950);
 };
-papan.addEventListener("pointerdown", (e) => { dorong = e.clientX; papan.setPointerCapture(e.pointerId); });
+// didorong: langsung rubuh ke arah dorongan; diklik/diketuk: jatuh menjauhi sisi yang disentuh
+papan.addEventListener("pointerdown", (e) => { dorong = [e.clientX, e.clientY]; });
+papan.addEventListener("pointermove", (e) => {
+  if (!dorong) return;
+  const dx = e.clientX - dorong[0], dy = e.clientY - dorong[1];
+  if (Math.hypot(dx, dy) < 14) return;
+  dorong = null;
+  senggol(dx < 0 ? -1 : 1);
+});
 papan.addEventListener("pointercancel", () => (dorong = null));
 papan.addEventListener("pointerup", (e) => {
-  if (dorong === null) return;
-  const dx = e.clientX - dorong, r = papan.getBoundingClientRect();
+  if (!dorong) return;
   dorong = null;
-  // didorong: ikut arah dorongan; diklik: jatuh menjauhi sisi yang diklik
-  senggol((Math.abs(dx) > 6 ? dx > 0 : e.clientX < r.left + r.width / 2) ? 1 : -1);
+  const r = papan.getBoundingClientRect();
+  senggol(e.clientX < r.left + r.width / 2 ? 1 : -1);
 });
 papan.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); senggol(1); } });
 

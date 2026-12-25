@@ -8,7 +8,7 @@ main{max-width:1240px;margin:auto;padding:0 24px}
 .meja{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:48px;padding:148px 0 41vh}
 .latar{position:absolute;top:0;left:calc(50% - 50vw);width:100vw;height:100%;overflow:hidden;background:var(--langit);transition:background-color 1s}
 .langit{position:absolute;inset:0;width:100%;height:100%}
-.tanah{position:absolute;bottom:0;left:50%;height:36vh;aspect-ratio:1600/330;transform:translateX(-50%);overflow:visible;pointer-events:none}
+.tanah{position:absolute;bottom:0;left:50%;height:36vh;height:36svh;aspect-ratio:1600/330;transform:translateX(-50%);overflow:visible;pointer-events:none}
 .jauh{fill:var(--jauh)}.tengah{fill:var(--tengah)}.dekat{fill:var(--alas)}.pohon{fill:var(--pohon)}
 .jauh,.tengah,.dekat,.pohon{transition:fill 1s}
 .bintang{fill:#f3f0ff;transition:opacity 1s}.siang .bintang{opacity:0}
@@ -36,18 +36,18 @@ body:not(.siang) .awan path,.siang .bintang path{animation-play-state:paused}
 @keyframes gempa{0%,100%{translate:0 0}20%{translate:0 10px}40%{translate:-5px -6px}60%{translate:4px 5px}80%{translate:0 -3px}}
 .balon{position:absolute;z-index:3;left:0;top:0;width:max-content;max-width:min(300px,calc(100vw - 32px));padding:12px 18px;background:var(--kertas);color:var(--tinta);font-size:21px;font-weight:800;line-height:1.25;text-align:center;pointer-events:none;filter:drop-shadow(0 4px 4px #0006)}
 .balon::after{content:"";position:absolute;top:calc(100% - 1px);left:var(--ekor,50%);width:26px;height:18px;margin-left:-13px;background:inherit;clip-path:polygon(0 0,100% 0,35% 100%)}
-.kaki{display:none}.atap .tiang{display:none}.atap .kaki{display:inline}
+.sempit .pohon{display:none} .sempit .reklame{--turun:125px}
 .bohlam{fill:#fff3c4;animation:bohlam 1.2s steps(1) infinite}.b1{animation-delay:-.6s}
 @keyframes bohlam{0%{fill:#fff3c4}50%{fill:#b5562f}}
 .cap{transform-box:fill-box;transform-origin:center;animation:cap 1.6s ease-in-out infinite alternate}
 @keyframes cap{from{transform:rotate(6deg)}to{transform:rotate(14deg) scale(1.08)}}
-.reklame{--turun:155px;--arah:1}.reklame.atap{--turun:300px}
-.papan{pointer-events:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:4px;transform-box:fill-box;transform-origin:center;transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.reklame{--turun:155px;--arah:1}
+.papan{pointer-events:auto;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:4px;transform-box:fill-box;transform-origin:center;transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
 .papan:focus:not(:focus-visible){outline:none}
 .rubuh .papan{transform:translateY(var(--turun)) rotate(calc(var(--arah)*9deg));animation:rubuh .9s}
 @keyframes rubuh{0%{transform:none;animation-timing-function:ease-in-out}22%{transform:rotate(calc(var(--arah)*-4deg));animation-timing-function:ease-in-out}42%{transform:rotate(calc(var(--arah)*6deg));animation-timing-function:cubic-bezier(.6,0,1,.7)}72%{transform:translateY(var(--turun)) rotate(calc(var(--arah)*14deg))}85%{transform:translateY(calc(var(--turun) - 22px)) rotate(calc(var(--arah)*5deg))}100%{transform:translateY(var(--turun)) rotate(calc(var(--arah)*9deg))}}
-.tiang,.kaki{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
-.rubuh .tiang,.rubuh .kaki{transform:rotate(-34deg);transition:transform .3s .4s ease-in}
+.tiang{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.rubuh .tiang{transform:rotate(-34deg);transition:transform .3s .4s ease-in}
 .rubuh .t2{transform:rotate(27deg)}
 .rubuh .bohlam{animation:none;fill:#5b3a30}
 .debu{transform:translateY(var(--turun));opacity:0}
@@ -93,6 +93,7 @@ h2{font-size:clamp(28px,3.4vw,42px);font-weight:800;line-height:1.15;margin:0 0 
 @media(max-width:640px){
 .huruf{flex-wrap:wrap;justify-content:flex-start;gap:20px 4%}
 .huruf button{flex:0 0 30.6%}.huruf button.i{flex:0 0 13.5%}
-.meja{gap:36px;padding:130px 0 47vh}.waktu{width:88px;height:88px;top:32px}}
+.meja{gap:28px;padding:126px 0 41vh;padding-bottom:41svh}.waktu{width:88px;height:88px;top:32px}}
+@media(max-width:640px) and (max-height:730px){.meja{gap:18px;padding-top:112px}.huruf{width:84%;gap:14px 4%}.ket p{font-size:20px}.waktu{width:72px;height:72px;top:24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.kucing{transform:none}.awan path{transform:none}}
 .ket p .utuh{white-space:nowrap;color:inherit}
