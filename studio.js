@@ -60,6 +60,110 @@ rapikan.addEventListener("click", pulangSemua);
 let lebarLayar = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== lebarLayar) { lebarLayar = innerWidth; pulangSemua(); } });
 
+const waktu = document.getElementById("waktu"), warung = document.getElementById("warung");
+const labelWaktu = () => {
+  const siang = document.body.classList.contains("siang");
+  waktu.setAttribute("aria-label", siang ? "Ubah jadi malam" : "Ubah jadi siang");
+  document.querySelector("meta[name=theme-color]").content = siang ? "#2370c2" : "#1c2052";
+  petunjuk.textContent = `Geser hurufnya, klik ${siang ? "matahari" : "bulan"} dan warungnya, angkat gunungnya.`;
+};
+labelWaktu();
+waktu.addEventListener("click", () => { document.body.classList.toggle("siang"); labelWaktu(); });
+
+const lampu = () => warung.setAttribute("aria-pressed", warung.classList.toggle("nyala"));
+warung.addEventListener("click", lampu);
+warung.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); lampu(); } });
+
+// gunung bisa diangkat, ada yang sembunyi di baliknya: [waktu ketahuan, waktu tertimpa]
+const UCAPAN = [
+  ["Kamu belum lihat apa-apa.", "Petok!"],
+  ["MAMAAA! Jangan diangkat!", "Fiuh, hangat lagi."],
+  ["WOI! LAGI MANDI INI!", "Aduh! Sabunku!"],
+  ["Numpang parkir, Bang. Dua ribu, kan?", "Penyok! Ini mobil rental!"],
+  ["Katanya aku sudah punah. Jangan bilang siapa-siapa.", "Oke, sekarang beneran punah."],
+];
+const tanah = document.querySelector(".tanah"), balon = document.getElementById("balon"), meja = document.querySelector(".meja");
+const tokoh = [...document.querySelectorAll(".tokoh")], ketemu = new Set();
+let jamBalon;
+const bicara = (teks, i, lama) => {
+  clearTimeout(jamBalon);
+  balon.textContent = teks;
+  balon.hidden = false;
+  // acuan = titik kaki tokoh, supaya tidak ikut bergerak saat tokohnya melompat
+  const m = tokoh[i].parentNode.getScreenCTM(), a = meja.getBoundingClientRect();
+  const x = m.e, y = m.f - 185 * m.a, w = balon.offsetWidth;
+  const kiri = Math.min(Math.max(16, x - w / 2), document.documentElement.clientWidth - w - 16);
+  balon.style.left = kiri - a.left + "px";
+  balon.style.top = y - a.top - balon.offsetHeight + "px";
+  balon.style.setProperty("--ekor", Math.min(w - 24, Math.max(24, x - kiri)) + "px");
+  if (lama) jamBalon = setTimeout(() => (balon.hidden = true), lama);
+};
+document.querySelectorAll(".gunung").forEach((g, i) => {
+  let awal = null, x = 0, y = 0, sibuk = false, geser = false;
+  const taruh = (nx, ny) => {
+    x = Math.min(260, Math.max(-260, nx));
+    y = Math.min(0, Math.max(-460, ny));
+    g.style.transform = `translate(${x}px,${y}px) rotate(${x / 26}deg)`;
+    const buka = y < -50;
+    if (buka !== tokoh[i].classList.contains("muncul")) {
+      tokoh[i].classList.toggle("muncul", buka);
+      if (buka) { ketemu.add(i); bicara(UCAPAN[i][0], i); } else balon.hidden = true;
+    }
+  };
+  const jatuh = () => {
+    sibuk = true;
+    const kena = tokoh[i].classList.contains("muncul");
+    g.classList.remove("pegang", "naik");
+    g.classList.add("jatuh");
+    g.style.transform = "";
+    x = y = 0;
+    setTimeout(() => {
+      g.classList.remove("jatuh");
+      sibuk = false;
+      if (!kena) return;
+      tokoh[i].classList.replace("muncul", "gepeng");
+      setTimeout(() => tokoh[i].classList.remove("gepeng"), 260);
+      tanah.classList.add("gempa");
+      setTimeout(() => tanah.classList.remove("gempa"), 420);
+      const semua = ketemu.size === UCAPAN.length;
+      if (semua) ketemu.clear();
+      bicara(semua ? "Semua gunung sudah kamu ganggu. Puas?" : UCAPAN[i][1], i, semua ? 3500 : 1900);
+    }, 380);
+  };
+  const angkatSendiri = () => {
+    sibuk = true;
+    g.classList.add("naik");
+    taruh(70, -250);
+    setTimeout(jatuh, 2400);
+  };
+  g.addEventListener("pointerdown", (e) => {
+    if (sibuk) return;
+    g.setPointerCapture(e.pointerId);
+    g.classList.add("pegang");
+    awal = [e.clientX, e.clientY, tanah.getBoundingClientRect().height / 330];
+    geser = false;
+  });
+  g.addEventListener("pointermove", (e) => {
+    if (!awal) return;
+    const dx = e.clientX - awal[0], dy = e.clientY - awal[1];
+    if (Math.hypot(dx, dy) > 6) geser = true;
+    if (geser) taruh(dx / awal[2], dy / awal[2]);
+  });
+  const lepas = (e) => {
+    if (!awal) return;
+    awal = null;
+    g.classList.remove("pegang");
+    if (geser || e.type === "pointercancel") jatuh(); else angkatSendiri();
+  };
+  g.addEventListener("pointerup", lepas);
+  g.addEventListener("pointercancel", lepas);
+  g.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    if (!sibuk && !awal) angkatSendiri();
+  });
+});
+
 const daftar = document.getElementById("daftar");
 if (!PROJECT.length) {
   const p = document.createElement("p");
