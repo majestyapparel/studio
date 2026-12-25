@@ -29,6 +29,7 @@ h2{font-size:clamp(28px,3.4vw,42px);font-weight:800;line-height:1.15;margin:0 0 
 .kosong{border:2px dashed var(--redup);background:var(--alas);padding:40px 28px;max-width:560px;margin:0}
 @media(max-width:640px){
 .huruf{flex-wrap:wrap;justify-content:flex-start;gap:20px 4%}
-.huruf button{flex:0 0 30.6%}.huruf button.i{flex-basis:13.5%}
+.huruf button{flex:0 0 30.6%}.huruf button.i{flex:0 0 13.5%}
 .meja{gap:44px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.ket p .utuh{white-space:nowrap;color:inherit}
