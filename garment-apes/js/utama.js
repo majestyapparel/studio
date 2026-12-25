@@ -76,6 +76,18 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => tombol.delete(e.code));
 addEventListener('blur', () => { tombol.clear(); stik.id = null; stik.x = stik.z = 0; });
+// iPhone tetap bisa zoom lewat ketuk dua kali atau cubit walau sudah dilarang di halaman. Dicegah di sini.
+const tolak = (e) => { if (e.cancelable) e.preventDefault(); }, aktif = { passive: false };
+for (const n of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(n, tolak, aktif);
+document.addEventListener('touchstart', (e) => { if (e.touches.length > 1 || (sedangMain() && !e.target.closest?.('button,a,input'))) tolak(e); }, aktif);
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || sedangMain()) tolak(e); }, aktif);
+$('dorong').addEventListener('touchstart', tolak, aktif);
+// Kalau tetap terlanjur membesar, kembalikan ke ukuran semula.
+const jendela = document.querySelector('meta[name=viewport]'), isiJendela = jendela.content; let pulihPada = 0;
+window.visualViewport?.addEventListener('resize', () => {
+  if (visualViewport.scale < 1.02 || performance.now() - pulihPada < 600) return;
+  pulihPada = performance.now(); jendela.content = isiJendela + ',minimum-scale=1.0001'; setTimeout(() => { jendela.content = isiJendela; }, 80);
+});
 $('layar').addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' || !sedangMain() || stik.id !== null) return;
   stik.id = e.pointerId; stik.ox = e.clientX; stik.oy = e.clientY; stik.x = stik.z = 0;
