@@ -76,7 +76,7 @@ warung.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "
 
 // gunung bisa diangkat, ada yang sembunyi di baliknya: [waktu ketahuan, waktu tertimpa]
 const UCAPAN = [
-  ["Kamu belum lihat apa-apa.", "Petok!"],
+  ["Kamu belum lihat apa-apa.", "AW JADI AYAM GEPREK DAH"],
   ["MAMAAA! Jangan diangkat!", "Fiuh, hangat lagi."],
   ["WOI! LAGI MANDI INI!", "Aduh! Sabunku!"],
   ["Numpang parkir, Bang. Dua ribu, kan?", "Penyok! Ini mobil rental!"],
