@@ -1,5 +1,5 @@
 // Sambungan antarpemain lewat PeerJS (WebRTC). Pembuat room = tuan rumah.
-const AWALAN = 'pabrik-apes-v1-';
+const AWALAN = 'garment-apes-v1-';
 const HURUF = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 export const PANJANG_KODE = 5;
 export const rapikanKode = (s) => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, PANJANG_KODE);

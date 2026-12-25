@@ -101,7 +101,7 @@ const sebar = (d) => { for (const c of sambungan.keys()) kirimKe(c, d); };
 let revisiKirim = 0, sisaTik = 0, sisaKirim = 0, terakhirTik = 0, kejadianKirim = [];
 
 async function buatRoom() {
-  sibuk(true, 'Membuka pabrik...');
+  sibuk(true, 'Membuka garment...');
   try {
     G = new Permainan(); sambungan = new Map();
     room = await bukaRoom({ masuk: () => {}, pesan: tuanTerima, keluar: tuanPutus });
@@ -277,7 +277,7 @@ function gambarLayar(f, pemain, sisa, ronde) {
   const tuan = peran === 'tuan', main = sedangMain();
   tampil($('menu'), f === 'menu' && $('tutup').hidden); tampil($('lobi'), f === 'lobi'); tampil($('hud'), main);
   if (f === 'lobi') {
-    tulis($('kodeRoom'), kode); $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('Sini main Pabrik Apes bareng! ' + linkRoom());
+    tulis($('kodeRoom'), kode); $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('Sini main Garment Apes bareng! ' + linkRoom());
     tampil($('bot'), tuan); tampil($('mulai'), tuan); $('mulai').disabled = daftar.length < 2; $('bot').disabled = daftar.length >= ATUR.MAKS;
     tulis($('ketLobi'), daftar.length < 2 ? 'Butuh minimal 2 pemain. Undang teman atau tambah bot.' : tuan ? `${daftar.length} dari 4 pemain siap.` : 'Menunggu pembuat room memulai.');
   }
