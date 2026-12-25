@@ -28,8 +28,8 @@ let lokalJam = 0, adaPutus = false;
 
 /* ---------- panggung 3D ---------- */
 const lukis = new T.WebGLRenderer({ canvas: $('layar'), antialias: true, powerPreference: 'high-performance' });
-let rapat = Math.min(devicePixelRatio, sentuh ? 1.5 : 2); lukis.setPixelRatio(rapat);
-lukis.shadowMap.enabled = true;
+let rapat = Math.min(devicePixelRatio, sentuh ? 1.3 : 2); lukis.setPixelRatio(rapat);
+lukis.shadowMap.enabled = !sentuh;   // HP memakai bayangan bulat sederhana
 const adegan = new T.Scene(), kamera = new T.PerspectiveCamera(38, 1, 0.5, 120);
 const pabrik = buatPabrik(adegan), press = arenaPress(adegan), serpih = new Serpih(adegan);
 const orang = new Map();          // id -> { o, matiPada, label }
@@ -84,8 +84,8 @@ $('layar').addEventListener('pointerdown', (e) => {
 });
 $('layar').addEventListener('pointermove', (e) => {
   if (e.pointerId !== stik.id) return;
-  let x = (e.clientX - stik.ox) / 46, y = (e.clientY - stik.oy) / 46; const p = Math.hypot(x, y); if (p > 1) { x /= p; y /= p; }
-  stik.x = p > 0.18 ? x : 0; stik.z = p > 0.18 ? y : 0; $('stik').firstElementChild.style.transform = `translate(${x * 46}px,${y * 46}px)`;
+  let x = (e.clientX - stik.ox) / 36, y = (e.clientY - stik.oy) / 36; const p = Math.hypot(x, y); if (p > 1) { x /= p; y /= p; }
+  stik.x = p > 0.14 ? x : 0; stik.z = p > 0.14 ? y : 0; $('stik').firstElementChild.style.transform = `translate(${x * 46}px,${y * 46}px)`;
 });
 for (const n of ['pointerup', 'pointercancel']) $('layar').addEventListener(n, (e) => { if (e.pointerId === stik.id) { stik.id = null; stik.x = stik.z = 0; $('stik').classList.remove('ada'); } });
 $('dorong').addEventListener('pointerdown', (e) => { e.preventDefault(); tekanDorong(); });
@@ -143,7 +143,10 @@ function tikTuan() {
 }
 // Jam dari Worker tetap berdetak walau tab pembuat room sedang tertutup jendela lain.
 const jam = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/60)'], { type: 'text/javascript' })));
-jam.onmessage = () => { if (peran === 'tuan') tikTuan(); else if (peran === 'tamu') tikTamu(); };
+// Selama layar tampil, hitungan dijalankan tepat sebelum gambar supaya sentuhan langsung terlihat.
+let tikLayar = 0;
+const tik = () => { if (peran === 'tuan') tikTuan(); else if (peran === 'tamu') tikTamu(); };
+jam.onmessage = () => { if (performance.now() - tikLayar > 60) tik(); };
 
 /* ---------- tamu ---------- */
 async function gabungRoom(k) {
@@ -310,12 +313,21 @@ function gambarLayar(f, pemain, sisa, ronde) {
 }
 
 /* ---------- putaran gambar ---------- */
-let lalu = performance.now(), lambat = 0, rondeLama = 0, konfeti = 0;
+let waktuGambar = 0;
+let lalu = performance.now(), lambat = 0.016, tunggu = 2, layarPada = 0, faseLama = '', rondeLama = 0, konfeti = 0;
 function gambar(kini) {
   requestAnimationFrame(gambar);
+  const kini0 = tikLayar = performance.now(); tik();
   const mentah = (kini - lalu) / 1000, dt = Math.min(mentah, 0.05); lalu = kini; lokalJam += dt;
   // Perangkat lemah: turunkan ketajaman, lalu matikan bayangan.
-  if (!document.hidden && mentah < 0.3) { lambat = lambat * 0.98 + (mentah > 0.037 ? 0.02 : 0); if (lambat > 0.7) { lambat = 0; if (rapat > 1) { rapat = Math.max(1, rapat - 0.35); lukis.setPixelRatio(rapat); lukis.setSize(innerWidth, innerHeight, false); } else if (lukis.shadowMap.enabled) { lukis.shadowMap.enabled = false; adegan.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); } } }
+  if (!document.hidden && mentah < 0.3 && sedangMain()) {
+    lambat += (mentah - lambat) * 0.05; tunggu -= mentah;
+    if (tunggu < 0 && (lambat > 0.036 || (lambat > 0.021 && rapat > 1))) {
+      tunggu = 1.2;
+      if (lukis.shadowMap.enabled) { lukis.shadowMap.enabled = false; adegan.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
+      else if (rapat > 0.75) { rapat = Math.max(0.75, rapat - 0.2); lukis.setPixelRatio(rapat); lukis.setSize(innerWidth, innerHeight, false); }
+    }
+  }
   const f = fase(), pemain = f === 'menu' ? new Map() : pemainKini();
   const sisa = peran === 'tuan' ? G.sisa : potretBaru ? potretBaru.w - (kini - terimaPada) / 1000 : 0, ronde = peran === 'tuan' ? G.ronde : potretBaru?.r || 0;
   const orangKini = f === 'menu' ? [{ id: 0, ...profil }] : daftar;
@@ -335,9 +347,10 @@ function gambar(kini) {
     else {
       if (!p.hidup && !o.matiPada) o.matiPada = kini; if (p.hidup) o.matiPada = 0;
       const joget = p.hidup && (f === 'papan' || (f === 'usai' && Math.hypot(p.vx, p.vz) < 0.4));
-      p = { x: p.x, z: p.z, vx: f === 'papan' ? 0 : p.vx, vz: f === 'papan' ? 0 : p.vz, sudut: joget ? 0 : p.sudut, pusing: p.pusing, hidup: p.hidup, mati: p.mati, joget };
+      const maju = d.id === akuId || peran === 'tuan' ? (f === 'main' && p.hidup ? (peran === 'tuan' ? sisaTik : sisaTamu) : 0) : 0;
+      p = { x: p.x + p.vx * maju, z: p.z + p.vz * maju, vx: f === 'papan' ? 0 : p.vx, vz: f === 'papan' ? 0 : p.vz, sudut: joget ? 0 : p.sudut, pusing: p.pusing, hidup: p.hidup, mati: p.mati, joget };
     }
-    o.o.akar.visible = tampak; o.label.hidden = !tampak || f === 'menu' || f === 'papan';
+    o.o.akar.visible = tampak; o.o.bayang.visible = !lukis.shadowMap.enabled; o.label.hidden = !tampak || f === 'menu' || f === 'papan';
     if (tampak) { p.waktuMati = o.matiPada ? (kini - o.matiPada) / 1000 : 0; o.o.gerakkan(p, dt); o.y = p.hidup ? o.o.tinggi + 0.12 : 1.4; }
   });
 
@@ -349,12 +362,13 @@ function gambar(kini) {
     VA.copy(o.o.akar.position); VA.y = o.y; VA.project(kamera); tulis(o.label, d.nama); o.label.className = d.id === akuId ? 'aku' : '';
     o.label.style.transform = `translate(${((VA.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - VA.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`;
   }
-  gambarLayar(f, pemain, sisa, ronde);
+  if (f !== faseLama || kini - layarPada > 90) { layarPada = kini; faseLama = f; gambarLayar(f, pemain, sisa, ronde); }
   musik(peran !== null && !document.hidden && (sedangMain() || f === 'papan'));
   lukis.render(adegan, kamera);
+  waktuGambar = waktuGambar * 0.95 + (performance.now() - kini0) * 0.05;
 }
 addEventListener('pagehide', (e) => { if (!e.persisted) { room?.tutup(); tautan?.tutup(); } });
 // Angka di jersey memakai huruf khusus; tunggu sebentar supaya tidak tergambar dengan huruf cadangan.
 Promise.race([document.fonts.load('400 20px "Bowlby One"').catch(() => {}), new Promise(r => setTimeout(r, 2500))]).then(() => requestAnimationFrame((t) => { lalu = t; gambar(t); }));
 // Alat uji, hanya ada di komputer sendiri.
-if (location.hostname === 'localhost') window.apes = () => ({ f: fase(), peran, ronde: peran === 'tuan' ? G.ronde : potretBaru?.r, m: peran === 'tuan' ? G.m : potretBaru?.m, akuId, daftar, tebak, p: Object.fromEntries([...pemainKini()].map(([i, p]) => [i, { x: p.x, z: p.z, hidup: p.hidup, mati: p.mati, ack: p.ack }])), urut, rapat, bayang: lukis.shadowMap.enabled, lambat, G });
+if (location.hostname === 'localhost') window.apes = () => ({ f: fase(), peran, ronde: peran === 'tuan' ? G.ronde : potretBaru?.r, m: peran === 'tuan' ? G.m : potretBaru?.m, akuId, daftar, tebak, p: Object.fromEntries([...pemainKini()].map(([i, p]) => [i, { x: p.x, z: p.z, hidup: p.hidup, mati: p.mati, ack: p.ack }])), urut, rapat, bayang: lukis.shadowMap.enabled, lambat, G, info: { ...lukis.info.render }, waktuGambar });

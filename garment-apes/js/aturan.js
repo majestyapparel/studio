@@ -6,7 +6,7 @@ export const ATUR = {
   MAKS: 4,
   RONDE: 5,
   WAKTU: { siap: 5, usai: 3, papan: 4.5 },
-  CEPAT: 5.6, LINCAH: 8, JARI: 0.42,
+  CEPAT: 5.6, LINCAH: 15, JARI: 0.42,
   DORONG_JEDA: 0.9, DORONG_JARAK: 1.6, DORONG_KUAT: 12, PUSING: 0.5,
   PRESS: {
     PETAK: 4, UKURAN: 3,

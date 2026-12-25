@@ -1,60 +1,13 @@
 // Karakter: buruh pabrik kurus dan lentur. Semua bentuk dan gerakan dibuat dari kode.
 import * as T from '../pustaka/three.module.min.js';
+import { kartun, beriGaris, lebur, Selang } from './rakit.js';
 
 export const KULIT = ['#7fd858', '#ff9a3d', '#9a6cf5', '#ff7fb0', '#45a6ff', '#c9dbe6', '#f4574a', '#36cdb6'];
 export const BAJU = ['#f5f0e4', '#e2452f', '#1f56c4', '#17786f', '#f3b01c', '#2a2438'];
 export const TOPI = ['Jambul', 'Caping', 'Helm proyek', 'Ember', 'Benang', 'Peci', 'Ayam', 'Corong'];
 const TINTA = '#1d1630';
 
-const tangga = new T.DataTexture(new Uint8Array([120, 195, 255]), 3, 1, T.RedFormat);
-tangga.minFilter = tangga.magFilter = T.NearestFilter; tangga.needsUpdate = true;
-export const kartun = (o) => new T.MeshToonMaterial({ gradientMap: tangga, ...o });
-
-const bahanGaris = (tebal) => {
-  const m = new T.MeshBasicMaterial({ color: TINTA, side: T.BackSide });
-  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(normal) * ${tebal.toFixed(3)};`); };
-  m.customProgramCacheKey = () => 'garis' + tebal;
-  return m;
-};
-const garisOrang = bahanGaris(0.028), garisBenda = bahanGaris(0.05);
-export function beriGaris(mesh, benda = false) {
-  const g = new T.Mesh(mesh.geometry, benda ? garisBenda : garisOrang);
-  g.frustumCulled = mesh.frustumCulled; mesh.add(g); return mesh;
-}
-
-// Tangan dan kaki: selang yang melengkung mengikuti tiga titik.
-class Selang {
-  constructor(tebal, warna, r = 9, k = 8) {
-    this.r = r; this.k = k; this.tebal = tebal;
-    const n = (r + 1) * (k + 1), g = this.g = new T.BufferGeometry(), idx = [], w = new Float32Array(n * 3);
-    this.pos = new Float32Array(n * 3); this.nor = new Float32Array(n * 3);
-    for (let i = 0; i <= r; i++) for (let j = 0; j <= k; j++) {
-      const c = warna(i / r); w.set([c.r, c.g, c.b], (i * (k + 1) + j) * 3);
-      if (i < r && j < k) { const a = i * (k + 1) + j, b = a + k + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
-    }
-    g.setIndex(idx);
-    g.setAttribute('position', new T.BufferAttribute(this.pos, 3)); g.setAttribute('normal', new T.BufferAttribute(this.nor, 3));
-    g.setAttribute('color', new T.BufferAttribute(w, 3));
-    this.mesh = new T.Mesh(g, kartun({ vertexColors: true })); this.mesh.frustumCulled = false; this.mesh.castShadow = true;
-    beriGaris(this.mesh);
-  }
-  atur(a, b, c) {
-    const { r, k, pos, nor } = this; let q = 0;
-    for (let i = 0; i <= r; i++) {
-      const t = i / r, u = 1 - t, R = this.tebal(t);
-      const x = u * u * a.x + 2 * u * t * b.x + t * t * c.x, y = u * u * a.y + 2 * u * t * b.y + t * t * c.y, z = u * u * a.z + 2 * u * t * b.z + t * t * c.z;
-      V1.set(u * (b.x - a.x) + t * (c.x - b.x), u * (b.y - a.y) + t * (c.y - b.y), u * (b.z - a.z) + t * (c.z - b.z)).normalize();
-      V2.set(0.31, 0.22, 0.92).cross(V1).normalize(); V3.crossVectors(V1, V2);
-      for (let j = 0; j <= k; j++) {
-        const s = j / k * Math.PI * 2, co = Math.cos(s), si = Math.sin(s);
-        const nx = V2.x * co + V3.x * si, ny = V2.y * co + V3.y * si, nz = V2.z * co + V3.z * si;
-        nor[q] = nx; nor[q + 1] = ny; nor[q + 2] = nz; pos[q] = x + nx * R; pos[q + 1] = y + ny * R; pos[q + 2] = z + nz * R; q += 3;
-      }
-    }
-    this.g.attributes.position.needsUpdate = this.g.attributes.normal.needsUpdate = true;
-  }
-}
-const V1 = new T.Vector3(), V2 = new T.Vector3(), V3 = new T.Vector3();
+const V1 = new T.Vector3();
 
 function kainBaju(warna, nomor) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256;
@@ -86,7 +39,8 @@ function buatTopi(j) {
   return g;
 }
 
-const bola = new T.SphereGeometry(1, 14, 10);
+const bola = new T.SphereGeometry(1, 11, 8);
+const bayangan = new T.CircleGeometry(0.62, 18).rotateX(-Math.PI / 2), bahanBayangan = new T.MeshBasicMaterial({ color: TINTA, transparent: true, opacity: 0.26, depthWrite: false });
 const pegas = (o, n, tujuan, k, r, dt) => { const v = n + 'v'; o[v] += ((tujuan - o[n]) * k - o[v] * r) * dt; o[n] += o[v] * dt; };
 
 // Enam muka. Angka dalam satuan arena (tinggi badan sekitar 2,5).
@@ -103,6 +57,7 @@ export const MUKA = [
 export class Orang {
   constructor(f) {
     this.akar = new T.Group(); this.tubuh = new T.Group(); this.akar.add(this.tubuh);
+    this.bayang = new T.Mesh(bayangan, bahanBayangan); this.bayang.position.y = 0.07; this.bayang.visible = false; this.akar.add(this.bayang);
     this.fase = Math.random() * 6; this.jam = Math.random() * 9; this.kunci = '';
     this.s = {}; for (const n of ['mx', 'mz', 'kx', 'kz', 'px', 'py', 'nx', 'nz']) this.s[n] = this.s[n + 'v'] = 0;
     this.tangan = [new T.Vector3(), new T.Vector3()]; this.siapTangan = false; this.dorongSisa = 0;
@@ -112,12 +67,12 @@ export class Orang {
   dandani(f) {
     const kunci = [f.kulit, f.topi, f.baju, f.nomor, f.muka].join();
     if (kunci === this.kunci) return; this.kunci = kunci;
-    this.tubuh.traverse(o => { if (o.isMesh && o.geometry !== bola) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
+    this.tubuh.traverse(o => { if (o.isMesh && o.geometry !== bola) o.geometry.dispose(); if (o.material && o.material.map) { o.material.map.dispose(); o.material.dispose(); } });
     this.tubuh.clear();
     const M = this.M = MUKA[f.muka] || MUKA[0];
     const kulit = new T.Color(KULIT[f.kulit]), baju = new T.Color(BAJU[f.baju]), celana = new T.Color(f.baju === 5 ? '#e2452f' : '#2f3f63');
     const merona = kulit.clone().lerp(new T.Color('#e2452f'), 0.5), bahan = kartun({ color: kulit });
-    const bulat = (induk, sx, sy, sz, x, y, z, b = bahan, garis = true) => { const m = new T.Mesh(bola, b); m.scale.set(sx, sy, sz); m.position.set(x, y, z); induk.add(m); if (garis) { const g = new T.Mesh(bola, HITAM); g.scale.set(1 + 0.028 / sx, 1 + 0.028 / sy, 1 + 0.028 / sz); m.add(g); } m.castShadow = garis; return m; };
+    const bulat = (induk, sx, sy, sz, x, y, z, b = bahan, garis = true) => { const m = new T.Mesh(bola, b); m.scale.set(sx, sy, sz); m.position.set(x, y, z); induk.add(m); if (garis) beriGaris(m); m.castShadow = garis; return m; };
     const kotak = (induk, l, t, d, x, y, z, b) => { const m = beriGaris(new T.Mesh(new T.BoxGeometry(l, t, d), b)); m.position.set(x, y, z); induk.add(m); return m; };
 
     // badan
@@ -133,7 +88,7 @@ export class Orang {
     const K = this.kepala = new T.Group(); this.badan.add(K);
     const wajah = beriGaris(new T.Mesh(new T.LatheGeometry(M.profil.map(p => new T.Vector2(p[0], p[1])), 22), bahan)); wajah.castShadow = true; K.add(wajah);
     if (M.kuping) for (const s of [-1, 1]) bulat(K, 0.05, M.kuping[2] * (s < 0 ? 1.35 : 1), M.kuping[2] * 0.8, s * M.kuping[0], M.kuping[1] - (s < 0 ? 0.05 : 0), -0.02);
-    this.belalai = null;
+    this.belalai = this.ujung = this.ujungLidah = null;
     if (M.hidung === 'belalai') { this.belalai = new Selang(t => 0.06 + t * t * 0.055, t => t > 0.7 ? merona : kulit, 8, 8); K.add(this.belalai.mesh); this.ujung = bulat(K, 0.115, 0.1, 0.115, 0, 0, 0, kartun({ color: merona })); }
     else if (M.hidung === 'tomat') bulat(K, 0.15, 0.13, 0.15, 0, M.hy, M.hz + 0.06, kartun({ color: merona }));
     else bulat(K, 0.055, 0.045, 0.06, 0, M.hy, M.hz);
@@ -159,13 +114,24 @@ export class Orang {
     topi.position.set(0, puncak - 0.03 + ([1, 2, 3].includes(f.topi) ? M.naik || 0 : 0), -0.03); topi.rotation.z = f.topi ? 0.16 : 0; topi.scale.setScalar(0.8 + lt * 0.7); K.add(topi);
     this.tinggi = 1.22 + this.TB + M.leher + Math.max(puncak + 0.4, ...M.mata.map(d => d.y + d.r + 0.1));
 
+    // Bagian yang kaku dilebur: mulut, tiap mata, lalu sisa kepala dengan topinya.
+    lebur(this.mulut);
+    for (const m of this.mata) lebur(m.g, [m.kelopak]);
+    lebur(K, [this.mulut, ...this.mata.map(m => m.g), this.ujung, this.ujungLidah].filter(Boolean));
+    if (this.ujung) this.ujung = this.kecilkan(this.ujung); if (this.ujungLidah) this.ujungLidah = this.kecilkan(this.ujungLidah);
+    this.pinggul = this.kecilkan(this.pinggul);
+
     // tangan mulur dengan telapak besar, kaki kurus dengan telapak bebek
-    this.lengan = [0, 1].map(() => new Selang(t => t < 0.3 ? 0.125 - t * 0.05 : 0.05, t => t < 0.3 ? baju : kulit, 11));
+    this.lengan = [0, 1].map(() => new Selang(t => t < 0.3 ? 0.125 - t * 0.05 : 0.05, t => t < 0.3 ? baju : kulit, 10));
     this.kaki = [0, 1].map(() => new Selang(t => t < 0.45 ? 0.16 : 0.055, t => t < 0.45 ? celana : kulit, 10));
     this.telapak = [0, 1].map((i) => { const g = new T.Group(); this.tubuh.add(g); bulat(g, 0.12, 0.12, 0.1, 0, 0, 0); for (let n = -1; n <= 1; n++) bulat(g, 0.045, 0.09, 0.045, n * 0.085, -0.125 + Math.abs(n) * 0.03, 0.01); bulat(g, 0.045, 0.075, 0.045, (i ? -1 : 1) * 0.13, -0.01, 0.03); return g; });
     this.tapak = [0, 1].map((i) => { const g = new T.Group(); this.tubuh.add(g); bulat(g, 0.125, 0.07, 0.25, 0, 0, 0.09); for (let n = -1; n <= 1; n++) bulat(g, 0.055, 0.055, 0.06, n * 0.085, 0, 0.33 - Math.abs(n) * 0.035); return g; });
+    for (const g of [...this.telapak, ...this.tapak]) lebur(g);
     for (const s of [...this.lengan, ...this.kaki]) this.tubuh.add(s.mesh);
   }
+
+  // Satu bola bergaris dijadikan satu mesh di dalam wadah yang bisa digeser.
+  kecilkan(m) { const w = new T.Group(); w.position.copy(m.position); m.parent.add(w); w.attach(m); lebur(w); return w; }
 
   // d: { x, z, vx, vz, sudut, pusing, hidup, mati, waktuMati (detik sejak kalah), joget }
   gerakkan(d, dt) {
@@ -236,6 +202,7 @@ export class Orang {
     // kalah: gepeng, matanya tetap bulat dan menonjol
     let ty = 1, tx = 1;
     if (!d.hidup && d.mati === 'gepeng') { const w = d.waktuMati, u = Math.exp(-w * 5) * Math.sin(w * 26) * 0.12; ty = 0.045 + Math.max(0, u * 0.5); tx = 1.6 + u; }
+    this.bayang.scale.setScalar(rata ? 0.01 : 1 - pantul * 0.8);
     this.tubuh.scale.set(tx, ty, tx); this.tubuh.position.y = ty < 0.5 ? 0.03 : 0;
 
     const kaget = pusing || rata, jauh = Math.hypot(s.px, s.py), batas = jauh > 1 ? 1 / jauh : 1;
@@ -258,4 +225,4 @@ export class Orang {
 }
 const clampN = (v, n) => Math.max(-n, Math.min(n, v));
 const A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), D = new T.Vector3();
-const HITAM = new T.MeshBasicMaterial({ color: TINTA, side: T.BackSide }), HITAM_DEPAN = new T.MeshBasicMaterial({ color: TINTA }), PUTIH = kartun({ color: '#fffaf0' });
+const HITAM_DEPAN = new T.MeshBasicMaterial({ color: TINTA }), PUTIH = kartun({ color: '#fffaf0' });

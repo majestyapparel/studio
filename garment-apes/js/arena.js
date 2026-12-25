@@ -1,6 +1,6 @@
 // Gedung pabrik dan arena tiap minigame.
 import * as T from '../pustaka/three.module.min.js';
-import { kartun, beriGaris } from './orang.js';
+import { kartun, beriGaris, lebur, bahanSatu } from './rakit.js';
 import { pusatPetak } from './aturan.js';
 
 const W = { bata: '#b4533b', nat: '#8e3c2d', beton: '#d8b98a', mesin: '#17786f', gelap: '#0e4f4c', kuning: '#ffc233', merah: '#e2452f', krem: '#f3e2bd', tinta: '#1d1630', langit: '#8fd3ea', aman: '#59c94f', bahaya: '#ef4b3a' };
@@ -48,41 +48,47 @@ export function buatPabrik(scene) {
   bg(new T.BoxGeometry(5.6, 0.7, 2.2), W.krem, 0, 0.35, 0); bg(new T.BoxGeometry(1.2, 2.8, 1.3), W.gelap, 1.9, 2, 0); bg(new T.BoxGeometry(4.8, 1.1, 1.2), W.gelap, 0.1, 3.2, 0); bg(new T.BoxGeometry(0.9, 1.7, 1), W.gelap, -1.9, 2.6, 0);
   const roda = bg(new T.CylinderGeometry(0.75, 0.75, 0.3, 18), W.kuning, 2.75, 3, 0); roda.rotation.z = Math.PI / 2;
   const jarum = bg(new T.CylinderGeometry(0.06, 0.03, 1.4, 8), '#e9eef2', -1.9, 1.4, 0);
-  return { hidup: (j, dt) => { for (const [o, l] of putar) o.rotation.z += l * dt; jarum.position.y = 1.35 + Math.sin(j * 9) * 0.3; roda.rotation.x = j * 9; } };
+  // Yang berputar dilebur sendiri-sendiri, sisanya jadi satu benda diam.
+  const gerakSendiri = [...putar.map(p => p[0]), roda, jarum].map((o) => { const w = new T.Group(); w.position.copy(o.position); w.rotation.copy(o.rotation); o.parent.add(w); w.updateMatrixWorld(true); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); w.add(o); lebur(w); return w; });
+  putar.forEach((p, i) => { p[0] = gerakSendiri[i]; }); const [rodaG, jarumG] = gerakSendiri.slice(-2);
+  const diam = lebur(g, gerakSendiri); diam.receiveShadow = true; diam.castShadow = false;
+  g.traverse(o => { if (!gerakSendiri.includes(o)) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
+  return { cahaya: m, hidup: (j, dt) => { for (const [o, l] of putar) o.rotation.z += l * dt; jarumG.position.y = 1.35 + Math.sin(j * 9) * 0.3; rodaG.rotation.x = j * 9; } };
 }
 
 export function arenaPress(scene) {
   const g = new T.Group(); scene.add(g);
   const alas = new T.Mesh(new T.BoxGeometry(13, 1.2, 13), [0, 0, 1, 1, 0, 0].map((s) => kartun(s ? { color: W.gelap } : { map: loreng([10, 1]) })));
   alas.position.y = -0.62; alas.receiveShadow = true; beriGaris(alas, true); g.add(alas);
-  const petak = [], geoP = new T.BoxGeometry(2.84, 0.1, 2.84), geoB = new T.BoxGeometry(2.86, 1.2, 2.86);
+  // 16 kotak digambar sekaligus: lantai, tulisan AMAN, sisi balok, dan badan balok.
   const tulis = kanvas(256, 256, (x) => { x.strokeStyle = '#fff'; x.lineWidth = 12; x.setLineDash([26, 16]); x.strokeRect(20, 20, 216, 216); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '400 54px "Bowlby One", Impact, sans-serif'; x.fillText('AMAN', 128, 132); });
-  const sisiB = loreng([4, 1]);
-  const bahanB = [kartun({ map: sisiB }), kartun({ map: sisiB }), kartun({ color: W.mesin }), kartun({ color: W.gelap }), kartun({ map: sisiB }), kartun({ map: sisiB })];
-  for (let i = 0; i < 16; i++) {
-    const c = pusatPetak(i), l = new T.Mesh(geoP, kartun({ color: W.krem })); l.position.set(c.x, 0, c.z); l.receiveShadow = true; g.add(l);
-    const a = new T.Mesh(new T.PlaneGeometry(2.7, 2.7), new T.MeshBasicMaterial({ map: tulis, transparent: true, depthWrite: false })); a.rotation.x = -Math.PI / 2; a.position.set(c.x, 0.06, c.z); a.visible = false; g.add(a);
-    const b = new T.Group(); b.position.set(c.x, 20, c.z);
-    const k = new T.Mesh(geoB, bahanB); k.position.y = 0.65; k.castShadow = true; beriGaris(k, true); b.add(k);
-    const batang = new T.Mesh(new T.CylinderGeometry(0.5, 0.62, 0.45, 14), kartun({ color: W.kuning })); batang.position.y = 1.45; beriGaris(batang, true); b.add(batang); g.add(b);
-    petak.push({ l, a, b, w: new T.Color(W.krem) });
-  }
+  const banyak = (geo, bahan) => { const m = new T.InstancedMesh(geo, bahan, 16); m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); g.add(m); return m; };
+  const lantai = banyak(new T.BoxGeometry(2.84, 0.1, 2.84), kartun({})); lantai.receiveShadow = true;
+  const aman = banyak(new T.PlaneGeometry(2.7, 2.7).rotateX(-Math.PI / 2).translate(0, 0.06, 0), new T.MeshBasicMaterial({ map: tulis, transparent: true, depthWrite: false }));
+  const sisi = new T.BoxGeometry(2.87, 1.2, 2.87).translate(0, 0.65, 0); sisi.setIndex([...sisi.index.array].filter((_, i) => i < 12 || i >= 24));   // tanpa tutup atas dan bawah
+  const balokSisi = banyak(sisi, kartun({ map: loreng([4, 1]) })); balokSisi.castShadow = true;
+  const contoh = new T.Group(), k = beriGaris(new T.Mesh(new T.BoxGeometry(2.86, 1.2, 2.86), kartun({ color: W.mesin })), true), t = beriGaris(new T.Mesh(new T.CylinderGeometry(0.5, 0.62, 0.45, 14), kartun({ color: W.kuning })), true);
+  k.position.y = 0.65; t.position.y = 1.45; contoh.add(k, t); const balok = banyak(lebur(contoh).geometry, bahanSatu);
+  const warna = Array.from({ length: 16 }, () => new T.Color(W.krem)), O = new T.Object3D(), pusat = Array.from({ length: 16 }, (_, i) => pusatPetak(i));
+  warna.forEach((w, i) => lantai.setColorAt(i, w)); lebur(g, [lantai, aman, balokSisi, balok]);
   const krem = new T.Color(W.krem), hijau = new T.Color(W.aman), merah = new T.Color(W.bahaya), pudar = new T.Color('#f7b8a0');
+  const taruh = (m, i, y, ada) => { O.position.set(pusat[i].x, y, pusat[i].z); O.scale.setScalar(ada ? 1 : 0); O.updateMatrix(); m.setMatrixAt(i, O.matrix); };
   const ATAS = 17;
   return {
     grup: g, batas: { x: 6.9, z: 6.9, y: 2.2 },
     hidup(m, jam) {
       const tahap = m ? m.tahap : 'jeda', r = m ? Math.min(1, m.t / m.lama) : 0;
-      petak.forEach((p, i) => {
-        const aman = m && m.aman.includes(i), tanda = tahap === 'tanda' || tahap === 'turun' || tahap === 'tahan';
-        let w = krem;
-        if (tanda) w = aman ? hijau : (tahap === 'tanda' && Math.sin(m.t * (7 + r * r * 26)) < 0 ? pudar : merah);
-        p.w.lerp(w, 0.5); p.l.material.color.copy(p.w); p.a.visible = tanda && aman;
-        let y = ATAS;
-        if (!aman) { if (tahap === 'turun') y = ATAS * (1 - r * r); else if (tahap === 'tahan') y = 0; else if (tahap === 'naik') y = ATAS * r * r; }
-        p.b.position.y = y + 0.05; p.b.visible = y < ATAS;
-        p.l.position.y = tahap === 'tahan' && !aman ? -0.05 : 0;
-      });
+      const tanda = tahap === 'tanda' || tahap === 'turun' || tahap === 'tahan'; let adaBalok = false;
+      for (let i = 0; i < 16; i++) {
+        const boleh = !!m && m.aman.includes(i); let w = krem, y = ATAS;
+        if (tanda) w = boleh ? hijau : (tahap === 'tanda' && Math.sin(m.t * (7 + r * r * 26)) < 0 ? pudar : merah);
+        warna[i].lerp(w, 0.5); lantai.setColorAt(i, warna[i]);
+        if (m && !boleh) { if (tahap === 'turun') y = ATAS * (1 - r * r); else if (tahap === 'tahan') y = 0; else if (tahap === 'naik') y = ATAS * r * r; }
+        const ada = y < ATAS; adaBalok ||= ada;
+        taruh(lantai, i, tahap === 'tahan' && !boleh ? -0.05 : 0, true); taruh(aman, i, 0, tanda && boleh); taruh(balok, i, y + 0.05, ada); taruh(balokSisi, i, y + 0.05, ada);
+      }
+      aman.visible = tanda; balok.visible = balokSisi.visible = adaBalok;
+      for (const x of [lantai, aman, balok, balokSisi]) x.instanceMatrix.needsUpdate = true; lantai.instanceColor.needsUpdate = true;
     },
   };
 }
