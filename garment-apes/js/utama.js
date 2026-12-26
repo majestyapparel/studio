@@ -1,11 +1,11 @@
 import * as T from '../pustaka/three.module.min.js';
-import { ATUR, GAME, URUTAN_GAME, Permainan, gerak } from './aturan.js';
+import { ATUR, GAME, URUTAN_GAME, Permainan, gerak, lajuBan } from './aturan.js';
 import { Orang, KULIT, BAJU, TOPI, MUKA } from './orang.js';
-import { buatPabrik, arenaPress, arenaJarum, Serpih } from './arena.js';
+import { buatPabrik, arenaPress, arenaJarum, arenaBan, Serpih } from './arena.js';
 import { bukaRoom, masukRoom, rapikanKode, PANJANG_KODE } from './jaringan.js';
 import { bunyi, bangunkan, gantiSenyap, apaSenyap, musik } from './suara.js';
 
-const VERSI = 3;   // naikkan bila data antar pemain berubah
+const VERSI = 4;   // naikkan bila data antar pemain berubah
 const $ = (i) => document.getElementById(i);
 const tampil = (el, ya) => { if (el.hidden === ya) el.hidden = !ya; };
 const tulis = (el, s) => { s = String(s); if (el.textContent !== s) el.textContent = s; };
@@ -32,7 +32,7 @@ const lukis = new T.WebGLRenderer({ canvas: $('layar'), antialias: true, powerPr
 let rapat = Math.min(devicePixelRatio, sentuh ? 1.3 : 2); lukis.setPixelRatio(rapat);
 lukis.shadowMap.enabled = !sentuh;   // HP memakai bayangan bulat sederhana
 const adegan = new T.Scene(), kamera = new T.PerspectiveCamera(38, 1, 0.5, 120);
-const pabrik = buatPabrik(adegan), arena = { press: arenaPress(adegan), jarum: arenaJarum(adegan) }, serpih = new Serpih(adegan);
+const pabrik = buatPabrik(adegan), arena = { press: arenaPress(adegan), jarum: arenaJarum(adegan), ban: arenaBan(adegan) }, serpih = new Serpih(adegan);
 const gameKini = () => (peran === 'tuan' ? G.game : peran === 'tamu' ? potretBaru?.g : null) || 'press';
 const orang = new Map();          // id -> { o, matiPada, label }
 const pandang = { arah: new T.Vector3(0, 0.86, 0.72).normalize(), pusat: new T.Vector3(), jarak: 24, goyang: 0, siap: false };
@@ -46,11 +46,11 @@ function aturKamera(suasana, dt, aku) {
   else if (suasana === 'lobi') { pusat.set(0, 1.5, 0); arah.set(0, 0.24, 1).normalize(); jarak = Math.max(10.5, 3.9 / (th * kamera.aspect)); geser = pendek ? [-0.1, 0.05] : [0, -0.05]; }
   else if (suasana === 'juara') { pusat.set(0, 1.4, 0); arah.set(0, 0.26, 1).normalize(); jarak = Math.max(12, 3.7 / (th * kamera.aspect)); geser = pendek ? [0.17, 0] : [0, tegak ? 0.14 : 0.15]; }
   else {
-    pusat.set(0, 0.3, 0.2); arah.set(0, tegak ? 0.9 : 0.76, tegak ? 0.52 : 0.72).normalize();
+    const b = arena[gameKini()].batas; pusat.set(0, 0.3, b.tengah ?? 0.2); if (tegak) geser = [0, 0.09]; arah.set(0, tegak ? 0.9 : 0.76, tegak ? 0.52 : 0.72).normalize();
     // Mundur secukupnya sampai keempat sudut arena masuk layar.
-    VC.set(1, 0, 0); VD.crossVectors(arah, VC).normalize(); jarak = 0; const b = arena[gameKini()].batas;
+    VC.set(1, 0, 0); VD.crossVectors(arah, VC).normalize(); jarak = 0;
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const y of [0, b.y]) {
-      VE.set(sx * b.x, y, sz * b.z).sub(pusat); const dekat = VE.dot(arah);
+      VE.set(sx * b.x, y, sz < 0 ? b.z0 ?? -b.z : b.z1 ?? b.z).sub(pusat); const dekat = VE.dot(arah);
       jarak = Math.max(jarak, dekat + Math.abs(VE.x) / (th * kamera.aspect), dekat + Math.abs(VE.dot(VD)) / (th * 0.93));
     }
     if (aku && aku.hidup) { pusat.x += aku.x * 0.05; pusat.z += aku.z * 0.05; }
@@ -91,6 +91,10 @@ window.visualViewport?.addEventListener('resize', () => {
   if (visualViewport.scale < 1.02 || performance.now() - pulihPada < 600) return;
   pulihPada = performance.now(); jendela.content = isiJendela + ',minimum-scale=1.0001'; setTimeout(() => { jendela.content = isiJendela; }, 80);
 });
+// Mouse di PC: klik kiri dorong, klik kanan slengkat. mousedown dipakai karena tetap terbaca walau tombol lain masih ditekan.
+$('layar').addEventListener('mousedown', (e) => { if (!sedangMain() || sentuhPada > performance.now() - 800) return; if (e.button === 0) tekanDorong(); else if (e.button === 2) tekanSlengkat(); });
+document.addEventListener('contextmenu', (e) => { if (sedangMain()) e.preventDefault(); });
+let sentuhPada = -1e4; addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') sentuhPada = performance.now(); }, true);
 $('layar').addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' || !sedangMain() || stik.id !== null) return;
   stik.id = e.pointerId; stik.ox = e.clientX; stik.oy = e.clientY; stik.x = stik.z = 0;
@@ -255,8 +259,9 @@ function kejadian(e) {
     o.o.slengkat(); bunyi.slengkat(); if (e.kena.length) bunyi.jatuh(); else { const p = o.o.akar.position; serpih.sebar(p.x, 0.2, p.z, 4, ['#f3e2bd'], 3, 0.13, 0.3); }
     for (const id of e.kena) { const k = orang.get(id); if (k) { const p = k.o.akar.position; serpih.sebar(p.x, 0.4, p.z, 9, ['#ffc233', '#f3e2bd', '#fff'], 4, 0.16, 0.5); if (id === akuId) pandang.goyang = 0.3; } }
   }
+  else if (e.j === 'rol') bunyi.rol();
   else if (e.j === 'tusuk') { bunyi.tusuk(); pandang.goyang = Math.max(pandang.goyang, 0.13); serpih.sebar(e.x, 0.15, e.z, 5, ['#8fb0e8', '#f7b531', '#fff'], 3.5, 0.13, 0.4); }
-  else if (e.j === 'mati' && o) { e.cara === 'jahit' ? bunyi.jahit() : bunyi.gepeng(); const p = o.o.akar.position; serpih.sebar(p.x, 0.3, p.z, 12, [KULIT[daftar.find(d => d.id === e.id)?.kulit || 0], '#fff'], 5, 0.18, 0.7); }
+  else if (e.j === 'mati' && o) { e.cara === 'gunting' ? bunyi.gunting() : e.cara === 'jahit' ? bunyi.jahit() : bunyi.gepeng(); const p = o.o.akar.position; serpih.sebar(p.x, 0.3, p.z, 12, [KULIT[daftar.find(d => d.id === e.id)?.kulit || 0], '#fff'], 5, 0.18, 0.7); }
   else if (e.j === 'juara') bunyi.menang();
 }
 
@@ -362,6 +367,7 @@ function gambar(kini) {
   const puncak = Math.max(...daftar.map(d => d.skor), 0), panggung = f === 'papan' ? 'main' : f, aku = pemain.get(akuId);
   const urutJuara = f === 'juara' ? [...daftar].sort((a, b) => b.skor - a.skor) : null;
 
+  const mesin = peran === 'tuan' ? G.m : mesinKini();
   orangKini.forEach((d, i) => {
     let o = orang.get(d.id);
     if (!o) { const label = document.createElement('div'); $('label').append(label); o = { o: new Orang(d), label, matiPada: 0 }; adegan.add(o.o.akar); orang.set(d.id, o); }
@@ -374,13 +380,13 @@ function gambar(kini) {
       if (!p.hidup && !o.matiPada) o.matiPada = kini; if (p.hidup) o.matiPada = 0;
       const joget = p.hidup && (f === 'papan' || (f === 'usai' && !(p.jatuh > 0) && Math.hypot(p.vx, p.vz) < 0.4));
       const maju = d.id === akuId || peran === 'tuan' ? (f === 'main' && p.hidup ? (peran === 'tuan' ? sisaTik : sisaTamu) : 0) : 0;
-      p = { x: p.x + p.vx * maju, z: p.z + p.vz * maju, vx: f === 'papan' ? 0 : p.vx, vz: f === 'papan' ? 0 : p.vz, sudut: joget ? 0 : p.sudut, pusing: p.pusing, jatuh: f === 'papan' ? 0 : p.jatuh, hidup: p.hidup, mati: p.mati, joget };
+      p = { x: p.x + p.vx * maju, z: p.z + (p.vz + (p.hidup ? lajuBan(mesin) : 0)) * maju, vx: f === 'papan' ? 0 : p.vx, vz: f === 'papan' ? 0 : p.vz, sudut: joget ? 0 : p.sudut, pusing: p.pusing, jatuh: f === 'papan' ? 0 : p.jatuh, hidup: p.hidup, mati: p.mati, joget };
     }
     o.o.akar.visible = tampak; o.o.bayang.visible = !lukis.shadowMap.enabled; o.label.hidden = !tampak || f === 'menu' || f === 'papan';
-    if (tampak) { p.waktuMati = o.matiPada ? (kini - o.matiPada) / 1000 : 0; o.o.gerakkan(p, dt); o.y = p.hidup ? o.o.tinggi + 0.12 - (o.o.tinggi - 1.4) * (o.o.rebah || 0) : 1.4; }
+    if (tampak) { p.waktuMati = o.matiPada ? (kini - o.matiPada) / 1000 : 0; o.o.gerakkan(p, dt); o.y = p.hidup ? o.o.tinggi + 0.12 - (o.o.tinggi - 1.4) * (o.o.rebah || 0) : p.mati === 'gunting' ? 0.75 : 1.4; }
   });
 
-  const g = gameKini(), mesin = peran === 'tuan' ? G.m : mesinKini();
+  const g = gameKini();
   for (const n in arena) { arena[n].grup.visible = n === g; arena[n].hidup(n === g ? mesin : null, lokalJam); } pabrik.hidup(lokalJam, dt);
   if (f === 'juara' && (konfeti -= dt) < 0) { konfeti = 0.35; serpih.sebar((Math.random() - 0.5) * 5, 3.6, -0.6, 12, KULIT, 2.6, 0.13, 1.6, 5); }
   serpih.hidup(dt); aturKamera(panggung, dt, aku);

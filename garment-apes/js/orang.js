@@ -137,8 +137,11 @@ export class Orang {
   // d: { x, z, vx, vz, sudut, pusing, hidup, mati, waktuMati (detik sejak kalah), joget }
   gerakkan(d, dt) {
     dt = Math.min(dt, 0.05); this.jam += dt;
-    const s = this.s, j = this.jam, M = this.M, laju = Math.hypot(d.vx, d.vz), lari = Math.min(1, laju / 5), jahit = !d.hidup && d.mati === 'jahit', rata = !d.hidup && !jahit;
+    const s = this.s, j = this.jam, M = this.M, belah = !d.hidup && d.mati === 'gunting' ? Math.min(1, d.waktuMati / 0.45) : 0, laju = belah ? 4.5 : Math.hypot(d.vx, d.vz);
+    const lari = Math.min(1, laju / 5), jahit = !d.hidup && d.mati === 'jahit', rata = !d.hidup && !jahit && d.mati !== 'gunting';
     this.akar.position.set(d.x, 0, d.z); this.akar.rotation.y = d.sudut;
+    // kena gunting: jatuh ke lantai, badan duduk melongo, kakinya lari sendiri
+    if (belah) { this.akar.position.set(d.x, Math.sin(belah * Math.PI) * 0.9 - 1.2 * belah, d.z + (8.9 - d.z) * belah); this.akar.rotation.y = d.sudut * (1 - belah); }
     this.fase += dt * (laju > 0.3 ? 5 + laju * 1.5 : 0);
     const f = this.fase, si = Math.sin(d.sudut), co = Math.cos(d.sudut);
     const maju = d.vx * si + d.vz * co, samping = d.vx * co - d.vz * si;
@@ -162,8 +165,9 @@ export class Orang {
     const joget = d.joget ? Math.abs(Math.sin(j * 6)) : 0;
     const pantul = Math.abs(Math.cos(f)) * 0.13 * lari + joget * 0.2;
     const yP = 1.1 + pantul - (pusing ? 0.2 : 0) + Math.sin(j * 2.2) * 0.025 * oleng - sapu * 0.5, gx = d.joget ? Math.sin(j * 6) * 0.26 : Math.sin(f) * 0.09 * lari;
-    this.pinggul.position.set(gx, yP, 0);
-    this.badan.position.set(gx, yP + 0.08, 0); if (rata) this.badan.rotation.set(0, 0, 0); else this.badan.rotation.set(s.mx, d.joget ? Math.sin(j * 3) * 0.7 : Math.sin(f) * 0.32 * lari, s.mz); this.badan.updateMatrix();
+    const bx = -0.75 * belah, kx = 0.75 * belah + (belah ? Math.sin(j * 2.3) * 0.25 : 0);
+    this.pinggul.position.set(gx + kx, yP, 0);
+    this.badan.position.set(gx + bx, yP + 0.08 - (yP - 0.05) * belah, 0); if (rata) this.badan.rotation.set(0, 0, 0); else this.badan.rotation.set(s.mx, d.joget ? Math.sin(j * 3) * 0.7 : Math.sin(f) * 0.32 * lari, s.mz); this.badan.updateMatrix();
 
     // leher melengkung ke arah kepala terlempar
     const L = M.leher, y0 = this.TB - 0.04, ulur = 1 + (d.joget ? Math.sin(j * 12) * 0.25 : pantul * 1.2) + (pusing ? 0.35 : 0);
@@ -176,10 +180,11 @@ export class Orang {
     for (let i = 0; i < 2; i++) {
       const sisi = i ? 1 : -1, g = f + (i ? Math.PI : 0);
       // kaki: lutut bebek mekar ke samping
-      A.set(gx + sisi * 0.13, yP - 0.03, 0);
+      A.set(gx + kx + sisi * 0.13, yP - 0.03, 0);
       const ang = d.joget ? Math.max(0, Math.sin(j * 6) * sisi) * 0.5 : Math.max(0, Math.cos(g)) * 0.46 * lari;
       C.set(sisi * (0.2 + (1 - lari) * 0.07) + (d.joget ? gx * 0.4 : 0), 0.08 + ang + (pusing && i ? 0.5 : 0), Math.sin(g) * 0.66 * lari * Math.sign(maju || 1) + (pusing && i ? 0.4 : 0));
       if (sapu && i) C.lerp(D.set(1.4, 0.14, 0.1), sapu);
+      C.x += kx;
       if (rb) C.lerp(D.set(sisi * 0.38, 0.3 + Math.cos(j * 13 + i * 3) * 0.14, 0.55 + Math.sin(j * 13 + i * 3) * 0.4), rb);   // menendang udara
       B.addVectors(A, C).multiplyScalar(0.5); B.z += 0.12 + ang * 1.1; B.x += sisi * (0.22 + ang * 0.4);
       this.kaki[i].atur(A, B, C); this.tapak[i].position.set(C.x, C.y - 0.01, C.z); this.tapak[i].rotation.set(-ang * 0.7 + Math.max(0, -Math.cos(g)) * 0.2 * lari, sisi * 0.35, 0);
@@ -197,6 +202,7 @@ export class Orang {
       if (d.joget) C.set(sisi * (0.45 + Math.sin(j * 12 + i * 2) * 0.35) + gx, yB + 0.75 + Math.sin(j * 12 + i * 3) * 0.35, 0.15);
       if (rb) C.lerp(D.set(sisi * (0.85 + Math.sin(j * 17 + i * 2) * 0.12), yB + 0.25 + Math.sin(j * 15 + i * 2) * 0.35, 0.35), rb);
       if (dor > 0) C.lerp(D.set(sisi * 0.17, yB - 0.05, 1.5), Math.min(1, dor * 1.8));
+      if (belah) C.set(sisi * (0.7 + Math.sin(j * 9 + i * 2) * 0.12) + bx, yB + 0.35 + Math.sin(j * 11 + i * 2.5) * 0.4, 0.3);
       if (!this.siapTangan) this.tangan[i].copy(C); this.tangan[i].lerp(C, 1 - Math.exp(-(dor > 0 ? 34 : 16) * dt));
       const H = this.tangan[i]; B.addVectors(A, H).multiplyScalar(0.5); B.x += sisi * (0.28 - dor * 0.2); B.y += (H.y - A.y) * -0.25 - 0.08; B.z -= 0.12;
       this.lengan[i].atur(A, B, H); this.telapak[i].position.copy(H);
@@ -222,7 +228,7 @@ export class Orang {
       for (const [a, b] of [[-0.5, 0], [0, -0.5], [-0.95, -0.95]]) { const s = new Selang(() => 0.065, () => merah, 10); s.atur(A.set(-0.7, 0, a), B.set(0, 2.45, (a + b) / 2), C.set(0.7, 0, b)); this.benang.add(s.mesh); }
     }
     if (this.benang) this.benang.visible = jahit && d.waktuMati > 0.18;
-    const kaget = pusing || rata || rb > 0.3, jauh = Math.hypot(s.px, s.py), batas = jauh > 1 ? 1 / jauh : 1;
+    const kaget = pusing || rata || belah > 0 || rb > 0.3, jauh = Math.hypot(s.px, s.py), batas = jauh > 1 ? 1 / jauh : 1;
     this.mata.forEach((m, n) => {
       const r = m.d.r, tahan = Math.max(0, r * 0.92 - m.d.p) * 0.72, balik = n && !kaget ? 0.55 : 1;
       let x = s.px * batas * tahan * balik, y = s.py * batas * tahan * balik;

@@ -1,7 +1,7 @@
 // Gedung pabrik dan arena tiap minigame.
 import * as T from '../pustaka/three.module.min.js';
 import { kartun, beriGaris, lebur, bahanSatu } from './rakit.js';
-import { ATUR, pusatPetak } from './aturan.js';
+import { ATUR, pusatPetak, geserBan, rolZ } from './aturan.js';
 
 const W = { bata: '#b4533b', nat: '#8e3c2d', beton: '#d8b98a', mesin: '#17786f', gelap: '#0e4f4c', kuning: '#ffc233', merah: '#e2452f', krem: '#f3e2bd', tinta: '#1d1630', langit: '#8fd3ea', aman: '#59c94f', bahaya: '#ef4b3a' };
 
@@ -139,6 +139,51 @@ export function arenaJarum(scene) {
       for (const i of halus.keys()) if (!ada.has(i)) halus.delete(i);
       dasar.count = cincin.count = isi.count = t; jarum.count = k;
       for (const x of [dasar, isi, cincin, jarum]) { x.visible = x.count > 0; x.instanceMatrix.needsUpdate = true; } cincin.instanceColor.needsUpdate = true; benang.visible = benang.count > 0;
+    },
+  };
+}
+
+// Ban berjalan: bergerak ke arah kamera, ujungnya empat gunting raksasa.
+export function arenaBan(scene) {
+  const g = new T.Group(); scene.add(g); const N = 16, A = ATUR.BAN;
+  const taruh = (geo, w, x, y, z) => { const o = beriGaris(new T.Mesh(geo, kartun({ color: w })), true); o.position.set(x, y, z); g.add(o); return o; };
+  const karet = kanvas(256, 256, (x) => { x.fillStyle = '#5d5673'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#544d69'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#453f58'; x.fillRect(0, 124, 256, 8); x.fillRect(0, 252, 256, 8); x.strokeStyle = '#ffc233'; x.lineWidth = 20; x.lineJoin = 'round'; x.beginPath(); x.moveTo(78, 44); x.lineTo(128, 88); x.lineTo(178, 44); x.stroke(); }, [4, 4]);
+  const ban = new T.Mesh(new T.PlaneGeometry(12, 12.1).rotateX(-Math.PI / 2).translate(0, 0.05, 0), kartun({ map: karet })); ban.receiveShadow = true; g.add(ban);
+  taruh(new T.BoxGeometry(12, 0.9, 11.9), '#3b3450', 0, -0.42, 0);
+  for (const s of [-1, 1]) { taruh(new T.BoxGeometry(0.55, 1.35, 12.4), W.mesin, s * 6.32, -0.42, 0); for (let i = 0; i < 6; i++) { const r = taruh(new T.CylinderGeometry(0.2, 0.2, 0.12, 12), W.kuning, s * 6.32, 0.3, -5 + i * 2); r.scale.set(1, 1, 1); } }
+  const gulung = taruh(new T.CylinderGeometry(0.42, 0.42, 12, 16), '#8d86a3', 0, -0.4, 6.05); gulung.rotation.z = Math.PI / 2;
+  // mulut mesin tempat gulungan keluar
+  taruh(new T.BoxGeometry(13.6, 0.7, 1.8), W.mesin, 0, 1.75, -7.1); for (const s of [-1, 1]) taruh(new T.BoxGeometry(0.7, 2.6, 1.8), W.mesin, s * 6.45, 0.4, -7.1); taruh(new T.BoxGeometry(12.4, 2.4, 0.2), W.tinta, 0, 0.6, -7.8); taruh(new T.BoxGeometry(12.4, 0.2, 2), '#2a2438', 0, -0.07, -7);
+  const papan = new T.Mesh(new T.PlaneGeometry(12.6, 0.5), new T.MeshBasicMaterial({ map: loreng([12, 1]) })); papan.position.set(0, 1.75, -6.17); g.add(papan);
+  lebur(g, [ban, papan]);
+  const banyak = (geo, bahan, n) => { const m = new T.InstancedMesh(geo, bahan, n); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(T.DynamicDrawUsage); g.add(m); return m; };
+  // gulungan kain: badan putih supaya bisa diwarnai, garis memanjang supaya terlihat berputar
+  const contoh = new T.Group(), isi = (geo, w, garis = true) => { const o = new T.Mesh(geo, kartun({ color: w })); if (garis) beriGaris(o, true); contoh.add(o); return o; }, J = A.ROL_JARI;
+  isi(new T.CylinderGeometry(J, J, 1, 18), '#ffffff').rotation.z = Math.PI / 2; for (let i = 0; i < 4; i++) { const s = i * Math.PI / 2, o = isi(new T.BoxGeometry(0.99, 0.05, 0.16), '#b9b2c6', false); o.position.set(0, Math.cos(s) * J, Math.sin(s) * J); o.rotation.x = s; }
+  const rol = banyak(lebur(contoh).geometry, bahanSatu, N); rol.castShadow = true; for (let i = 0; i < N; i++) rol.setColorAt(i, new T.Color('#fff'));
+  const awas = banyak(new T.PlaneGeometry(1, 1.5).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ff3b2b', transparent: true, opacity: 0.8, depthWrite: false }), N);
+  // gunting: satu bilah dengan pegangan, dipasang dua kali berlawanan
+  const bilah = new T.Group(), b1 = new T.Shape(); b1.moveTo(-0.16, 0.2); b1.lineTo(0.16, 0.2); b1.lineTo(0.2, -0.3); b1.lineTo(0.02, -1.45); b1.lineTo(-0.1, -0.3); b1.closePath();
+  const besi = beriGaris(new T.Mesh(new T.ExtrudeGeometry(b1, { depth: 0.08, bevelEnabled: false }).rotateX(Math.PI / 2), kartun({ color: '#eef3f6' })), true); bilah.add(besi);
+  const tangkai = beriGaris(new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.7, 8).rotateX(Math.PI / 2), kartun({ color: W.merah })), true); tangkai.position.set(-0.12, -0.04, 0.45); tangkai.rotation.y = -0.35; bilah.add(tangkai);
+  const cincin = beriGaris(new T.Mesh(new T.TorusGeometry(0.3, 0.1, 8, 18).rotateX(Math.PI / 2), kartun({ color: W.merah })), true); cincin.position.set(-0.36, -0.04, 1); bilah.add(cincin);
+  const kiri = lebur(bilah).geometry, kanan = kiri.clone().scale(-1, 1, 1), ix = kanan.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]];
+  const n = kanan.attributes.normal, p = kiri.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, -p.getX(i), p.getY(i), p.getZ(i));
+  const gunting = [kiri, kanan].map(geo => { const m = banyak(geo, bahanSatu, 4); m.castShadow = true; m.count = 4; return m; });
+  const O = new T.Object3D(), kain = ['#ff7fb0', '#45a6ff', '#f7d944', '#9a6cf5', '#36cdb6', '#ff8a4a'].map(c => new T.Color(c));
+  const atur = (m, i, x, y, z, sx, sy, sz, rx, ry) => { O.position.set(x, y, z); O.scale.set(sx, sy, sz); O.rotation.set(rx, ry, 0); O.updateMatrix(); m.setMatrixAt(i, O.matrix); };
+  return {
+    grup: g, batas: { x: 6.9, z0: -7.4, z1: 9.3, y: 2, tengah: 0.9 },
+    hidup(m, jam) {
+      const t = m ? m.t : 0; karet.offset.y = geserBan(t) / 3 % 1;
+      let k = 0, a = 0;
+      for (const n of m?.r || []) {
+        const z = rolZ(n, t);
+        if (t < n.p + 0.25) { if (a < N && Math.sin((n.p - t) * 26) > -0.2) atur(awas, a++, n.x, 0.075, -5.2, n.w, 1, 1, 0, 0); }
+        if (z > A.MULUT && k < N) { const lewat = Math.max(0, z - 6); atur(rol, k, n.x, 0.05 + J - Math.min(1.3, lewat * lewat * 0.9), z, n.w - 0.1, 1, 1, z / J, 0); rol.setColorAt(k++, kain[n.c]); }
+      }
+      for (let i = 0; i < 4; i++) { const buka = 0.12 + Math.abs(Math.sin(jam * 5 + i * 0.9)) * 0.5, x = -4.5 + i * 3; for (const s of [0, 1]) atur(gunting[s], i, x, -0.15 - s * 0.1, 7.35, 1.15, 1, 1.15, 0, s ? buka : -buka); }
+      rol.count = k; awas.count = a; for (const x of [rol, awas, ...gunting]) { x.visible = x.count > 0; x.instanceMatrix.needsUpdate = true; } rol.instanceColor.needsUpdate = true;
     },
   };
 }
