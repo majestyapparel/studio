@@ -1,6 +1,7 @@
 // Karakter: buruh pabrik kurus dan lentur. Semua bentuk dan gerakan dibuat dari kode.
 import * as T from '../pustaka/three.module.min.js';
 import { kartun, beriGaris, lebur, Selang } from './rakit.js';
+import { ATUR } from './aturan.js';
 
 export const KULIT = ['#7fd858', '#ff9a3d', '#9a6cf5', '#ff7fb0', '#45a6ff', '#c9dbe6', '#f4574a', '#36cdb6'];
 export const BAJU = ['#f5f0e4', '#e2452f', '#1f56c4', '#17786f', '#f3b01c', '#2a2438'];
@@ -144,6 +145,12 @@ export class Orang {
     const pusing = d.pusing > 0 && d.hidup;
     if (this.dorongSisa > 0) this.dorongSisa -= dt;
     const dor = Math.max(0, this.dorongSisa) / 0.28;
+    // Slengkat: jongkok, satu kaki lurus, badan berputar sekali. Korban rebah telentang lalu bangun.
+    if (this.sapuSisa > 0) this.sapuSisa -= dt;
+    const sapuU = 1 - Math.max(0, this.sapuSisa || 0) / 0.45, sapu = rata || sapuU >= 1 ? 0 : Math.min(1, Math.sin(sapuU * Math.PI) * 1.7);
+    const jatuh = !rata && !d.joget && d.jatuh > ATUR.BANGUN;
+    this.rebah = rata ? 0 : Math.max(0, Math.min(1, (this.rebah || 0) + dt * (jatuh ? 4.5 : -2.6)));
+    const rb = this.rebah * this.rebah * (3 - 2 * this.rebah);
 
     // Badan sempoyongan, kepala tertinggal di belakang seperti pegas kendur.
     const oleng = d.joget ? 0 : 1 - lari * 0.4;
@@ -154,7 +161,7 @@ export class Orang {
     pegas(s, 'px', -(s.kzv + s.mzv) * 0.35 + Math.sin(j * 0.8) * 0.4, 70, 3, dt); pegas(s, 'py', -0.45 + (s.kxv + s.mxv) * 0.35 + Math.cos(f * 2) * 0.5 * lari, 70, 3, dt);
     const joget = d.joget ? Math.abs(Math.sin(j * 6)) : 0;
     const pantul = Math.abs(Math.cos(f)) * 0.13 * lari + joget * 0.2;
-    const yP = 1.1 + pantul - (pusing ? 0.2 : 0) + Math.sin(j * 2.2) * 0.025 * oleng, gx = d.joget ? Math.sin(j * 6) * 0.26 : Math.sin(f) * 0.09 * lari;
+    const yP = 1.1 + pantul - (pusing ? 0.2 : 0) + Math.sin(j * 2.2) * 0.025 * oleng - sapu * 0.5, gx = d.joget ? Math.sin(j * 6) * 0.26 : Math.sin(f) * 0.09 * lari;
     this.pinggul.position.set(gx, yP, 0);
     this.badan.position.set(gx, yP + 0.08, 0); if (rata) this.badan.rotation.set(0, 0, 0); else this.badan.rotation.set(s.mx, d.joget ? Math.sin(j * 3) * 0.7 : Math.sin(f) * 0.32 * lari, s.mz); this.badan.updateMatrix();
 
@@ -172,6 +179,8 @@ export class Orang {
       A.set(gx + sisi * 0.13, yP - 0.03, 0);
       const ang = d.joget ? Math.max(0, Math.sin(j * 6) * sisi) * 0.5 : Math.max(0, Math.cos(g)) * 0.46 * lari;
       C.set(sisi * (0.2 + (1 - lari) * 0.07) + (d.joget ? gx * 0.4 : 0), 0.08 + ang + (pusing && i ? 0.5 : 0), Math.sin(g) * 0.66 * lari * Math.sign(maju || 1) + (pusing && i ? 0.4 : 0));
+      if (sapu && i) C.lerp(D.set(1.4, 0.14, 0.1), sapu);
+      if (rb) C.lerp(D.set(sisi * 0.38, 0.3 + Math.cos(j * 13 + i * 3) * 0.14, 0.55 + Math.sin(j * 13 + i * 3) * 0.4), rb);   // menendang udara
       B.addVectors(A, C).multiplyScalar(0.5); B.z += 0.12 + ang * 1.1; B.x += sisi * (0.22 + ang * 0.4);
       this.kaki[i].atur(A, B, C); this.tapak[i].position.set(C.x, C.y - 0.01, C.z); this.tapak[i].rotation.set(-ang * 0.7 + Math.max(0, -Math.cos(g)) * 0.2 * lari, sisi * 0.35, 0);
 
@@ -186,6 +195,7 @@ export class Orang {
       C.lerp(D, lari);
       if (pusing) C.set(sisi * 0.8, yB + 0.4 + Math.sin(j * 26 + i * 2) * 0.5, 0.35);
       if (d.joget) C.set(sisi * (0.45 + Math.sin(j * 12 + i * 2) * 0.35) + gx, yB + 0.75 + Math.sin(j * 12 + i * 3) * 0.35, 0.15);
+      if (rb) C.lerp(D.set(sisi * (0.85 + Math.sin(j * 17 + i * 2) * 0.12), yB + 0.25 + Math.sin(j * 15 + i * 2) * 0.35, 0.35), rb);
       if (dor > 0) C.lerp(D.set(sisi * 0.17, yB - 0.05, 1.5), Math.min(1, dor * 1.8));
       if (!this.siapTangan) this.tangan[i].copy(C); this.tangan[i].lerp(C, 1 - Math.exp(-(dor > 0 ? 34 : 16) * dt));
       const H = this.tangan[i]; B.addVectors(A, H).multiplyScalar(0.5); B.x += sisi * (0.28 - dor * 0.2); B.y += (H.y - A.y) * -0.25 - 0.08; B.z -= 0.12;
@@ -203,9 +213,10 @@ export class Orang {
     let ty = 1, tx = 1;
     if (!d.hidup && d.mati === 'gepeng') { const w = d.waktuMati, u = Math.exp(-w * 5) * Math.sin(w * 26) * 0.12; ty = 0.045 + Math.max(0, u * 0.5); tx = 1.6 + u; }
     this.bayang.scale.setScalar(rata ? 0.01 : 1 - pantul * 0.8);
-    this.tubuh.scale.set(tx, ty, tx); this.tubuh.position.y = ty < 0.5 ? 0.03 : 0;
+    this.tubuh.scale.set(tx, ty, tx); this.tubuh.position.set(0, ty < 0.5 ? 0.03 : rb * 0.42 + Math.sin(rb * Math.PI) * (jatuh ? 0.45 : 0.1), rb * 1.1);
+    this.tubuh.rotation.set(-rb * 1.5, sapu ? sapuU * Math.PI * 2 : 0, 0);
 
-    const kaget = pusing || rata, jauh = Math.hypot(s.px, s.py), batas = jauh > 1 ? 1 / jauh : 1;
+    const kaget = pusing || rata || rb > 0.3, jauh = Math.hypot(s.px, s.py), batas = jauh > 1 ? 1 / jauh : 1;
     this.mata.forEach((m, n) => {
       const r = m.d.r, tahan = Math.max(0, r * 0.92 - m.d.p) * 0.72, balik = n && !kaget ? 0.55 : 1;
       let x = s.px * batas * tahan * balik, y = s.py * batas * tahan * balik;
@@ -221,6 +232,7 @@ export class Orang {
     const buka = kaget || d.joget; this.mulut.scale.set(1, buka ? 1.7 : 1 + dor * 0.6, 1);
   }
   dorong() { this.dorongSisa = 0.28; }
+  slengkat() { this.sapuSisa = 0.45; }
   buang() { this.akar.removeFromParent(); this.tubuh.traverse(o => { if (o.isMesh && o.geometry !== bola) o.geometry.dispose(); }); }
 }
 const clampN = (v, n) => Math.max(-n, Math.min(n, v));

@@ -37,6 +37,8 @@ export const bunyi = {
   hantam: () => { nada(130, 32, 0.4, 0.9, 'sine'); desis(0.28, 0.6, 900); desis(0.7, 0.12, 5000, 0.12); },
   dorong: () => { desis(0.12, 0.2, 1800); },
   kena: () => { nada(180, 420, 0.16, 0.35, 'sawtooth'); desis(0.1, 0.3, 1200); },
+  slengkat: () => { desis(0.3, 0.3, 2600); nada(240, 620, 0.22, 0.12, 'triangle'); },
+  jatuh: () => { nada(980, 210, 0.3, 0.22, 'sine'); nada(120, 45, 0.22, 0.7, 'sine', 0.24); desis(0.14, 0.4, 700, 0.24); },
   gepeng: () => { nada(900, 90, 0.55, 0.28, 'sine'); nada(160, 70, 0.18, 0.4, 'square', 0.02); },
   menang: () => [523, 659, 784, 1047].forEach((f, i) => nada(f, f, 0.28, 0.25, 'square', i * 0.12)),
 };

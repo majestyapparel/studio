@@ -8,6 +8,8 @@ export const ATUR = {
   WAKTU: { siap: 5, usai: 3, papan: 4.5 },
   CEPAT: 5.6, LINCAH: 15, JARI: 0.42,
   DORONG_JEDA: 0.9, DORONG_JARAK: 1.6, DORONG_KUAT: 12, PUSING: 0.5,
+  // Slengkat: sapuan kaki memutar. Jatuh = lama rebah termasuk bangun; kebal supaya tidak dijatuhkan terus.
+  SLENGKAT_JEDA: 3, SLENGKAT_JARAK: 1.6, SLENGKAT_KUAT: 4, JATUH: 1.3, BANGUN: 0.45, KEBAL: 1.5,
   PRESS: {
     PETAK: 4, UKURAN: 3,
     AMAN: [5, 4, 3, 3, 2, 2, 1],       // jumlah kotak aman per gelombang
@@ -17,7 +19,7 @@ export const ATUR = {
 };
 
 export const GAME = {
-  press: { nama: 'MESIN PRESS', ket: 'Lari ke kotak AMAN sebelum mesin turun. Teman boleh didorong keluar.' },
+  press: { nama: 'MESIN PRESS', ket: 'Lari ke kotak AMAN sebelum mesin turun. Teman boleh didorong dan dislengkat.' },
 };
 export const URUTAN_GAME = ['press'];
 
@@ -39,7 +41,7 @@ export function pusatPetak(i) {
 // Gerak satu pemain. Dipakai pembuat room dan juga pemain lain untuk menebak
 // posisinya sendiri supaya kendali terasa langsung.
 export function gerak(p, k, dt, m) {
-  const pusing = p.pusing > 0;
+  const pusing = p.pusing > 0 || p.jatuh > 0;
   let ix = pusing ? 0 : k.x, iz = pusing ? 0 : k.z;
   const pj = Math.hypot(ix, iz);
   if (pj > 1) { ix /= pj; iz /= pj; }
@@ -59,7 +61,7 @@ export function gerak(p, k, dt, m) {
   }
   const b = SISI - ATUR.JARI;
   p.x = jepit(nx, -b, b); p.z = jepit(nz, -b, b);
-  p.pusing = Math.max(0, p.pusing - dt);
+  p.pusing = Math.max(0, p.pusing - dt); p.jatuh = Math.max(0, p.jatuh - dt);
 }
 
 const NAMA_BOT = ['Bot Udin', 'Bot Siti', 'Bot Joko', 'Bot Wati'];
@@ -77,7 +79,7 @@ export class Permainan {
       this.pemain.splice(i, 1);           // orang asli menggantikan bot
     }
     const p = {
-      id: this.nomorId++, bot, skor: 0, x: 0, z: 0, vx: 0, vz: 0, sudut: 0, pusing: 0, jeda: 0,
+      id: this.nomorId++, bot, skor: 0, x: 0, z: 0, vx: 0, vz: 0, sudut: 0, pusing: 0, jeda: 0, jatuh: 0, kebal: 0, jedaS: 0, tekanS: 0, tekanSLama: 0,
       hidup: false, ikut: false, mati: null, waktuMati: 0, k: { x: 0, z: 0 }, tekan: 0, tekanLama: 0, ack: 0, dapat: 0, otak: {},
     };
     this.pasangProfil(p, profil);
@@ -126,7 +128,7 @@ export class Permainan {
     const n = this.pemain.length, geser = acak(0, 6.28);
     this.pemain.forEach((p, i) => {
       const s = geser + i / n * Math.PI * 2;
-      Object.assign(p, { x: Math.sin(s) * 2.4, z: Math.cos(s) * 2.4, vx: 0, vz: 0, sudut: 0, pusing: 0, jeda: 0, hidup: true, ikut: true, mati: null, waktuMati: 0, dapat: 0, otak: {}, tekanLama: p.tekan });
+      Object.assign(p, { x: Math.sin(s) * 2.4, z: Math.cos(s) * 2.4, vx: 0, vz: 0, sudut: 0, pusing: 0, jeda: 0, jatuh: 0, kebal: 0, jedaS: 0, tekanSLama: p.tekanS, hidup: true, ikut: true, mati: null, waktuMati: 0, dapat: 0, otak: {}, tekanLama: p.tekan });
     });
     this.m = { tahap: 'jeda', t: 0, lama: P.JEDA, aman: [], gel: 0 };
   }
@@ -146,8 +148,10 @@ export class Permainan {
       for (const p of this.pemain) {
         if (!p.hidup) continue;
         if (p.bot) this.pikirBot(p, dt);
-        p.jeda = Math.max(0, p.jeda - dt);
-        if (p.tekan !== p.tekanLama) { p.tekanLama = p.tekan; if (p.jeda <= 0 && p.pusing <= 0) this.dorong(p); }
+        p.jeda = Math.max(0, p.jeda - dt); p.jedaS = Math.max(0, p.jedaS - dt); p.kebal = Math.max(0, p.kebal - dt);
+        const bisa = p.pusing <= 0 && p.jatuh <= 0;
+        if (p.tekan !== p.tekanLama) { p.tekanLama = p.tekan; if (p.jeda <= 0 && bisa) this.dorong(p); }
+        if (p.tekanS !== p.tekanSLama) { p.tekanSLama = p.tekanS; if (p.jedaS <= 0 && bisa) this.slengkat(p); }
         gerak(p, p.k, dt, this.m);
         p.ack++;
       }
@@ -191,6 +195,20 @@ export class Permainan {
     this.kejadian.push({ j: 'dorong', id: p.id, kena });
   }
 
+  // Menyapu semua yang dekat, ke segala arah. Korban rebah lalu bangun sendiri.
+  slengkat(p) {
+    p.jedaS = ATUR.SLENGKAT_JEDA;
+    const kena = [];
+    for (const q of this.pemain) {
+      if (q === p || !q.hidup || q.kebal > 0) continue;
+      const dx = q.x - p.x, dz = q.z - p.z, j = Math.hypot(dx, dz);
+      if (j > ATUR.SLENGKAT_JARAK) continue;
+      q.vx = dx / (j || 1) * ATUR.SLENGKAT_KUAT; q.vz = dz / (j || 1) * ATUR.SLENGKAT_KUAT;
+      q.jatuh = ATUR.JATUH; q.kebal = ATUR.JATUH + ATUR.KEBAL; kena.push(q.id);
+    }
+    this.kejadian.push({ j: 'slengkat', id: p.id, kena });
+  }
+
   pisahkan() {
     const h = this.pemain.filter(p => p.hidup), d = ATUR.JARI * 2, b = SISI - ATUR.JARI;
     for (let i = 0; i < h.length; i++) for (let j = i + 1; j < h.length; j++) {
@@ -229,7 +247,7 @@ export class Permainan {
     for (let i = 0; i < 60; i++) {
       const s = new Set(); while (s.size < n) s.add(Math.floor(Math.random() * 16));
       const a = [...s];
-      const jauh = Math.max(...hidup.map(p => Math.min(...a.map(t => { const c = pusatPetak(t); return Math.max(0, Math.hypot(c.x - p.x, c.z - p.z) - 1.2); }))));
+      const jauh = Math.max(...hidup.map(p => Math.min(...a.map(t => { const c = pusatPetak(t); return Math.max(0, Math.hypot(c.x - p.x, c.z - p.z) - 1.2) + p.jatuh * ATUR.CEPAT; }))));
       if (jauh <= jauhMaks) return a;
       if (jauh < nilai) { nilai = jauh; terbaik = a; }
     }
@@ -253,6 +271,7 @@ export class Permainan {
       const q = this.pemain.find(q => q !== p && q.hidup && Math.hypot(q.x - p.x, q.z - p.z) < 1.35);
       if (q) { p.sudut = Math.atan2(q.x - p.x, q.z - p.z); p.tekan++; }
     }
+    if (p.jedaS <= 0 && Math.random() < dt * 0.7 && this.pemain.some(q => q !== p && q.hidup && q.kebal <= 0 && Math.hypot(q.x - p.x, q.z - p.z) < 1.45)) p.tekanS++;
   }
 
   ambilKejadian() { const k = this.kejadian; this.kejadian = []; return k; }
@@ -263,7 +282,7 @@ export class Permainan {
     const b = (v) => Math.round(v * 1000) / 1000;
     return {
       t: b(this.waktu), f: this.fase, w: b(this.sisa), r: this.ronde, g: this.game, m: this.m && { ...this.m, t: b(this.m.t) },
-      p: this.pemain.map(p => [p.id, b(p.x), b(p.z), b(p.vx), b(p.vz), b(p.sudut), b(p.pusing), b(p.jeda), p.hidup ? 1 : 0, p.ikut ? 1 : 0, p.mati, p.ack]),
+      p: this.pemain.map(p => [p.id, b(p.x), b(p.z), b(p.vx), b(p.vz), b(p.sudut), b(p.pusing), b(p.jeda), p.hidup ? 1 : 0, p.ikut ? 1 : 0, p.mati, p.ack, b(p.jatuh), b(p.jedaS)]),
     };
   }
 }
