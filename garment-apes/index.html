@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bricolage+Grotesque:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="gaya.css">
+<link rel="stylesheet" href="gaya.css?v=7">
 </head>
 <body>
 <canvas id="layar" aria-label="Arena permainan"></canvas>
@@ -44,6 +44,7 @@
   </div>
   <div class="bawah">
     <p id="ketLobi"></p>
+    <button id="pilihGame" type="button"></button>
     <div class="baris"><button id="bot" type="button">+ Bot</button><button id="mulai" class="utama" type="button">Mulai</button><button id="keluar" type="button">Keluar</button></div>
   </div>
 </section>
@@ -60,8 +61,10 @@
 <section id="skor" class="kartu" hidden><h2></h2><ol></ol><div class="baris"><button id="lagi" class="utama" type="button">Main lagi</button><button id="keLobi" type="button">Ke lobi</button></div><p></p></section>
 <section id="tutup" class="kartu" hidden role="alertdialog"><h2>Sambungan putus</h2><p></p><button type="button" class="utama">Kembali ke menu</button></section>
 
+<!-- Nomor versi: naikkan semua v= setiap tayang supaya HP tidak mencampur berkas lama dan baru. -->
+<script type="importmap">{"imports":{"./js/aturan.js":"./js/aturan.js?v=7","./js/orang.js":"./js/orang.js?v=7","./js/arena.js":"./js/arena.js?v=7","./js/rakit.js":"./js/rakit.js?v=7","./js/jaringan.js":"./js/jaringan.js?v=7","./js/suara.js":"./js/suara.js?v=7"}}</script>
 <script src="pustaka/peerjs.min.js"></script>
-<script type="module" src="js/utama.js"></script>
+<script type="module" src="js/utama.js?v=7"></script>
 <noscript>Game ini butuh JavaScript.</noscript>
 </body>
 </html>

@@ -137,7 +137,7 @@ export class Orang {
   // d: { x, z, vx, vz, sudut, pusing, hidup, mati, waktuMati (detik sejak kalah), joget }
   gerakkan(d, dt) {
     dt = Math.min(dt, 0.05); this.jam += dt;
-    const s = this.s, j = this.jam, M = this.M, laju = Math.hypot(d.vx, d.vz), lari = Math.min(1, laju / 5), rata = !d.hidup;
+    const s = this.s, j = this.jam, M = this.M, laju = Math.hypot(d.vx, d.vz), lari = Math.min(1, laju / 5), jahit = !d.hidup && d.mati === 'jahit', rata = !d.hidup && !jahit;
     this.akar.position.set(d.x, 0, d.z); this.akar.rotation.y = d.sudut;
     this.fase += dt * (laju > 0.3 ? 5 + laju * 1.5 : 0);
     const f = this.fase, si = Math.sin(d.sudut), co = Math.cos(d.sudut);
@@ -148,7 +148,7 @@ export class Orang {
     // Slengkat: jongkok, satu kaki lurus, badan berputar sekali. Korban rebah telentang lalu bangun.
     if (this.sapuSisa > 0) this.sapuSisa -= dt;
     const sapuU = 1 - Math.max(0, this.sapuSisa || 0) / 0.45, sapu = rata || sapuU >= 1 ? 0 : Math.min(1, Math.sin(sapuU * Math.PI) * 1.7);
-    const jatuh = !rata && !d.joget && d.jatuh > ATUR.BANGUN;
+    const jatuh = jahit || (!rata && !d.joget && d.jatuh > ATUR.BANGUN);
     this.rebah = rata ? 0 : Math.max(0, Math.min(1, (this.rebah || 0) + dt * (jatuh ? 4.5 : -2.6)));
     const rb = this.rebah * this.rebah * (3 - 2 * this.rebah);
 
@@ -213,9 +213,15 @@ export class Orang {
     let ty = 1, tx = 1;
     if (!d.hidup && d.mati === 'gepeng') { const w = d.waktuMati, u = Math.exp(-w * 5) * Math.sin(w * 26) * 0.12; ty = 0.045 + Math.max(0, u * 0.5); tx = 1.6 + u; }
     this.bayang.scale.setScalar(rata ? 0.01 : 1 - pantul * 0.8);
-    this.tubuh.scale.set(tx, ty, tx); this.tubuh.position.set(0, ty < 0.5 ? 0.03 : rb * 0.42 + Math.sin(rb * Math.PI) * (jatuh ? 0.45 : 0.1), rb * 1.1);
+    this.tubuh.scale.set(tx, ty, tx); this.tubuh.position.set(0, ty < 0.5 ? 0.03 : rb * (jahit ? 0.34 : 0.42) + Math.sin(rb * Math.PI) * (jatuh ? 0.45 : 0.1), rb * 1.1);
     this.tubuh.rotation.set(-rb * 1.5, sapu ? sapuU * Math.PI * 2 : 0, 0);
 
+    // kejahit: telentang meronta di bawah tiga jahitan benang merah
+    if (jahit && !this.benang) {
+      this.benang = new T.Group(); this.akar.add(this.benang); const merah = new T.Color('#e2452f');
+      for (const [a, b] of [[-0.5, 0], [0, -0.5], [-0.95, -0.95]]) { const s = new Selang(() => 0.065, () => merah, 10); s.atur(A.set(-0.7, 0, a), B.set(0, 2.45, (a + b) / 2), C.set(0.7, 0, b)); this.benang.add(s.mesh); }
+    }
+    if (this.benang) this.benang.visible = jahit && d.waktuMati > 0.18;
     const kaget = pusing || rata || rb > 0.3, jauh = Math.hypot(s.px, s.py), batas = jauh > 1 ? 1 / jauh : 1;
     this.mata.forEach((m, n) => {
       const r = m.d.r, tahan = Math.max(0, r * 0.92 - m.d.p) * 0.72, balik = n && !kaget ? 0.55 : 1;
@@ -233,7 +239,7 @@ export class Orang {
   }
   dorong() { this.dorongSisa = 0.28; }
   slengkat() { this.sapuSisa = 0.45; }
-  buang() { this.akar.removeFromParent(); this.tubuh.traverse(o => { if (o.isMesh && o.geometry !== bola) o.geometry.dispose(); }); }
+  buang() { this.akar.removeFromParent(); this.benang?.traverse(o => o.geometry?.dispose()); this.tubuh.traverse(o => { if (o.isMesh && o.geometry !== bola) o.geometry.dispose(); }); }
 }
 const clampN = (v, n) => Math.max(-n, Math.min(n, v));
 const A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), D = new T.Vector3();

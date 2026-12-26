@@ -1,7 +1,7 @@
 // Gedung pabrik dan arena tiap minigame.
 import * as T from '../pustaka/three.module.min.js';
 import { kartun, beriGaris, lebur, bahanSatu } from './rakit.js';
-import { pusatPetak } from './aturan.js';
+import { ATUR, pusatPetak } from './aturan.js';
 
 const W = { bata: '#b4533b', nat: '#8e3c2d', beton: '#d8b98a', mesin: '#17786f', gelap: '#0e4f4c', kuning: '#ffc233', merah: '#e2452f', krem: '#f3e2bd', tinta: '#1d1630', langit: '#8fd3ea', aman: '#59c94f', bahaya: '#ef4b3a' };
 
@@ -89,6 +89,56 @@ export function arenaPress(scene) {
       }
       aman.visible = tanda; balok.visible = balokSisi.visible = adaBalok;
       for (const x of [lantai, aman, balok, balokSisi]) x.instanceMatrix.needsUpdate = true; lantai.instanceColor.needsUpdate = true;
+    },
+  };
+}
+
+// Kain jins raksasa yang ditusuk jarum. Tanda: cincin merah, isinya membesar sampai jarum turun.
+export function arenaJarum(scene) {
+  const g = new T.Group(); scene.add(g); const R = ATUR.JARUM.JARI, N = 48, BEKAS = 60;
+  const alas = new T.Mesh(new T.BoxGeometry(13, 1.2, 13), [0, 0, 1, 1, 0, 0].map((s) => kartun(s ? { color: '#8a4a2f' } : { map: loreng([10, 1]) })));
+  alas.position.y = -0.62; alas.receiveShadow = true; beriGaris(alas, true); g.add(alas);
+  const jins = kanvas(1024, 1024, (x, l) => {
+    x.fillStyle = '#4a70b8'; x.fillRect(0, 0, l, l); x.lineWidth = 3;
+    for (let i = -l; i < l; i += 12) { x.strokeStyle = i % 24 ? '#5179c2' : '#4367ab'; x.beginPath(); x.moveTo(i, 0); x.lineTo(i + l, l); x.stroke(); }
+    x.strokeStyle = '#f7b531'; x.lineWidth = 9; x.lineCap = 'round'; x.setLineDash([30, 22]); x.strokeRect(34, 34, l - 68, l - 68); x.strokeRect(60, 60, l - 120, l - 120);
+    x.strokeStyle = '#3a5a99'; x.lineWidth = 7; x.setLineDash([]); x.beginPath(); x.moveTo(330, 350); x.lineTo(694, 350); x.lineTo(694, 610); x.lineTo(512, 710); x.lineTo(330, 610); x.closePath(); x.stroke();   // saku
+    x.strokeStyle = '#f7b531aa'; x.lineWidth = 6; x.setLineDash([18, 14]); x.beginPath(); x.moveTo(352, 372); x.lineTo(672, 372); x.lineTo(672, 598); x.lineTo(512, 686); x.lineTo(352, 598); x.closePath(); x.stroke();
+  });
+  const kain = new T.Mesh(new T.BoxGeometry(12.2, 0.1, 12.2), kartun({ map: jins })); kain.receiveShadow = true; g.add(kain);
+  const banyak = (geo, bahan, n) => { const m = new T.InstancedMesh(geo, bahan, n); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(T.DynamicDrawUsage); g.add(m); return m; };
+  const datar = (geo, y) => geo.rotateX(-Math.PI / 2).translate(0, y, 0), polos = (color, o = {}) => new T.MeshBasicMaterial({ color, ...o });
+  const dasar = banyak(datar(new T.CircleGeometry(R, 28), 0.062), polos('#ffffff', { transparent: true, opacity: 0.42, depthWrite: false }), N);
+  const isi = banyak(datar(new T.CircleGeometry(R, 28), 0.07), polos('#ffffff'), N), cincin = banyak(datar(new T.RingGeometry(R * 0.88, R, 32), 0.078), polos('#ffffff'), N);
+  // jarum: ujung runcing, batang, penjepit kuning di atas
+  const contoh = new T.Group(), bagian = (geo, w, y) => { const o = beriGaris(new T.Mesh(geo, kartun({ color: w })), true); o.position.y = y; contoh.add(o); };
+  bagian(new T.CylinderGeometry(0.17, 0.02, 1.1, 12), '#f4f7f9', 0.3); bagian(new T.CylinderGeometry(0.17, 0.17, 2.4, 12), '#dfe7ec', 2.05); bagian(new T.BoxGeometry(0.1, 0.5, 0.37), W.tinta, 1.2);
+  bagian(new T.CylinderGeometry(0.42, 0.34, 0.8, 14), W.kuning, 3.6); bagian(new T.CylinderGeometry(0.26, 0.26, 1.3, 12), W.mesin, 4.6);
+  const jarum = banyak(lebur(contoh).geometry, bahanSatu, N); jarum.castShadow = true;
+  const benang = banyak(new T.CapsuleGeometry(0.075, 0.72, 3, 8).rotateX(Math.PI / 2).translate(0, 0.07, 0), kartun({ color: W.merah }), BEKAS);
+  lebur(g, [dasar, isi, cincin, jarum, benang]);
+  const O = new T.Object3D(), merah = new T.Color('#ff3b2b'), putih = new T.Color('#ffffff'), halus = new Map(); let bekas = 0, tLama = 0;
+  for (const m of [dasar, isi, cincin]) for (let i = 0; i < N; i++) m.setColorAt(i, merah);
+  const taruh = (m, i, x, y, z, s = 1, a = 0) => { O.position.set(x, y, z); O.scale.set(s, 1, s); O.rotation.set(0, a, 0); O.updateMatrix(); m.setMatrixAt(i, O.matrix); };
+  return {
+    grup: g, batas: { x: 6.9, z: 6.9, y: 2.2 },
+    hidup(m) {
+      if (!m || !m.j || m.t < tLama - 1) { bekas = 0; benang.count = 0; halus.clear(); }
+      tLama = m && m.j ? m.t : 0; let t = 0, k = 0; const ada = new Set();
+      for (const n of m?.j || []) {
+        if (t >= N || k >= N) break; ada.add(n.i);
+        let h = halus.get(n.i); if (!h) halus.set(n.i, h = { x: n.x, z: n.z }); h.x += (n.x - h.x) * 0.5; h.z += (n.z - h.z) * 0.5;
+        const sisa = n.p - m.t;
+        if (sisa > 0) {
+          taruh(dasar, t, h.x, 0, h.z); taruh(cincin, t, h.x, 0, h.z); taruh(isi, t, h.x, 0, h.z, Math.max(0.01, 1 - sisa / n.l));
+          cincin.setColorAt(t, sisa < ATUR.JARUM.KUNCI && Math.sin(sisa * 50) > 0 ? putih : merah); t++;
+        } else if (!h.jahit) { h.jahit = true; taruh(benang, bekas % BEKAS, h.x, 0, h.z, 1, n.a); bekas++; benang.count = Math.min(BEKAS, bekas); benang.instanceMatrix.needsUpdate = true; }
+        const y = sisa > 0 ? 15 * sisa / 0.16 : sisa > -0.3 ? 0 : 15 * ((-sisa - 0.3) / 0.3) ** 2;
+        if (sisa < 0.16 && sisa > -0.6) taruh(jarum, k++, h.x, y - 0.1, h.z, 1, n.a);
+      }
+      for (const i of halus.keys()) if (!ada.has(i)) halus.delete(i);
+      dasar.count = cincin.count = isi.count = t; jarum.count = k;
+      for (const x of [dasar, isi, cincin, jarum]) { x.visible = x.count > 0; x.instanceMatrix.needsUpdate = true; } cincin.instanceColor.needsUpdate = true; benang.visible = benang.count > 0;
     },
   };
 }

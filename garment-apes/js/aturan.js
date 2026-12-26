@@ -16,18 +16,25 @@ export const ATUR = {
     TANDA_AWAL: 3.1, TANDA_KURANG: 0.2, TANDA_MIN: 1.35,
     JEDA: 0.7, TURUN: 0.16, TAHAN: 0.55, NAIK: 0.4, MAKS_GELOMBANG: 16,
   },
+  JARUM: {
+    JARI: 0.85, MAKS_WAKTU: 75, MULAI: 0.8, TANCAP: 0.6,
+    LAMA: [1.6, 0.018, 0.8], JEDA: [1.15, 0.022, 0.26],   // awal, berkurang per detik, paling cepat
+    KUNCI: 0.45,                                         // sisa waktu saat lingkaran berhenti mengikuti
+    GARIS_MULAI: 6, GARIS_PELUANG: 0.26, GARIS_JARAK: 1.25, GARIS_SELA: 0.07,
+  },
 };
 
 export const GAME = {
-  press: { nama: 'MESIN PRESS', ket: 'Lari ke kotak AMAN sebelum mesin turun. Teman boleh didorong dan dislengkat.' },
+  press: { nama: 'MESIN PRESS', ket: 'Lari ke kotak AMAN sebelum mesin turun. Teman boleh didorong dan dislengkat.', kalah: 'Kamu gepeng.', semua: 'GEPENG SEMUA' },
+  jarum: { nama: 'JARUM JAHIT', ket: 'Jauhi lingkaran merah sebelum jarumnya menusuk. Yang terakhir berdiri menang.', kalah: 'Kamu kejahit ke lantai.', semua: 'KEJAHIT SEMUA' },
 };
-export const URUTAN_GAME = ['press'];
+export const URUTAN_GAME = ['press', 'jarum'];
 
 const acak = (a, b) => a + Math.random() * (b - a);
 const pilih = (a) => a[Math.floor(Math.random() * a.length)];
 const jepit = (v, a, b) => Math.max(a, Math.min(b, v));
 
-const P = ATUR.PRESS;
+const P = ATUR.PRESS, J = ATUR.JARUM;
 const SISI = P.PETAK * P.UKURAN / 2;
 export function petakDi(x, z) {
   const c = jepit(Math.floor((x + SISI) / P.UKURAN), 0, P.PETAK - 1);
@@ -70,6 +77,7 @@ export class Permainan {
   constructor() {
     this.pemain = []; this.fase = 'lobi'; this.sisa = 0; this.ronde = 0;
     this.game = null; this.m = null; this.kejadian = []; this.revisi = 1; this.waktu = 0; this.nomorId = 1;
+    this.pilihan = null;                  // null = semua minigame bergiliran
   }
 
   tambah(profil, bot = false) {
@@ -123,14 +131,15 @@ export class Permainan {
   }
 
   rondeBaru() {
-    this.ronde++; this.game = URUTAN_GAME[(this.ronde - 1) % URUTAN_GAME.length];
+    this.ronde++; this.game = this.pilihan || URUTAN_GAME[(this.ronde - 1) % URUTAN_GAME.length];
     this.fase = 'siap'; this.sisa = ATUR.WAKTU.siap;
     const n = this.pemain.length, geser = acak(0, 6.28);
     this.pemain.forEach((p, i) => {
       const s = geser + i / n * Math.PI * 2;
       Object.assign(p, { x: Math.sin(s) * 2.4, z: Math.cos(s) * 2.4, vx: 0, vz: 0, sudut: 0, pusing: 0, jeda: 0, jatuh: 0, kebal: 0, jedaS: 0, tekanSLama: p.tekanS, hidup: true, ikut: true, mati: null, waktuMati: 0, dapat: 0, otak: {}, tekanLama: p.tekan });
     });
-    this.m = { tahap: 'jeda', t: 0, lama: P.JEDA, aman: [], gel: 0 };
+    this.m = this.game === 'jarum' ? { tahap: 'jarum', t: 0, lama: 999, aman: [], gel: 0, j: [] } : { tahap: 'jeda', t: 0, lama: P.JEDA, aman: [], gel: 0 };
+    this.tusukNanti = J.MULAI; this.nomorJarum = 0;
   }
 
   bunuh(p, cara) {
@@ -158,11 +167,12 @@ export class Permainan {
       this.pisahkan();
     }
     if (this.fase === 'main') {
-      this.langkahPress(dt);
+      this.game === 'jarum' ? this.langkahJarum(dt) : this.langkahPress(dt);
       const hidup = this.pemain.filter(p => p.hidup).length;
-      if (hidup <= 1 || this.m.gel > P.MAKS_GELOMBANG) this.usaikan();
+      if (hidup <= 1 || this.m.gel > P.MAKS_GELOMBANG || (this.game === 'jarum' && this.m.t > J.MAKS_WAKTU)) this.usaikan();
     } else if (this.fase === 'usai') {
-      if (this.m.tahap !== 'jeda') this.langkahPress(dt);   // mesin naik lagi supaya yang gepeng kelihatan
+      if (this.game === 'jarum') this.langkahJarum(dt, true);
+      else if (this.m.tahap !== 'jeda') this.langkahPress(dt);   // mesin naik lagi supaya yang gepeng kelihatan
       if (this.sisa <= 0) { this.fase = 'papan'; this.sisa = ATUR.WAKTU.papan; }
     } else if (this.fase === 'papan' && this.sisa <= 0) {
       if (this.ronde >= ATUR.RONDE) { this.fase = 'juara'; this.sisa = 0; this.kejadian.push({ j: 'juara' }); }
@@ -240,6 +250,33 @@ export class Permainan {
     else { m.tahap = 'jeda'; m.lama = P.JEDA; m.aman = []; }
   }
 
+  // Jarum: { i: nomor, x, z, p: kapan menusuk, l: lama tanda, a: arah jahitan }. Waktu memakai m.t.
+  langkahJarum(dt, selesai = false) {
+    const m = this.m, b = SISI - 0.4, hidup = this.pemain.filter(p => p.hidup); m.t += dt;
+    const ikut = ([awal, turun, min]) => Math.max(min, awal - turun * m.t);
+    if (selesai) m.j = m.j.filter(n => n.p <= m.t);     // ronde selesai: tanda yang tersisa dihapus
+    else if (m.t >= this.tusukNanti && hidup.length) {
+      this.tusukNanti = m.t + ikut(J.JEDA); const l = ikut(J.LAMA), q = pilih(hidup);
+      if (m.t > J.GARIS_MULAI && Math.random() < J.GARIS_PELUANG) {   // satu baris jahitan melintasi kain
+        const a = Math.floor(acak(0, 4)) * Math.PI / 4 + (Math.random() < 0.5 ? Math.PI : 0), ax = Math.sin(a), az = Math.cos(a); let k = 0;
+        for (let s = -9; s <= 9; s++) {
+          const x = q.x + ax * s * J.GARIS_JARAK, z = q.z + az * s * J.GARIS_JARAK;
+          if (Math.abs(x) <= b && Math.abs(z) <= b) m.j.push({ i: ++this.nomorJarum, x, z, p: m.t + l + k++ * J.GARIS_SELA, l: l + k * J.GARIS_SELA, a });
+        }
+      } else m.j.push({ i: ++this.nomorJarum, x: q.x, z: q.z, p: m.t + l, l, a: acak(0, 3.14), q: q.id, d: acak(0, 0.5) });
+    }
+    for (const n of m.j) {
+      if (n.q && n.p - m.t > J.KUNCI) {                  // mengincar arah lari, lalu terkunci
+        const q = hidup.find(p => p.id === n.q);
+        if (q) { n.x = jepit(q.x + q.vx * n.d, -b, b); n.z = jepit(q.z + q.vz * n.d, -b, b); }
+      }
+      if (n.kena || m.t < n.p) continue;
+      n.kena = true; this.kejadian.push({ j: 'tusuk', x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100 });
+      if (!selesai) for (const p of hidup) if (Math.hypot(p.x - n.x, p.z - n.z) < J.JARI) this.bunuh(p, 'jahit');
+    }
+    m.j = m.j.filter(n => m.t < n.p + J.TANCAP);
+  }
+
   // Dicoba beberapa susunan, diambil yang paling terjangkau oleh pemain terjauh.
   pilihAman(n, waktu) {
     const hidup = this.pemain.filter(p => p.hidup), jauhMaks = (waktu - 0.35) * ATUR.CEPAT;
@@ -257,6 +294,7 @@ export class Permainan {
   pikirBot(p, dt) {
     const o = p.otak, m = this.m;
     if (this.fase !== 'main') { p.k = { x: 0, z: 0 }; return; }
+    if (this.game === 'jarum') { this.otakJarum(p, dt); this.botIseng(p, dt); return; }
     if (m.tahap === 'tanda' && m.aman.length) {
       if (o.telat === undefined) {
         o.telat = acak(0.25, 0.8) + (Math.random() < 0.1 ? 0.9 : 0);
@@ -267,11 +305,33 @@ export class Permainan {
     } else if (o.x === undefined || Math.random() < dt * 0.8) { o.x = acak(-4, 4); o.z = acak(-4, 4); }
     const dx = o.x - p.x, dz = o.z - p.z, j = Math.hypot(dx, dz);
     p.k = j > 0.3 ? { x: dx / j, z: dz / j } : { x: 0, z: 0 };
+    this.botIseng(p, dt);
+  }
+
+  botIseng(p, dt) {
     if (p.jeda <= 0 && Math.random() < dt * 2.2) {
       const q = this.pemain.find(q => q !== p && q.hidup && Math.hypot(q.x - p.x, q.z - p.z) < 1.35);
       if (q) { p.sudut = Math.atan2(q.x - p.x, q.z - p.z); p.tekan++; }
     }
     if (p.jedaS <= 0 && Math.random() < dt * 0.7 && this.pemain.some(q => q !== p && q.hidup && q.kebal <= 0 && Math.hypot(q.x - p.x, q.z - p.z) < 1.45)) p.tekanS++;
+  }
+
+  otakJarum(p, dt) {
+    const o = p.otak, m = this.m; o.lihat ||= {};
+    if ((o.pikir = (o.pikir || 0) - dt) > 0) return; o.pikir = acak(0.08, 0.18);
+    const awas = m.j.filter(n => {                       // tiap bot terlambat melihat, kadang tidak melihat
+      o.lihat[n.i] ??= Math.random() < 0.07 ? 9 : acak(0.2, 0.65);
+      return !n.kena && m.t > n.p - n.l + o.lihat[n.i];
+    });
+    let terbaik = Infinity, b = SISI - ATUR.JARI;
+    for (let i = 0; i < 9; i++) {
+      const dx = i ? Math.sin(i * Math.PI / 4) : 0, dz = i ? Math.cos(i * Math.PI / 4) : 0; let nilai = i ? 0.12 + Math.random() * 0.1 : 0;
+      for (const jauh of [0.6, 1.5]) {
+        const x = jepit(p.x + dx * jauh, -b, b), z = jepit(p.z + dz * jauh, -b, b); nilai += Math.hypot(x, z) * 0.03;
+        for (const n of awas) { const d = J.JARI + 0.4 - Math.hypot(x - n.x, z - n.z); if (d > 0) nilai += d * (2.4 - Math.min(1.6, n.p - m.t)); }
+      }
+      if (nilai < terbaik) { terbaik = nilai; p.k = { x: dx, z: dz }; }
+    }
   }
 
   ambilKejadian() { const k = this.kejadian; this.kejadian = []; return k; }
@@ -281,7 +341,7 @@ export class Permainan {
   potret() {
     const b = (v) => Math.round(v * 1000) / 1000;
     return {
-      t: b(this.waktu), f: this.fase, w: b(this.sisa), r: this.ronde, g: this.game, m: this.m && { ...this.m, t: b(this.m.t) },
+      t: b(this.waktu), f: this.fase, w: b(this.sisa), r: this.ronde, g: this.game, m: this.m && { ...this.m, t: b(this.m.t), ...(this.m.j && { j: this.m.j.map(n => ({ i: n.i, x: b(n.x), z: b(n.z), p: b(n.p), l: b(n.l), a: b(n.a) })) }) },
       p: this.pemain.map(p => [p.id, b(p.x), b(p.z), b(p.vx), b(p.vz), b(p.sudut), b(p.pusing), b(p.jeda), p.hidup ? 1 : 0, p.ikut ? 1 : 0, p.mati, p.ack, b(p.jatuh), b(p.jedaS)]),
     };
   }
