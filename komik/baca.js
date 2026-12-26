@@ -15,7 +15,7 @@ if (!ep) {
   akhir.style.paddingTop = "30vh";
   akhir.append(buat("p", `Episode ${no} belum ada.`), buat("a", "Lihat daftar episode", "tombol", "./"));
 } else {
-  document.title = `Episode ${no}: ${ep.judul} | Ketukan Terakhir`;
+  document.title = `Episode ${no}: ${ep.judul} | Trouble Maker: Exlegend`;
   document.getElementById("judul").textContent = `${no}. ${ep.judul}`;
 
   const lembar = ep.halaman.map((h, i) => {
