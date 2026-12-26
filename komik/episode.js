@@ -4,7 +4,7 @@ const EPISODE = [
   "no": 1,
   "judul": "Warnet Buka 24 Jam",
   "folder": "ep01",
-  "versi": 1798258609,
+  "versi": 1798266441,
   "halaman": [
    {
     "w": 800,
