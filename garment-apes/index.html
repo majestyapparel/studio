@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Garment Apes</title>
+<meta name="description" content="Game rusuh 2 sampai 4 orang di garment yang mesinnya ngamuk.">
+<meta name="theme-color" content="#1d1630">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bricolage+Grotesque:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<canvas id="layar" aria-label="Arena permainan"></canvas>
+<div id="label" aria-hidden="true"></div>
+
+<button id="senyap" class="bulat" type="button" aria-label="Matikan suara"></button>
+
+<section id="menu" class="panel" hidden>
+  <h1>GARMENT <br>APES</h1>
+  <p class="ket">Mesinnya ngamuk, buruhnya sempoyongan. Main 2 sampai 4 orang.</p>
+  <form id="dandan" class="kartu" autocomplete="off">
+    <div class="dua">
+      <label>Nama<input id="nama" maxlength="10" placeholder="Nama kamu"></label>
+      <label>Nomor<input id="nomor" inputmode="numeric" maxlength="2"></label>
+      <button type="button" id="acak">Acak</button>
+    </div>
+    <fieldset><legend>Kulit</legend><div id="kulit" class="warna"></div></fieldset>
+    <fieldset><legend>Jersey</legend><div id="baju" class="warna"></div></fieldset>
+    <div class="gaya"><div class="geser"><span>Muka</span><div><button type="button" id="mukaKiri" aria-label="Muka sebelumnya">&#9664;</button><output id="mukaNama"></output><button type="button" id="mukaKanan" aria-label="Muka berikutnya">&#9654;</button></div></div><div class="geser"><span>Topi</span><div><button type="button" id="topiKiri" aria-label="Topi sebelumnya">&#9664;</button><output id="topiNama"></output><button type="button" id="topiKanan" aria-label="Topi berikutnya">&#9654;</button></div></div></div>
+  </form>
+  <div class="aksi">
+    <button id="buat" class="utama" type="button">Buat room</button>
+    <form id="gabung"><input id="kode" maxlength="5" placeholder="KODE" aria-label="Kode room" autocapitalize="characters" autocomplete="off" spellcheck="false"><button type="submit">Gabung</button></form>
+  </div>
+  <p id="pesan" role="alert"></p>
+</section>
+
+<section id="lobi" hidden>
+  <div class="kartu atas">
+    <span>Kode room</span><strong id="kodeRoom"></strong>
+    <div class="baris"><button id="salin" type="button">Salin link</button><a id="wa" class="tombol" target="_blank" rel="noopener">Kirim ke WA</a></div>
+  </div>
+  <div class="bawah">
+    <p id="ketLobi"></p>
+    <div class="baris"><button id="bot" type="button">+ Bot</button><button id="mulai" class="utama" type="button">Mulai</button><button id="keluar" type="button">Keluar</button></div>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div id="papanKecil"></div>
+  <div id="stik"><i></i></div>
+  <button id="dorong" type="button">DORONG</button>
+  <button id="slengkat" type="button">SLENGKAT</button>
+  <p id="bantuan">Gerak: <b>WASD</b> atau <b>panah</b> &nbsp; Dorong: <b>spasi</b> &nbsp; Slengkat: <b>E</b></p>
+</div>
+
+<div id="tengah" hidden aria-live="polite"><small></small><h2></h2><p></p><b></b></div>
+<section id="skor" class="kartu" hidden><h2></h2><ol></ol><div class="baris"><button id="lagi" class="utama" type="button">Main lagi</button><button id="keLobi" type="button">Ke lobi</button></div><p></p></section>
+<section id="tutup" class="kartu" hidden role="alertdialog"><h2>Sambungan putus</h2><p></p><button type="button" class="utama">Kembali ke menu</button></section>
+
+<script src="pustaka/peerjs.min.js"></script>
+<script type="module" src="js/utama.js"></script>
+<noscript>Game ini butuh JavaScript.</noscript>
+</body>
+</html>
