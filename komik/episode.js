@@ -181,5 +181,102 @@ const EPISODE = [
     "atas": "#0c0c14"
    }
   ]
+ },
+ {
+  "no": 2,
+  "judul": "Nol Koma Tiga Persen",
+  "folder": "ep02",
+  "versi": 1798369768,
+  "halaman": [
+   {
+    "w": 800,
+    "h": 4268,
+    "atas": "#0c0c14",
+    "bawah": "#ffffff",
+    "ganti": 26.62
+   },
+   {
+    "w": 800,
+    "h": 3928,
+    "atas": "#ffffff"
+   },
+   {
+    "w": 800,
+    "h": 4455,
+    "atas": "#ffffff",
+    "bawah": "#0c0c14",
+    "ganti": 35.85
+   },
+   {
+    "w": 800,
+    "h": 4111,
+    "atas": "#0c0c14",
+    "bawah": "#ffffff",
+    "ganti": 35.13
+   },
+   {
+    "w": 800,
+    "h": 3866,
+    "atas": "#ffffff",
+    "bawah": "#0c0c14",
+    "ganti": 54.19
+   },
+   {
+    "w": 800,
+    "h": 4405,
+    "atas": "#0c0c14",
+    "bawah": "#ffffff",
+    "ganti": 75.05
+   },
+   {
+    "w": 800,
+    "h": 3673,
+    "atas": "#ffffff"
+   },
+   {
+    "w": 800,
+    "h": 3902,
+    "atas": "#ffffff"
+   },
+   {
+    "w": 800,
+    "h": 4565,
+    "atas": "#ffffff"
+   },
+   {
+    "w": 800,
+    "h": 4520,
+    "atas": "#ffffff",
+    "bawah": "#0c0c14",
+    "ganti": 74.71
+   },
+   {
+    "w": 800,
+    "h": 3968,
+    "atas": "#0c0c14"
+   },
+   {
+    "w": 800,
+    "h": 4050,
+    "atas": "#0c0c14",
+    "bawah": "#ffffff",
+    "ganti": 71.23
+   },
+   {
+    "w": 800,
+    "h": 3969,
+    "atas": "#ffffff"
+   },
+   {
+    "w": 800,
+    "h": 3973,
+    "atas": "#0c0c14"
+   },
+   {
+    "w": 800,
+    "h": 2837,
+    "atas": "#0c0c14"
+   }
+  ]
  }
 ];
