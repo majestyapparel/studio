@@ -184,9 +184,9 @@ const EPISODE = [
  },
  {
   "no": 2,
-  "judul": "Nol Koma Tiga Persen",
+  "judul": "Harga Sebuah Kekalahan",
   "folder": "ep02",
-  "versi": 1798471440,
+  "versi": 1798471835,
   "halaman": [
    {
     "w": 800,
