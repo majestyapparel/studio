@@ -30,6 +30,7 @@ a{color:inherit}
 #bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--redup)}
 #bar i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--lampu);transform:scaleX(0);transform-origin:left}
 #bar.sembunyi:not(:focus-within){transform:translateY(calc(-100% + 3px))}
+#halaman{padding-top:54px}
 #halaman img{display:block;width:100%;max-width:800px;height:auto;margin:0 auto}
 #halaman .lembar{margin-top:-1px}
 #akhir{padding:72px 24px 120px;text-align:center}
