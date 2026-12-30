@@ -1,0 +1,124 @@
+// Peta harta karun: tiap tempat satu pulau, urut mengikuti jalur putus-putus.
+const TEMPAT = [
+  { id: "office", nama: "Office", ket: "Alat yang membantu pekerjaan.", gambar: `
+    <path fill="#2370c2" d="M70 172l3-122 78-7 3 129z"/><path fill="#1c2052" d="M66 52l4-14 84-8 2 15z"/>
+    <path fill="#8fd0ff" d="M154 172l-1-88 82 5 3 83z"/><path fill="#2370c2" d="M149 86l1-13 90 5-1 14z"/>
+    <path fill="#ffd23f" d="M84 64l20-1v18l-20 1zM118 62l21-1v18l-20 1zM84 94l20-1v18l-20 1zM118 93l21-1v18l-20 1zM84 124l20-1v18l-20 1z"/>
+    <path fill="#f3f6f1" d="M168 102l24 1v18l-24-1zM202 103l22 1v18l-22-1zM168 133l24 1v18l-24-1z"/><path fill="#7a3b2e" d="M203 134l20 1 1 37h-21zM118 126l20-1 1 47h-20z"/>
+    <path fill="#7a3b2e" d="M108 32l-1-30h4l1 30z"/><path fill="#ff8427" d="M111 2l34 5-10 8 9 9-33-1z"/>` },
+  { id: "hiburan", nama: "Distrik Hiburan", ket: "Komik, game, dan tontonan buatan sendiri.", gambar: `
+    <path fill="#7a3b2e" d="M214 88l6 1-24 84-8-1zM214 88l-5 2 30 83 8-2z"/>
+    <g class="kincir"><path style="fill:none;stroke:#f7a3c4;stroke-width:8" d="M214 28l41 17 17 41-17 41-41 17-41-17-17-41 17-41z"/><path fill="#f3f6f1" d="M211 30h6l1 112h-6zM158 84l112 1v6l-112 0zM174 48l5-4 78 80-5 4zM252 46l4 4-76 78-5-4z"/>
+    <path fill="#ffd23f" d="M205 18h18l3 14-12 8-12-8zM205 134h18l3 14-12 8-12-8z"/><path fill="#8fd0ff" d="M144 80h18l3 14-12 8-12-8zM266 80h18l3 14-12 8-12-8z"/><path fill="#ff5a4a" d="M164 38h18l3 14-12 8-12-8zM246 118h18l3 14-12 8-12-8z"/></g>
+    <path fill="#f3f6f1" d="M36 118l118-2 6 56H32z"/><path fill="#ff5a4a" d="M36 118l22-1 1 55H32zM82 117l24-1 2 56H81zM132 116l22 0 6 56h-26z"/><path fill="#1c2052" d="M84 172l10-36 12 36z"/>
+    <path fill="#ff8427" d="M24 122l70-64 70 60-16 10-18-9-18 11-18-10-18 11-18-10-18 10z"/><path fill="#ffd23f" d="M78 74l16-16 17 15 6 47-23 9-22-8z"/>
+    <path fill="#7a3b2e" d="M92 60V34h4v26z"/><path fill="#ff5a4a" d="M96 34l26 6-26 10z"/>` },
+  { id: "galeri", nama: "Galeri", ket: "Gambar, poster, dan bentuk 3D.", kosong: "Masih lahan kosong. Nanti tempat memajang gambar, poster, dan bentuk 3D.", gambar: `
+    <path fill="#7a3b2e" d="M104 172l22-56 8 3-20 53zM216 172l-22-56-8 3 20 53z"/>
+    <path fill="#ffd23f" d="M68 32l184-6 6 104-188 6z"/><path fill="#8fd0ff" d="M84 46l154-5 4 76-156 5z"/>
+    <path fill="#2b5c8a" d="M86 122l-1-24 34-34 30 28 26-20 66 32 1 13z"/><path fill="#ff8427" d="M200 52l12 3 5 11-7 10-12-1-7-10z"/>
+    <path fill="#f3f6f1" d="M218 142l34-6 20 14-4 18-34 6-22-14z"/><path fill="#ff5a4a" d="M224 146l10-2 3 7-8 4z"/><path fill="#5fcf8a" d="M242 142l10-1 2 7-9 2z"/><path fill="#2370c2" d="M232 160l10-2 3 7-9 2z"/>` },
+  { id: "perpustakaan", nama: "Perpustakaan", ket: "Catatan, panduan, dan cerita.", kosong: "Masih lahan kosong. Nanti tempat catatan, panduan, dan cerita.", gambar: `
+    <path fill="#ff5a4a" d="M62 144l196-4 2 30-198 3z"/><path fill="#f3f6f1" d="M74 150l184-4 1 17-184 4z"/>
+    <path fill="#2370c2" d="M76 114l170 2-1 26-170 1z"/><path fill="#f3f6f1" d="M78 120l156 1v15l-156 1z"/>
+    <path fill="#ffd23f" d="M86 84l160-4 2 32-161 2z"/><path fill="#f3f6f1" d="M98 90l149-4 1 19-149 3z"/>
+    <path fill="#1c2052" d="M146 173l1-44 13-12 14 12 1 43z"/><path fill="#ff8427" d="M152 173l1-41 8-7 7 7 1 40z"/>
+    <path fill="#5fcf8a" d="M72 82l88-46 92 42-8 8-84-36-82 40z"/><path fill="#f3f6f1" d="M88 84l72-36 76 32z"/>` },
+  { id: "bengkel", nama: "Bengkel", ket: "Percobaan yang belum tentu jadi.", kosong: "Masih lahan kosong. Nanti tempat percobaan yang belum tentu jadi.", gambar: `
+    <path fill="#7a3b2e" d="M88 88l-2-56 26-2 2 58z"/><path fill="#1c2052" d="M82 36l1-12 34-2 1 13z"/>
+    <path fill="#8a90ab" d="M66 172l2-88 46-26 2 24 46-26 2 24 48-26 40 28 2 90z"/>
+    <path fill="#1c2052" d="M94 172l1-56 82-3 2 59z"/><path fill="#ff8427" d="M94 116l83-3 1 12-84 3zM94 134l84-3v11l-84 3z"/>
+    <path fill="#ffd23f" fill-rule="evenodd" d="M212 92l10-1 3 9 9-3 7 8-4 8 8 5-1 10-9 3 2 9-8 6-8-5-6 8-10-2-1-9-10 1-4-9 6-7-7-7 4-9 10 0 1-9zM216 108l-10 5-1 10 9 6 9-4 2-10z"/>` },
+  { id: "harta", nama: "Harta karun", ket: "Gali, lalu lihat dapat project apa.", gambar: `
+    <path fill="#7a3b2e" d="M84 170l10-54 18-50 12 5-16 50-6 50z"/>
+    <path fill="#27804f" d="M116 72L62 58 40 84l4-38 40-16-32-20 48-2 20 26 22-28 42 8-32 16 40 12 10 34-34-22z"/>
+    <path fill="#7a3b2e" d="M108 74l10-3 5 9-9 5zM122 66l10 0 2 9-10 3z"/>
+    <path fill="#d62f20" d="M168 128l14-9 22 18 24-20 13 10-22 20 24 18-14 10-24-18-24 20-14-10 24-20z"/>` },
+];
+const isiTempat = (id) => PROJECT.filter((p) => (TEMPAT.some((t) => t.id === p.tempat) ? p.tempat : "hiburan") === id);
+const TANAH = ["M18 176l26-34 52-14 70 8 66-12 52 20 24 34-26 30-62 16-78-6-70 8-42-20z", "M12 180l34-40 62-8 58 6 72-12 50 26 20 30-34 28-60 12-72-4-62 10-46-20z", "M22 172l30-32 60-10 64 4 60-6 46 24 20 26-30 32-58 10-70-2-60 8-48-24z"];
+
+const peta = document.getElementById("peta"), pulau = document.getElementById("pulau"), jalur = document.getElementById("jalur"), kapal = document.getElementById("kapal"), lembar = document.getElementById("lembar");
+const tombolPulau = TEMPAT.map((t, i) => {
+  const n = isiTempat(t.id).length, b = document.createElement("button"), tanah = TANAH[i % 3];
+  b.type = "button";
+  b.className = "pulau p-" + t.id + (n || t.id === "harta" ? "" : " sketsa");
+  b.innerHTML = `<svg viewBox="0 0 320 236" aria-hidden="true"><path class="ombak" d="${tanah}"/><path class="pasir" d="${tanah}"/><path class="rumput" d="${tanah}"/><g class="bangunan">${t.gambar}</g></svg><span class="nama"><b></b><small></small></span>`;
+  b.querySelector("b").textContent = t.nama;
+  b.querySelector("small").textContent = t.id === "harta" ? "Gali di sini" : n ? n + " project" : "Belum dibangun";
+  b.onclick = () => bukaTempat(t);
+  b.onpointerenter = b.onfocus = () => layar(i);
+  pulau.append(b);
+  return b;
+});
+
+// Jalur digambar dari letak pulau sebenarnya, jadi tetap pas di layar lebar maupun HP.
+let posisi = 0, titik = [], jalan = 0;
+function gambarJalur() {
+  const k = peta.getBoundingClientRect();
+  jalur.setAttribute("viewBox", `0 0 ${k.width} ${k.height}`);
+  const p = tombolPulau.map((b) => { const r = b.firstChild.getBoundingClientRect(); return [r.left - k.left + r.width / 2, r.top - k.top + r.height * .72]; });
+  const garis = jalur.firstElementChild;
+  let d = `M${p[0]}`;
+  titik = [0];
+  garis.setAttribute("d", d);
+  for (let i = 1; i < p.length; i++) {
+    const [a, b] = [p[i - 1], p[i]], dx = b[0] - a[0], dy = b[1] - a[1], l = (i % 2 ? .22 : -.18);
+    d += `Q${a[0] + dx / 2 - dy * l},${a[1] + dy / 2 + dx * l} ${b}`;
+    garis.setAttribute("d", d);
+    titik.push(garis.getTotalLength());
+  }
+  taruhKapal(posisi);
+}
+// Letak kapal dihitung dalam satuan pulau: 1,5 berarti di tengah laut antara pulau kedua dan ketiga.
+function taruhKapal(v) {
+  posisi = v;
+  const i = Math.min(titik.length - 2, Math.floor(v)), s = titik[i] + (titik[i + 1] - titik[i]) * (v - i), q = jalur.firstElementChild.getPointAtLength(s);
+  kapal.style.transform = `translate(${q.x}px,${q.y}px) translate(-50%,-80%)`;
+}
+// Kapal berlabuh di laut sebelum pulau tujuan, bukan di atas bangunannya.
+function layar(i) {
+  const tuju = i ? i - .5 : .5, asal = posisi, mulai = performance.now(), lama = Math.min(1400, 380 + Math.abs(tuju - asal) * 260);
+  cancelAnimationFrame(jalan);
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return taruhKapal(tuju);
+  kapal.classList.toggle("balik", tuju < asal);
+  const langkah = (w) => {
+    const f = Math.max(0, Math.min(1, (w - mulai) / lama)), e = f * f * (3 - 2 * f);
+    taruhKapal(asal + (tuju - asal) * e);
+    if (f < 1) jalan = requestAnimationFrame(langkah);
+  };
+  jalan = requestAnimationFrame(langkah);
+}
+posisi = .5;
+new ResizeObserver(gambarJalur).observe(peta);
+
+function kartu(p) {
+  const a = document.createElement("a"), d = document.createElement("div"), b = document.createElement("b");
+  a.className = "kartu";
+  a.href = p.alamat;
+  if (p.gambar) { const g = new Image(); g.src = p.gambar; g.alt = ""; a.append(g); }
+  b.textContent = p.nama;
+  d.append(b, p.ket || "");
+  a.append(d);
+  return a;
+}
+let galian = Math.floor(Math.random() * PROJECT.length);
+function bukaTempat(t) {
+  const harta = t.id === "harta", isi = harta ? PROJECT.slice(galian % PROJECT.length, galian % PROJECT.length + 1) : isiTempat(t.id), wadahIsi = document.getElementById("isiLembar");
+  document.getElementById("judulLembar").textContent = t.nama;
+  document.getElementById("ketLembar").textContent = harta ? "Kamu menemukan ini:" : isi.length ? t.ket : t.kosong;
+  wadahIsi.replaceChildren(...isi.map(kartu));
+  wadahIsi.hidden = !isi.length;
+  wadahIsi.classList.toggle("satu", isi.length === 1);
+  const lagi = document.getElementById("galiLagi");
+  lagi.hidden = !harta || PROJECT.length < 2;
+  lagi.onclick = () => { galian++; bukaTempat(t); };
+  if (!lembar.open) lembar.showModal();
+  history.replaceState(null, "", "#" + t.id);
+}
+lembar.onclose = () => history.replaceState(null, "", location.pathname + location.search);
+lembar.onclick = (e) => { if (e.target === lembar) lembar.close(); };
+document.getElementById("tutupLembar").onclick = () => lembar.close();
+// Kembali dari sebuah project membuka lagi tempat asalnya.
+const asalTempat = TEMPAT.find((t) => "#" + t.id === location.hash);
+if (asalTempat) { peta.scrollIntoView({ block: "center" }); bukaTempat(asalTempat); }

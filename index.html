@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="gaya.css?15">
+<link rel="stylesheet" href="gaya.css?16">
 </head>
 <body>
 <script>{const j=new Date().getHours();document.body.classList.toggle("siang",j>=6&&j<18)}</script>
@@ -74,11 +74,30 @@
     </div>
   </section>
   <section class="rak" aria-labelledby="judul-rak">
-    <h2 id="judul-rak">Isi studio</h2>
-    <div id="daftar"></div>
+    <div class="peta" id="peta">
+      <div class="kertasPeta" aria-hidden="true"></div>
+      <header><h2 id="judul-rak">Peta Studio</h2><p>Pilih pulaunya, lihat isinya.</p></header>
+      <svg id="jalur" aria-hidden="true"><path/></svg>
+      <svg class="kompas" viewBox="0 0 160 160" aria-hidden="true"><path fill="#7a3b2e" fill-rule="evenodd" d="M80 22l42 16 18 42-16 42-44 18-42-16-18-44 18-42zM80 32L46 46 32 80l14 36 34 13 36-15 13-34-15-35z"/><path fill="#d62f20" d="M80 2l14 64-14 14-14-14z"/><path fill="#f3f6f1" d="M80 158l-14-64 14-14 14 14zM2 80l64-14 14 14-14 14zM158 80l-64 14-14-14 14-14z"/></svg>
+      <svg class="riak r1" viewBox="0 0 120 40" aria-hidden="true"><path d="M4 14l14-8 14 8 14-8 14 8M50 32l14-8 14 8 14-8 14 8"/></svg>
+      <svg class="riak r2" viewBox="0 0 120 40" aria-hidden="true"><path d="M4 14l14-8 14 8 14-8 14 8M50 32l14-8 14 8 14-8 14 8"/></svg>
+      <svg class="riak r3" viewBox="0 0 120 40" aria-hidden="true"><path d="M4 14l14-8 14 8 14-8 14 8M50 32l14-8 14 8 14-8 14 8"/></svg>
+      <div id="pulau"></div>
+      <svg id="kapal" viewBox="0 0 80 80" aria-hidden="true"><g><path fill="#7a3b2e" d="M38 52V6h4v46z"/><path fill="#f3f6f1" d="M43 10l26 34-26 4z"/><path fill="#ff8427" d="M36 16L14 44l22 3z"/><path fill="#5c2b26" d="M8 52l64-2-12 20-40 1z"/></g></svg>
+    </div>
   </section>
+  <dialog id="lembar" aria-labelledby="judulLembar">
+    <div>
+      <button id="tutupLembar" type="button">Tutup</button>
+      <h2 id="judulLembar"></h2>
+      <p id="ketLembar"></p>
+      <div class="grid" id="isiLembar"></div>
+      <button id="galiLagi" type="button" hidden>Gali lagi</button>
+    </div>
+  </dialog>
 </main>
-<script src="project.js?9"></script>
-<script src="studio.js?17"></script>
+<script src="project.js?10"></script>
+<script src="studio.js?18"></script>
+<script src="peta.js?1"></script>
 </body>
 </html>

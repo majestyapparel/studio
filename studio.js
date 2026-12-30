@@ -233,24 +233,3 @@ papan.addEventListener("pointerup", (e) => {
   senggol(e.clientX < r.left + r.width / 2 ? 1 : -1);
 });
 papan.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); senggol(1); } });
-
-const daftar = document.getElementById("daftar");
-if (!PROJECT.length) {
-  const p = document.createElement("p");
-  p.className = "kosong";
-  p.textContent = "Belum ada project di sini. Yang pertama sedang disiapkan.";
-  daftar.append(p);
-} else {
-  daftar.className = "grid";
-  for (const p of PROJECT) {
-    const a = document.createElement("a");
-    a.className = "kartu";
-    a.href = p.alamat;
-    if (p.gambar) { const g = new Image(); g.src = p.gambar; g.alt = ""; g.loading = "lazy"; a.append(g); }
-    const d = document.createElement("div"), b = document.createElement("b");
-    b.textContent = p.nama;
-    d.append(b, p.ket || "");
-    a.append(d);
-    daftar.append(a);
-  }
-}
