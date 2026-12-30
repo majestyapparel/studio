@@ -52,7 +52,7 @@ const MELAYANG = {
   bengkel: `<path d="M22 60L4 44l12-20 28-4 18-16 36 2 20-6 34 14 28 2 16 22-12 20-30 8-24 14-32-6-26 6-26-14z"/>`,
   harta: `<path fill="#8fd0ff" d="M50 4l52-4 50 6 36 18 10 24-12 24-38 18-48 6-52-6-36-18-10-24 14-26z"/><path fill="#f3f6f1" d="M28 30l18-14 26-4-2 6-22 5-14 12z"/>`,
 };
-const peta = document.getElementById("peta"), pulau = document.getElementById("pulau"), jalur = document.getElementById("jalur"), kapal = document.getElementById("kapal"), lembar = document.getElementById("lembar");
+const peta = document.getElementById("peta"), pulau = document.getElementById("pulau"), jalur = document.getElementById("jalur"), dino = document.getElementById("dino"), lembar = document.getElementById("lembar");
 const tombolPulau = TEMPAT.map((t, i) => {
   const n = isiTempat(t.id).length, b = document.createElement("button"), tanah = TANAH[i % 3];
   b.type = "button";
@@ -79,13 +79,24 @@ const tombolPulau = TEMPAT.map((t, i) => {
   b.querySelector("small").textContent = t.id === "harta" ? "Gali di sini" : n ? n + " project" : "Belum dibangun";
   if (n) { const s = document.createElement("span"); s.className = "sr"; s.textContent = "Isi: " + isiTempat(t.id).map((p) => p.nama).join(", "); b.append(s); }
   b.onclick = () => bukaTempat(t);
-  b.onpointerenter = b.onfocus = () => layar(i);
+  b.onpointerenter = b.onfocus = () => { tujuan = i; };
   pulau.append(b);
   return b;
 });
 
 // Jalur digambar dari letak pulau sebenarnya, jadi tetap pas di layar lebar maupun HP.
-let posisi = 0, titik = [], jalan = 0;
+let titik = [], halangan = [], jejak = 0, arah = 1, tujuan = -1, jariPulau = 0, jalan = 0, terakhir = 0;
+// Rintangan di laut antara dua pulau: [lebar, tinggi, gambar], ukurannya dalam satuan lebar dino 62.
+const RINTANGAN = [
+  [30, 46, '<path fill="#287c4c" d="M11 46V5l4-4 4 4v20h4V14h5v16H19v16zM11 34H2V18h5v11h4z"/>'],
+  [52, 38, '<path fill="#ff8427" d="M0 21l12-11 8 1 4 5h16l12-3-7 9-9 6H22l-8-7z"/><path fill="#1c2052" d="M12 13h3v3h-3z"/><path class="sayap" fill="#d62f20" d="M20 19L30 0l9 19z"/>', 12],
+  [48, 42, '<path fill="#1f6658" d="M8 42V10l3-3 4 3v32zM8 30H1V18h4v7h3zM15 26h3v-7h4v12h-7zM30 42V4l4-4 4 4v38zM30 26h-5V14h4v7h1zM38 22h4V12h5v15h-9z"/>'],
+  [40, 24, '<path fill="#8a90a5" d="M0 24l6-14 11-9 13 5 10 18z"/><path fill="#b9bdcb" d="M10 10l7-7 9 4-8 5z"/>'],
+].map(([l, t, isi, naik = 0]) => {
+  const w = document.getElementById("rintangan");
+  w.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 ${l} ${t}">${isi}</svg>`);
+  return { l, naik, svg: w.lastElementChild };
+});
 function gambarJalur() {
   const k = peta.getBoundingClientRect();
   jalur.setAttribute("viewBox", `0 0 ${k.width} ${k.height}`);
@@ -100,31 +111,53 @@ function gambarJalur() {
     garis.setAttribute("d", d);
     titik.push(garis.getTotalLength());
   }
-  taruhKapal(posisi);
+  // Rintangan hanya di jalur yang mendatar; jalur yang turun dibiarkan kosong.
+  const skala = dino.getBoundingClientRect().width / 62;
+  jariPulau = tombolPulau[0].firstChild.getBoundingClientRect().width / 2;
+  halangan = [];
+  let ke = 0;
+  for (let i = 1; i < p.length && ke < RINTANGAN.length; i++) {
+    if (Math.abs(p[i][0] - p[i - 1][0]) < Math.abs(p[i][1] - p[i - 1][1])) continue;
+    const r = RINTANGAN[ke++], s = (titik[i - 1] + titik[i]) / 2, q = garis.getPointAtLength(s);
+    halangan.push(s);
+    r.svg.style.cssText = `width:${r.l * skala}px;transform:translate(${q.x}px,${q.y - r.naik * skala}px) translate(-50%,-94%)`;
+  }
+  RINTANGAN.forEach((r, i) => { r.svg.style.display = i < ke ? "" : "none"; });
+  // Tanpa animasi, dino berdiri di depan rintangan pertama.
+  if (tenang.matches || !jejak) jejak = Math.max(0, (titik[0] + titik[1]) / 2 - 62 * skala);
+  taruhDino();
 }
-// Letak kapal dihitung dalam satuan pulau: 1,5 berarti di tengah laut antara pulau kedua dan ketiga.
-function taruhKapal(v) {
-  posisi = v;
-  const i = Math.min(titik.length - 2, Math.floor(v)), s = titik[i] + (titik[i + 1] - titik[i]) * (v - i), q = jalur.firstElementChild.getPointAtLength(s);
-  kapal.style.transform = `translate(${q.x}px,${q.y}px) translate(-50%,-80%)`;
+const tenang = matchMedia("(prefers-reduced-motion:reduce)");
+function taruhDino() {
+  const garis = jalur.firstElementChild, w = dino.getBoundingClientRect().width, q = garis.getPointAtLength(jejak), a = garis.getPointAtLength(jejak - 2), b = garis.getPointAtLength(jejak + 2);
+  // Tinggi lompatan dihitung dari jarak ke rintangan, jadi selalu pas walau larinya cepat atau berbalik.
+  const lompat = tenang.matches ? 0 : Math.max(0, ...halangan.map((s) => 1 - ((jejak - s) / (w * 1.45)) ** 2)) * w * 1.25;
+  dino.style.transform = `translate(${q.x}px,${q.y - lompat}px) translate(-50%,-94%)`;
+  dino.classList.toggle("lompat", lompat > 0);
+  if (Math.abs(b.x - a.x) > 1) dino.classList.toggle("balik", (b.x - a.x) * arah < 0);
 }
-// Kapal berlabuh di laut sebelum pulau tujuan, bukan di atas bangunannya.
-function layar(i) {
-  const tuju = i ? i - .5 : .5, asal = posisi, mulai = performance.now(), lama = Math.min(1400, 380 + Math.abs(tuju - asal) * 260);
-  cancelAnimationFrame(jalan);
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return taruhKapal(tuju);
-  kapal.classList.toggle("balik", tuju < asal);
-  const langkah = (w) => {
-    const f = Math.max(0, Math.min(1, (w - mulai) / lama)), e = f * f * (3 - 2 * f);
-    taruhKapal(asal + (tuju - asal) * e);
-    if (f < 1) jalan = requestAnimationFrame(langkah);
-  };
-  jalan = requestAnimationFrame(langkah);
+// Lari bolak-balik dari pulau pertama sampai harta karun. Di balik pulau larinya dipercepat supaya cepat kelihatan lagi,
+// dan pulau yang ditunjuk membuat dino berlari ke arahnya.
+function lari(kini) {
+  const dt = Math.min(.05, (kini - terakhir) / 1000), ujung = titik[titik.length - 1], w = dino.getBoundingClientRect().width;
+  terakhir = kini;
+  if (tujuan >= 0) {
+    if (Math.abs(titik[tujuan] - jejak) < w) tujuan = -1;
+    else arah = Math.sign(titik[tujuan] - jejak);
+  }
+  const sembunyi = titik.some((s) => Math.abs(s - jejak) < jariPulau * .8);
+  jejak += arah * dt * w * (tujuan >= 0 ? 7 : sembunyi ? 9 : 3);
+  if (jejak <= 0 || jejak >= ujung) { jejak = Math.max(0, Math.min(ujung, jejak)); arah = jejak ? -1 : 1; }
+  taruhDino();
+  jalan = requestAnimationFrame(lari);
 }
-posisi = .5;
 new ResizeObserver(gambarJalur).observe(peta);
 // Diam selama petanya tidak kelihatan.
-new IntersectionObserver(([e]) => peta.classList.toggle("diam", !e.isIntersecting)).observe(peta);
+new IntersectionObserver(([e]) => {
+  peta.classList.toggle("diam", !e.isIntersecting);
+  cancelAnimationFrame(jalan);
+  if (e.isIntersecting && !tenang.matches) { terakhir = performance.now(); jalan = requestAnimationFrame(lari); }
+}).observe(peta);
 
 function kartu(p) {
   const a = document.createElement("a"), d = document.createElement("div"), b = document.createElement("b");
