@@ -108,7 +108,7 @@ function baca() {
   const x = c.getContext("2d");
   x.imageSmoothingQuality = "high";
   x.drawImage(gb.dasar, p.x, p.y, p.w, p.h, 0, 0, c.width, c.height);
-  const { potongan, asli } = pisah(topeng(x.getImageData(0, 0, c.width, c.height), gb.warna), huruf.length);
+  const { potongan, asli } = pisah(topeng(x.getImageData(0, 0, c.width, c.height), gb.warna), huruf.join(""));
   gb.potongan = potongan;
   gb.jumlah = asli;
   potongan.forEach((m, i) => {
