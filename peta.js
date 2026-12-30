@@ -13,23 +13,23 @@ const TEMPAT = [
     <path fill="#f3f6f1" d="M36 118l118-2 6 56H32z"/><path fill="#ff5a4a" d="M36 118l22-1 1 55H32zM82 117l24-1 2 56H81zM132 116l22 0 6 56h-26z"/><path fill="#1c2052" d="M84 172l10-36 12 36z"/>
     <path fill="#ff8427" d="M24 122l70-64 70 60-16 10-18-9-18 11-18-10-18 11-18-10-18 10z"/><path fill="#ffd23f" d="M78 74l16-16 17 15 6 47-23 9-22-8z"/>
     <path fill="#7a3b2e" d="M92 60V34h4v26z"/><path fill="#ff5a4a" d="M96 34l26 6-26 10z"/>` },
-  { id: "galeri", nama: "Galeri", ket: "Gambar, poster, dan bentuk 3D.", kosong: "Masih lahan kosong. Nanti tempat memajang gambar, poster, dan bentuk 3D.", gambar: `
+  { id: "galeri", nama: "Galeri", ket: "Gambar, poster, dan bentuk 3D.", kosong: "Masih lahan kosong. Nanti tempat memajang gambar, poster, dan bentuk 3D.", nanti: ["Nanti: gambar", "Nanti: poster", "Nanti: bentuk 3D"], gambar: `
     <path fill="#7a3b2e" d="M104 172l22-56 8 3-20 53zM216 172l-22-56-8 3 20 53z"/>
     <path fill="#ffd23f" d="M68 32l184-6 6 104-188 6z"/><path fill="#8fd0ff" d="M84 46l154-5 4 76-156 5z"/>
     <path fill="#2b5c8a" d="M86 122l-1-24 34-34 30 28 26-20 66 32 1 13z"/><path fill="#ff8427" d="M200 52l12 3 5 11-7 10-12-1-7-10z"/>
     <path fill="#f3f6f1" d="M218 142l34-6 20 14-4 18-34 6-22-14z"/><path fill="#ff5a4a" d="M224 146l10-2 3 7-8 4z"/><path fill="#5fcf8a" d="M242 142l10-1 2 7-9 2z"/><path fill="#2370c2" d="M232 160l10-2 3 7-9 2z"/>` },
-  { id: "perpustakaan", nama: "Perpustakaan", ket: "Catatan, panduan, dan cerita.", kosong: "Masih lahan kosong. Nanti tempat catatan, panduan, dan cerita.", gambar: `
+  { id: "perpustakaan", nama: "Perpustakaan", ket: "Catatan, panduan, dan cerita.", kosong: "Masih lahan kosong. Nanti tempat catatan, panduan, dan cerita.", nanti: ["Nanti: catatan", "Nanti: panduan", "Nanti: cerita"], gambar: `
     <path fill="#ff5a4a" d="M62 144l196-4 2 30-198 3z"/><path fill="#f3f6f1" d="M74 150l184-4 1 17-184 4z"/>
     <path fill="#2370c2" d="M76 114l170 2-1 26-170 1z"/><path fill="#f3f6f1" d="M78 120l156 1v15l-156 1z"/>
     <path fill="#ffd23f" d="M86 84l160-4 2 32-161 2z"/><path fill="#f3f6f1" d="M98 90l149-4 1 19-149 3z"/>
     <path fill="#1c2052" d="M146 173l1-44 13-12 14 12 1 43z"/><path fill="#ff8427" d="M152 173l1-41 8-7 7 7 1 40z"/>
     <path fill="#5fcf8a" d="M72 82l88-46 92 42-8 8-84-36-82 40z"/><path fill="#f3f6f1" d="M88 84l72-36 76 32z"/>` },
-  { id: "bengkel", nama: "Bengkel", ket: "Percobaan yang belum tentu jadi.", kosong: "Masih lahan kosong. Nanti tempat percobaan yang belum tentu jadi.", gambar: `
+  { id: "bengkel", nama: "Bengkel", ket: "Percobaan yang belum tentu jadi.", kosong: "Masih lahan kosong. Nanti tempat percobaan yang belum tentu jadi.", nanti: ["Nanti: percobaan", "Nanti: ide iseng"], gambar: `
     <path fill="#7a3b2e" d="M88 88l-2-56 26-2 2 58z"/><path fill="#1c2052" d="M82 36l1-12 34-2 1 13z"/>
     <path fill="#8a90ab" d="M66 172l2-88 46-26 2 24 46-26 2 24 48-26 40 28 2 90z"/>
     <path fill="#1c2052" d="M94 172l1-56 82-3 2 59z"/><path fill="#ff8427" d="M94 116l83-3 1 12-84 3zM94 134l84-3v11l-84 3z"/>
     <path fill="#ffd23f" fill-rule="evenodd" d="M212 92l10-1 3 9 9-3 7 8-4 8 8 5-1 10-9 3 2 9-8 6-8-5-6 8-10-2-1-9-10 1-4-9 6-7-7-7 4-9 10 0 1-9zM216 108l-10 5-1 10 9 6 9-4 2-10z"/>` },
-  { id: "harta", nama: "Harta karun", ket: "Gali, lalu lihat dapat project apa.", gambar: `
+  { id: "harta", nama: "Harta karun", ket: "Gali, lalu lihat dapat project apa.", nanti: ["Ada apa di bawah sini?", "Gali aku!"], gambar: `
     <path fill="#7a3b2e" d="M84 170l10-54 18-50 12 5-16 50-6 50z"/>
     <path fill="#27804f" d="M116 72L62 58 40 84l4-38 40-16-32-20 48-2 20 26 22-28 42 8-32 16 40 12 10 34-34-22z"/>
     <path fill="#7a3b2e" d="M108 74l10-3 5 9-9 5zM122 66l10 0 2 9-10 3z"/>
@@ -38,14 +38,35 @@ const TEMPAT = [
 const isiTempat = (id) => PROJECT.filter((p) => (TEMPAT.some((t) => t.id === p.tempat) ? p.tempat : "hiburan") === id);
 const TANAH = ["M18 176l26-34 52-14 70 8 66-12 52 20 24 34-26 30-62 16-78-6-70 8-42-20z", "M12 180l34-40 62-8 58 6 72-12 50 26 20 30-34 28-60 12-72-4-62 10-46-20z", "M22 172l30-32 60-10 64 4 60-6 46 24 20 26-30 32-58 10-70-2-60 8-48-24z"];
 
+// Pemberitahuan yang melayang di atas pulau, bentuknya ikut tempatnya: memo, balon, cat, kertas, asap, gelembung laut.
+const MELAYANG = {
+  office: `<path fill="#f3f6f1" d="M3 6L172 2l25 22-3 54-84 3-14 17-8-16-83 1z"/><path fill="#c9d6ee" d="M172 2l1 23 24-1z"/>`,
+  hiburan: `<path fill="#ffd23f" d="M42 3l58-3 56 4 38 20 4 24-14 22-44 14-32 3-8 0-34-3-44-15-18-22 6-24z"/><path fill="#ff8427" d="M92 85l16 0 5 9H87z"/>`,
+  galeri: `<path d="M20 14l34 2 22-14 26 10 36-8 14 12 34 2-8 18 18 14-20 12 4 20-32-2-18 16-24-12-28 10-14-14-38 4 4-20-26-10 18-16z"/>`,
+  perpustakaan: `<path d="M4 14l48-10 48 12 50-12 46 10-2 72-46-10-48 12-50-12-46 10z"/>`,
+  bengkel: `<path d="M22 60L4 44l12-20 28-4 18-16 36 2 20-6 34 14 28 2 16 22-12 20-30 8-24 14-32-6-26 6-26-14z"/>`,
+  harta: `<path fill="#8fd0ff" d="M50 4l52-4 50 6 36 18 10 24-12 24-38 18-48 6-52-6-36-18-10-24 14-26z"/><path fill="#f3f6f1" d="M28 30l18-14 26-4-2 6-22 5-14 12z"/>`,
+};
 const peta = document.getElementById("peta"), pulau = document.getElementById("pulau"), jalur = document.getElementById("jalur"), kapal = document.getElementById("kapal"), lembar = document.getElementById("lembar");
 const tombolPulau = TEMPAT.map((t, i) => {
   const n = isiTempat(t.id).length, b = document.createElement("button"), tanah = TANAH[i % 3];
   b.type = "button";
   b.className = "pulau p-" + t.id + (n || t.id === "harta" ? "" : " sketsa");
   b.innerHTML = `<svg viewBox="0 0 320 236" aria-hidden="true"><path class="ombak" d="${tanah}"/><path class="pasir" d="${tanah}"/><path class="rumput" d="${tanah}"/><g class="bangunan">${t.gambar}</g></svg><span class="nama"><b></b><small></small></span>`;
+  // Tulisannya berganti tiap kali pemberitahuannya hilang, jadi semua isi tempat itu kebagian tampil.
+  const kabar = n ? isiTempat(t.id).flatMap((p) => p.isi || [p.nama]) : t.nanti, g = document.createElement("span"), teks = document.createElement("span");
+  let ke = 0;
+  g.className = "melayang";
+  g.setAttribute("aria-hidden", "true");
+  g.style.animationDelay = -((i * 1.9) % 5) + "s";
+  g.innerHTML = `<svg viewBox="0 0 200 100" preserveAspectRatio="none">${MELAYANG[t.id]}</svg><i></i><i></i>`;
+  teks.textContent = kabar[0];
+  g.append(teks);
+  g.addEventListener("animationiteration", (e) => { if (e.target === g) teks.textContent = kabar[++ke % kabar.length]; });
+  b.append(g);
   b.querySelector("b").textContent = t.nama;
   b.querySelector("small").textContent = t.id === "harta" ? "Gali di sini" : n ? n + " project" : "Belum dibangun";
+  if (n) { const s = document.createElement("span"); s.className = "sr"; s.textContent = "Isi: " + isiTempat(t.id).map((p) => p.nama).join(", "); b.append(s); }
   b.onclick = () => bukaTempat(t);
   b.onpointerenter = b.onfocus = () => layar(i);
   pulau.append(b);
@@ -91,6 +112,8 @@ function layar(i) {
 }
 posisi = .5;
 new ResizeObserver(gambarJalur).observe(peta);
+// Diam selama petanya tidak kelihatan.
+new IntersectionObserver(([e]) => peta.classList.toggle("diam", !e.isIntersecting)).observe(peta);
 
 function kartu(p) {
   const a = document.createElement("a"), d = document.createElement("div"), b = document.createElement("b");
