@@ -11,7 +11,7 @@ const tengahan = (l) => [...l].sort((a, b) => a - b)[l.length >> 1];
 
 // Sudut miring tulisan: dicari sudut yang membuat batang huruf paling tegak lurus.
 function ukurMiring(ada) {
-  let terbaik = 0, nilai = -1;
+  let terbaik = 0, nilai = -1, tegak = 0;
   for (let a = -16; a <= 26; a++) {
     let s = 0;
     for (const { h, m } of ada) {
@@ -20,10 +20,11 @@ function ukurMiring(ada) {
       t.d.forEach((v, i) => { if (v) kolom[i % t.w]++; });
       s += kolom.reduce((x, v) => x + (v / t.h) ** 2, 0) / t.h;
     }
-    s -= Math.abs(a) * 1e-4;
+    if (a === 0) tegak = s;
     if (s > nilai) { nilai = s; terbaik = a; }
   }
-  return terbaik;
+  // Diluruskan hanya kalau batang hurufnya jelas jadi lebih tegak.
+  return nilai > tegak * 1.015 ? terbaik : 0;
 }
 // Tebal rata-rata goresan, dalam satuan titik topeng.
 function tebalGoresan(m) {
@@ -47,6 +48,51 @@ function ubahTebal(m, r) {
     lewat: for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (a * a + b * b <= R * R && m.d[i + a * m.w + b] === cari) { d[i] = cari; break lewat; }
   }
   return { d, w: m.w, h: m.h };
+}
+
+// Seberapa sama garis hasil jiplakan dengan bentuk di gambar: 1 = persis.
+function kemiripan(garis, m, k) {
+  const H = 160, W = Math.max(16, Math.round(H * k.w / k.h)), titik = garis.flat();
+  if (!titik.length) return 0;
+  const xs = titik.map((p) => p[0]), ys = titik.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true });
+  c.width = W; c.height = H;
+  const P = (p) => [(p[0] - x0) / (x1 - x0) * W, (y1 - p[1]) / (y1 - y0) * H], T = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  x.beginPath();
+  for (const g of garis) {
+    const n = g.length, awal = g[0][2] ? g[0] : T(g[n - 1], g[0]);
+    x.moveTo(...P(awal));
+    for (let i = g[0][2] ? 1 : 0; i < n; i++) {
+      const p = g[i], q = i + 1 < n ? g[i + 1] : awal;
+      if (p[2]) x.lineTo(...P(p)); else x.quadraticCurveTo(...P(p), ...P(i + 1 < n && !q[2] ? T(p, q) : q));
+    }
+    x.closePath();
+  }
+  x.fill();
+  const d = x.getImageData(0, 0, W, H).data;
+  let sama = 0, semua = 0;
+  for (let i = 0; i < W * H; i++) {
+    const a = d[i * 4 + 3] > 127, b = m.d[(k.y + Math.floor((Math.floor(i / W) + .5) * k.h / H)) * m.w + k.x + Math.floor((i % W + .5) * k.w / W)];
+    sama += a && b ? 1 : 0;
+    semua += a || b ? 1 : 0;
+  }
+  return sama / semua;
+}
+// Titik yang benar-benar dilewati garis (titik kendali kurva ada di luar garis).
+const titikGaris = (garis) => rincian(garis).flatMap((r, a) => r.map((b) => b.reduce((t, [i, f]) => [t[0] + garis[a][i][0] * f, t[1] + garis[a][i][1] * f], [0, 0])));
+// Batas huruf dihitung dari garisnya sendiri: kiri di 0, atas dan bawah tepat di a dan c.
+function rapatkan(garis, a, c) {
+  const s = titikGaris(garis), x0 = Math.min(...s.map((p) => p[0])), y0 = Math.min(...s.map((p) => p[1])), y1 = Math.max(...s.map((p) => p[1]));
+  return garis.map((g) => g.map(([x, y, t]) => [x - x0, c + (y - y0) / (y1 - y0) * (a - c), t]));
+}
+// Jiplakan paling rapi dipakai, kecuali jiplakan yang lebih setia jelas lebih mirip gambarnya.
+function jiplak(t, k, tinggi, ubah) {
+  let terbaik = null, nilai = 0;
+  for (const [halus, batas, rapi] of [[.014, 10, true], [.009, 7, true], [.009, 6, false]]) {
+    const garis = bentukHuruf(t, Math.max(.8, tinggi * halus), batas, ubah, rapi), n = kemiripan(garis, t, k);
+    if (!terbaik || n > nilai + .012) { terbaik = garis; nilai = n; }
+  }
+  return terbaik;
 }
 
 async function tambahHuruf(pakai) {
@@ -75,7 +121,10 @@ async function tambahHuruf(pakai) {
     B.set(k, tengahan((rata.length ? rata : l).map(({ m, d }) => m.y + m.h + S * d.bawah)));
   }
   if (!(S > 0)) throw new Error("ukuran");
-  const lebar = [], celah = [], tebal = [], miring = ukurMiring(acuan);
+  const lebar = [], celah = [], tebal = [], miring = buatan.miring = ukurMiring(acuan);
+  const setia = await jiplakSetia(ada.map((x) => x.m), miring, potonganMentah(), S, (v) => kabar(`Membuat font... ${Math.round(v * 100)}%`));
+  buatan.buram = setia?.buram;
+  buatan.pekat = setia?.pekat;
   ada.forEach(({ h, m, d }, i) => {
     const dasarBaris = B.get(m.baris || 0), utama = acuan.some((x) => x.m === m);
     const t = tegakkan(m, miring), k = kotak(t);
@@ -86,7 +135,7 @@ async function tambahHuruf(pakai) {
     if (buatan.huruf.has(h)) return;
     let a = (dasarBaris - m.y) / S, c = (dasarBaris - m.y - m.h) / S;
     if (HURUF.includes(h) && Math.abs(a - d.atas) < 110 && Math.abs(c - d.bawah) < 110) { a = d.atas; c = d.bawah; }
-    buatan.huruf.set(h, { lebar: k.w / S, garis: bentukHuruf(t, Math.max(.8, m.h * .014), 10, (x, y) => [(x - k.x) / S, a - (y - k.y) / k.h * (a - c)], true) });
+    buatan.huruf.set(h, { garis: rapatkan(setia?.[i]?.garis || jiplak(t, k, m.h, (x, y) => [(x - k.x) / S, (k.y + k.h - y) / S]), a, c) });
   });
   if (buatan.isian.size === 0) {
     buatan.lebar = Math.max(.5, Math.min(1.8, tengahan(lebar)));
@@ -112,7 +161,7 @@ function susunBuatan() {
     if (!a && !b) continue;
     const kode = [h.charCodeAt(0)];
     if (kecilJadiBesar && /[A-Z]/.test(h)) kode.push(h.toLowerCase().charCodeAt(0));
-    daftar.push(a ? { h, asli: true, kode, maju: a.lebar + buatan.celah, garis: a.garis.map((g) => g.map(([x, y, s]) => [x + buatan.celah / 2, y, s])) } : { h, kode, ...b });
+    daftar.push(a ? { h, asli: true, kode, maju: Math.max(...titikGaris(a.garis).map((p) => p[0])) + buatan.celah, garis: a.garis.map((g) => g.map(([x, y, s]) => [x + buatan.celah / 2, y, s])) } : { h, kode, ...b });
   }
   return daftar;
 }

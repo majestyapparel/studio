@@ -20,6 +20,7 @@ async function pakaiGambar(berkas) {
   $("buka").setAttribute("aria-expanded", true);
   const sisi = Math.max(foto.width, foto.height), kecil = sisi < 1000;
   gb.asli = kecil ? jernihkan(foto, Math.min(4, 1400 / sisi)) : foto;
+  gb.foto = foto;
   Object.assign(gb, { pilih: null, warna: null, jernih: kecil });
   $("diperjelas").hidden = !kecil;
   $("putar").value = 0;
@@ -113,6 +114,19 @@ function siapkanPotongan(p, baris) {
     x.drawImage(jernihkan(b, kali), 0, 0, c.width, c.height);
   } else x.drawImage(gb.dasar, p.x, p.y, p.w, p.h, 0, 0, c.width, c.height);
   gb.siap = { kunci, dasar: gb.dasar, c };
+  return c;
+}
+// Potongan yang sama, tetapi dari gambar asli yang belum ditajamkan. Ukurannya sama dengan siapkanPotongan.
+function potonganMentah() {
+  const p = gb.pilih || { x: 0, y: 0, w: gb.dasar.width, h: gb.dasar.height }, c = document.createElement("canvas"), { width: w, height: h } = gb.dasar;
+  c.width = gb.siap.c.width;
+  c.height = gb.siap.c.height;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.imageSmoothingQuality = "high";
+  x.scale(c.width / p.w, c.height / p.h);
+  x.translate(w / 2 - p.x, h / 2 - p.y);
+  x.rotate($("putar").value * Math.PI / 180);
+  x.drawImage(gb.foto, -w / 2, -h / 2, w, h);
   return c;
 }
 let jedaBaca;

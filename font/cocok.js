@@ -197,7 +197,8 @@ function ratakan(g, m) {
       if (y0 >= 0 && y0 < m.h && isi[y0 * m.w + x]) d[y * m.w + x] = 1;
     }
   }
-  return { d, w: m.w, h };
+  const peta = (x, y) => { const v = u(Math.max(kolom[0], Math.min(kolom[kolom.length - 1], x - .5))), a = fa(v); return [x, a + (y - ruang) * (fb(v) - a) / H]; };
+  return { d, w: m.w, h, peta };
 }
 // Kelompokkan gumpalan jadi baris, lalu pasangkan dengan baris yang diketik. Judul kecil dan hiasan dilewati.
 function bagiBaris(m, teks) {
@@ -213,7 +214,8 @@ function bagiBaris(m, teks) {
   baris.sort((a, b) => a.y0 - b.y0);
   const tinggi = Math.max(...baris.map((b) => b.y1 - b.y0)), R = teks.length, N = baris.length;
   if (N < R) return null;
-  const biaya = (r, b) => { const n = [...teks[r]].length; return Math.abs(baris[b].isi.length - n) + n * .5 * (1 - (baris[b].y1 - baris[b].y0) / tinggi); };
+  // Huruf terpotong-potong (stensil) menghasilkan gumpalan lebih banyak, jadi kelebihan dihukum lebih ringan daripada kekurangan.
+  const biaya = (r, b) => { const n = [...teks[r]].length, l = baris[b].isi.length - n; return (l > 0 ? l * .4 : -l) + n * (1 - (baris[b].y1 - baris[b].y0) / tinggi); };
   const D = Array.from({ length: R + 1 }, (_, r) => new Array(N + 1).fill(r ? Infinity : 0)), ambil = D.map((d) => d.map(() => false));
   for (let r = 1; r <= R; r++) for (let b = r; b <= N; b++) {
     const pakai = D[r - 1][b - 1] + biaya(r - 1, b - 1);
@@ -242,6 +244,9 @@ function pisah(m, teks) {
 // Gumpalan rapat digabung, huruf yang menempel dibelah di bagian tertipis.
 function pisahBaris(g, m, teks) {
   const n = [...teks].length;
+  // Sisa baris lain yang terpotong di tepi atas atau bawah gambar dibuang.
+  const T = Math.max(0, ...g.map((x) => x.y1 - x.y0));
+  g = g.filter((x) => !((x.y0 <= m.h * .03 || x.y1 >= m.h * .97 - 1) && x.y1 - x.y0 < T * .25));
   if (n > 2 && /^[A-Z0-9]+$/.test(teks)) {
     const rata = ratakan(g, m);
     if (rata) { m = rata; g = gumpalan(m).filter((x, _, s) => x.titik.length > .012 * Math.max(...s.map((y) => y.titik.length))); }
@@ -287,7 +292,7 @@ function pisahBaris(g, m, teks) {
   const potongan = g.map((a) => {
     const w = a.x1 - a.x0 + 1, h = a.y1 - a.y0 + 1, d = new Uint8Array(w * h);
     for (const i of a.titik) d[((i / m.w | 0) - a.y0) * w + i % m.w - a.x0] = 1;
-    return { d, w, h, x: a.x0, y: a.y0 };
+    return { d, w, h, x: a.x0, y: a.y0, induk: m };
   });
   return { potongan, asli };
 }

@@ -4,7 +4,11 @@
 function garisLuar(m, halus) {
   const P = Math.ceil(halus * 3) + 2, w = m.w + P * 2, h = m.h + P * 2, u = new Float32Array(w * h);
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.d[y * m.w + x]) u[(y + P) * w + x + P] = 1;
-  const f = kabur(u, w, h, halus), lanjut = new Map(), t = .5;
+  return garisTengah(kabur(u, w, h, halus), w, h, P);
+}
+// Garis di nilai 0,5 pada bidang f (w x h), digeser P titik.
+function garisTengah(f, w, h, P) {
+  const lanjut = new Map(), t = .5;
   const titik = (e) => {
     const tegak = e & 1, i = e >> 1, x = i % w, y = i / w | 0, j = tegak ? i + w : i + 1, k = (t - f[i]) / (f[j] - f[i]);
     return [x + (tegak ? 0 : k) - P + .5, y + (tegak ? k : 0) - P + .5];
@@ -48,7 +52,7 @@ function sederhana(g, batas) {
   return [...satu(g.slice(i, j + 1)).slice(0, -1), ...satu([...g.slice(j), ...g.slice(0, i + 1)]).slice(0, -1)];
 }
 // Tepi yang hampir tegak atau datar diluruskan, sudut yang tumpul karena buram diruncingkan lagi.
-function rapikanGaris(g) {
+function rapikanGaris(g, tumpul = 48) {
   const lurus = () => {
     for (let i = 0; i < g.length; i++) {
       const p = g[i], q = g[(i + 1) % g.length], dx = Math.abs(p[0] - q[0]), dy = Math.abs(p[1] - q[1]);
@@ -61,11 +65,11 @@ function rapikanGaris(g) {
   lurus();
   for (let i = 0; i < g.length && g.length > 4; i++) {
     const n = g.length, [a, b, c, d] = [0, 1, 2, 3].map((k) => g[(i + k) % n]), pjg = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-    if (pjg(b, c) > 48 || pjg(a, b) < 65 || pjg(c, d) < 65) continue;
+    if (pjg(b, c) > tumpul || pjg(a, b) < 65 || pjg(c, d) < 65) continue;
     const u = [b[0] - a[0], b[1] - a[1]], v = [d[0] - c[0], d[1] - c[1]], s = u[0] * v[1] - u[1] * v[0], belok = Math.abs(Math.atan2(s, u[0] * v[0] + u[1] * v[1])) * 180 / Math.PI;
     if (belok < 45 || belok > 135) continue;
     const k = ((c[0] - a[0]) * v[1] - (c[1] - a[1]) * v[0]) / s, t = [a[0] + u[0] * k, a[1] + u[1] * k];
-    if (pjg(t, b) > 60 || pjg(t, c) > 60) continue;
+    if (pjg(t, b) > tumpul * 1.25 || pjg(t, c) > tumpul * 1.25) continue;
     g[(i + 1) % n] = t;
     g.splice((i + 2) % n, 1);
     i = Math.max(-1, i - 2);
