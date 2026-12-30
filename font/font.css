@@ -8,8 +8,6 @@ header{padding-top:12px}
 header :focus-visible,#alat :focus-visible{outline-color:var(--kuning)}
 .kembali{display:inline-block;color:inherit;padding:10px 0;text-decoration:none}
 .kembali:hover{text-decoration:underline}
-h1{font-size:clamp(40px,6vw,68px);font-weight:800;line-height:1.05;margin:20px 0 8px}
-header p{margin:0;color:var(--redup);font-size:20px}
 #alat{margin-top:-1px;position:sticky;top:0;z-index:2;display:grid;grid-template-columns:2fr 1.3fr 1.3fr 1fr .8fr;gap:12px 14px;padding-block:22px 18px}
 #alat label{display:block;font-size:16px;font-weight:600;min-width:0}
 #alat input:not([type=checkbox]),#alat select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:0;border-radius:0;background:var(--kertas);color:var(--tinta);font:inherit;font-size:17px;font-weight:400}
@@ -37,9 +35,7 @@ button:disabled{background:var(--garis);cursor:default}
 .contoh{font-size:min(var(--u,64px),calc(var(--u,64px)*.45 + 5vw))}}
 @media(max-width:560px){.atas{align-items:flex-start}button{padding:8px 16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#buka{margin-top:18px}
 #gambar{background:#29306e;color:var(--kertas);margin-top:-1px;padding:24px max(24px,calc(50% - 596px)) 28px}
-header:has(+#gambar:not([hidden])){padding-bottom:24px}
 #gambar :focus-visible{outline-color:var(--kuning)}
 .taruh{border:2px dashed var(--redup);padding:34px 24px;text-align:center}
 .taruh.siap{background:#39418c}
@@ -81,3 +77,56 @@ header:has(+#gambar:not([hidden])){padding-bottom:24px}
 #buatan .centang{display:flex;align-items:flex-start;gap:10px;margin:16px 0 10px;cursor:pointer}
 #buatan .kecil{font-size:16px;color:var(--samar)}#buatan .sepi{min-height:0;padding:0;font-size:16px;color:var(--tinta)}
 @media(max-width:700px){.aturan{grid-template-columns:1fr}#buatan{padding:20px 18px}}
+/* Dua pilihan sama besar, seperti potongan kertas di halaman depan Studio */
+h1{font-size:clamp(44px,6vw,72px);font-weight:800;line-height:1;margin:14px 0 22px}
+.pilihan{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding-bottom:44px}
+.kertas{--warna:#8fd0ff;position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;padding:30px 34px 34px;color:var(--tinta)}
+.kertas.buat{--warna:#ff8a2b}
+.kertas::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--warna);clip-path:polygon(0 2.5%,46% 0,100% 1.8%,98.8% 52%,100% 98%,52% 100%,.8% 97.6%,1.4% 45%)}
+.kertas.buat::before{clip-path:polygon(.9% 0,55% 1.8%,99.2% .4%,100% 47%,98.7% 100%,44% 98.2%,0 100%,1.2% 55%)}
+.kertas:hover::before{filter:brightness(1.05)}
+.kertas h2{margin:0;font-size:clamp(34px,4.4vw,56px);font-weight:800;line-height:1.05}
+.kertas h2 a{color:inherit;text-decoration:none}
+.kertas h2 a::after{content:"";position:absolute;inset:0}
+header .kertas :focus-visible{outline-color:var(--tinta)}
+.kertas p{margin:8px 0 0;font-size:19px;line-height:1.4;max-width:34ch}
+.peraga{flex:1;display:flex;min-height:190px;margin:18px 0;overflow:hidden}
+#peragaCari{flex-direction:column;justify-content:center;gap:2px;white-space:nowrap;font-size:clamp(38px,5.6vw,72px);line-height:1.12}
+#peragaCari :nth-child(1){font-family:"Racing Sans One"}#peragaCari :nth-child(2){font-family:Graduate;font-size:.8em}#peragaCari :nth-child(3){font-family:Teko;font-weight:700;font-size:1.2em;line-height:1}
+#peragaBuat{align-items:center;gap:26px}
+#peragaBuat canvas{flex:none;width:40%;image-rendering:pixelated;border:8px solid #fff;transform:rotate(-4deg)}
+#peragaBuat span{font:clamp(38px,5.2vw,66px)/1 "Black Ops One";overflow-wrap:anywhere}
+.aksi{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;align-content:start;min-height:108px;width:fit-content;max-width:100%}
+.aksi input{flex:1 1 190px;min-width:0;height:50px;padding:0 14px;border:0;border-radius:0;background:#fff;color:var(--tinta);font:inherit}
+.aksi button:not(.sepi){min-height:50px;background:var(--tinta);color:var(--kertas)}.aksi button:not(.sepi):hover{background:#1f4238}
+/* Sesudah memilih, keduanya jadi tab yang tetap sama lebar */
+body:not([data-mode=""]) :is(h1,.kertas .isi){display:none}
+body:not([data-mode=""]) .pilihan{gap:10px;padding:8px 0 0}
+body:not([data-mode=""]) .kertas{padding:14px 24px 16px}
+body:not([data-mode=""]) .kertas::before{clip-path:polygon(.8% 8%,50% 0,99.4% 6%,100% 100%,0 100%)}
+body:not([data-mode=""]) .kertas h2{font-size:clamp(22px,2.6vw,32px)}
+body:not([data-mode=""]) .kertas:not(:has(a[aria-current])){color:var(--kertas)}
+body:not([data-mode=""]) .kertas:not(:has(a[aria-current])) a:focus-visible{outline-color:var(--kuning)}
+body:not([data-mode=""]) .kertas:not(:has(a[aria-current]))::before{background:#434b9a}
+body[data-mode=cari] .hanyaBuat,body[data-mode=buat] .hanyaCari{display:none!important}
+body[data-mode=""]{background:var(--langit)}
+body[data-mode=buat]{background:#29306e}
+body[data-mode=buat] #gambar{border-top:8px solid #ff8a2b;margin:0;padding-bottom:80px}
+body[data-mode=cari] :is(#gambar,#gambar[hidden]+#alat){border-top:8px solid #8fd0ff;margin:0}
+body[data-mode=buat] .taruh{padding-block:72px}
+#alat{align-items:center}
+#alat .centang{grid-column:1/3}
+#buka{grid-column:3/-1;justify-self:end;background:none;color:var(--kertas);border:2px solid var(--redup)}#buka:hover{background:#39418c}
+.pindah{color:inherit;font-weight:600;align-self:center;text-underline-offset:4px;margin-left:6px}
+.lisensi{margin:0;font-size:16px;color:var(--samar)}
+@media(max-width:900px){#alat .centang,#buka{grid-column:1/-1;justify-self:start}}
+@media(max-width:760px){
+h1{margin:4px 0 14px}
+.pilihan{gap:14px;padding-bottom:28px}
+body[data-mode=""] .pilihan{grid-template-columns:1fr}
+.kertas{padding:20px 22px 22px}.kertas p{font-size:17px;margin-top:4px}
+.peraga{min-height:0;margin:12px 0}.aksi{min-height:0}
+#peragaCari{font-size:30px}#peragaCari :nth-child(2){display:none}
+#peragaBuat{gap:18px}#peragaBuat canvas{width:100px;border-width:5px}#peragaBuat span{font-size:30px;overflow-wrap:normal}
+.aksi{gap:4px 10px}.aksi input{flex-basis:110px}.aksi>span{display:none}
+body:not([data-mode=""]) .kertas{padding:12px 14px}}

@@ -3,5 +3,5 @@
 // "gambar" boleh dikosongkan.
 const PROJECT = [
   { nama: "Trouble Maker: Exlegend", ket: "Komik isekai. Satu warnet pindah ke dalam game.", alamat: "komik/", gambar: "komik/sampul.webp" },
-  { nama: "Unduh font", ket: "Ketik nama atau nomor, atau kirim gambar tulisannya, lalu unduh font yang cocok.", alamat: "font/", gambar: "font/sampul.webp" },
+  { nama: "Cari dan buat font", ket: "Cari di 1.608 font, atau buat font sendiri dari gambar huruf.", alamat: "font/", gambar: "font/sampul.webp" },
 ];

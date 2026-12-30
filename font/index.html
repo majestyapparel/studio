@@ -3,27 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Unduh font | Studio</title>
-<meta name="description" content="Ketik nama atau nomor, lihat hasilnya di 1.600 font, lalu unduh. Semua berlisensi terbuka.">
+<title>Cari dan buat font | Studio</title>
+<meta name="description" content="Cari di 1.600 font berlisensi terbuka, atau buat font sendiri dari gambar huruf.">
 <meta name="theme-color" content="#1c2052">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='20' fill='%231c2052'/%3E%3Cpath transform='translate(20 12) scale(.8)' fill='%23ff8427' d='M90 8 14 4 6 62 62 70 60 90 8 86 4 116 88 118 96 44 38 40 40 32 88 36Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="font.css?3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Black+Ops+One&family=Graduate&family=Racing+Sans+One&family=Teko:wght@700&display=swap">
+<link rel="stylesheet" href="font.css?4">
 </head>
 <body>
 <header>
   <a class="kembali" href="../">Kembali ke Studio</a>
-  <h1>Unduh font</h1>
-  <p>Semua berlisensi terbuka: boleh dipakai untuk jersey, cetakan, dan jualan.</p>
-  <button id="buka" type="button" aria-expanded="false" aria-controls="gambar">Cari font dari gambar</button>
+  <h1>Font</h1>
+  <div class="pilihan">
+    <section class="kertas cari">
+      <h2><a href="#cari">Cari font</a></h2>
+      <p class="isi">Ketik nama atau nomor, lihat di 1.608 font, lalu unduh.</p>
+      <div class="isi peraga" id="peragaCari" aria-hidden="true"><span>Garuda 10</span><span>Garuda 10</span><span>Garuda 10</span></div>
+      <form class="isi aksi" id="mulaiCari">
+        <input id="teksAwal" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Garuda 10" aria-label="Tulisan contoh">
+        <button type="submit">Lihat fontnya</button>
+        <button id="mulaiGambar" class="sepi" type="button">Cari dari gambar</button>
+      </form>
+    </section>
+    <section class="kertas buat">
+      <h2><a href="#buat">Buat font</a></h2>
+      <p class="isi">Masukkan gambar huruf, jadikan font yang bisa diketik.</p>
+      <div class="isi peraga" id="peragaBuat" aria-hidden="true"><canvas width="78" height="34"></canvas><span>ABC123</span></div>
+      <div class="isi aksi">
+        <button id="mulaiBuat" type="button">Pilih gambar</button>
+        <span>atau tempel dengan Ctrl+V</span>
+      </div>
+    </section>
+  </div>
 </header>
-<section id="gambar" aria-label="Cari font dari gambar" hidden>
+<section id="gambar" aria-label="Gambar" hidden>
   <div class="taruh" id="taruh">
     <p>Tempel gambar (Ctrl+V), seret ke sini, atau</p>
     <button id="pilih" type="button">Pilih gambar</button>
     <input id="berkas" type="file" accept="image/*" hidden>
+    <p class="kecil hanyaBuat">Paling bagus kalau gambarnya memuat A-Z dan angka lengkap, hurufnya tidak saling menempel.</p>
     <p class="kecil">Gambar diolah di perangkat ini saja, tidak dikirim ke mana pun.</p>
   </div>
   <div class="olah" id="olah" hidden>
@@ -40,17 +60,18 @@
       <ol class="cara">
         <li>Tarik kotak di sekitar tulisannya.</li>
         <li>Kalau hurufnya punya garis tepi atau latarnya ramai, ketuk bagian dalam huruf.</li>
-        <li>Kalau gambarnya berisi A-Z, klik Isi A-Z otomatis. Kalau berisi kata, ketik katanya dengan besar kecil yang sama. Tiap ganti baris, tekan Enter.</li>
+        <li class="hanyaBuat">Gambar A-Z terisi sendiri. Kalau berisi kata, ketik katanya dengan besar kecil yang sama. Tiap ganti baris, tekan Enter.</li>
+        <li class="hanyaCari">Ketik tulisannya dengan besar kecil yang sama. Tiap ganti baris, tekan Enter.</li>
       </ol>
       <label>Tulisan di gambar<textarea id="isi" rows="2" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
       <button id="isiAZ" class="sepi" type="button">Isi A-Z otomatis</button>
-      <div id="potongan"></div>
-      <label class="centang" id="barisLokal"><input id="pakaiLokal" type="checkbox"><span>Bandingkan juga dengan font di komputer ini. Font dari dafont ikut terbaca kalau sudah dipasang.</span></label>
-      <div class="tombol2"><button type="submit">Cari yang mirip</button><button id="buatFont" class="kedua" type="button">Buat font dari gambar ini</button></div>
+      <label class="centang hanyaCari" id="barisLokal"><input id="pakaiLokal" type="checkbox"><span>Bandingkan juga dengan font di komputer ini. Font dari dafont ikut terbaca kalau sudah dipasang.</span></label>
+      <div class="tombol2"><button class="hanyaCari" type="submit">Cari yang mirip</button><a class="hanyaCari pindah" href="#buat">Buat font dari gambar ini</a><button id="buatFont" class="hanyaBuat" type="button">Buat font</button></div>
       <p id="kabar" role="status"></p>
+      <div id="potongan"></div>
     </form>
   </div>
-  <div id="buatan" hidden>
+  <div id="buatan" class="hanyaBuat" hidden>
     <h2>Font buatanmu</h2>
     <p id="ringkas"></p>
     <div id="cobaBuatan"></div>
@@ -62,10 +83,10 @@
     </div>
     <label class="centang"><input id="isiKurang" type="checkbox" checked>Isi huruf yang tidak ada di gambar dengan font yang mirip</label>
     <label class="centang" id="barisMiring" hidden><input id="miringkan" type="checkbox">Miring seperti di gambar</label>
-    <p class="kecil">Punya gambar lain dengan font yang sama? Ganti gambarnya, lalu klik Buat font lagi. Huruf barunya ditambahkan ke font ini. <button id="ulangBuatan" class="sepi" type="button">Mulai dari kosong</button></p>
+    <p class="kecil">Punya gambar lain dengan font yang sama? Ganti gambarnya, lalu klik Buat font. Huruf barunya ditambahkan ke font ini. <button id="ulangBuatan" class="sepi" type="button">Mulai dari kosong</button></p>
   </div>
 </section>
-<form id="alat" role="search">
+<form id="alat" role="search" hidden>
   <label class="lebar">Tulisan contoh<input id="teks" maxlength="60" autocomplete="off" spellcheck="false"></label>
   <label>Cari nama font<input id="cari" type="search" autocomplete="off" spellcheck="false"></label>
   <label>Jenis<select id="jenis">
@@ -75,20 +96,23 @@
   <label>Urutan<select id="urut"><option value="populer">Terpopuler</option><option value="baru">Terbaru</option><option value="nama">Nama A-Z</option></select></label>
   <label>Ukuran<select id="ukuran"><option value="40">Kecil</option><option value="64">Sedang</option><option value="104">Besar</option></select></label>
   <label class="centang"><input id="varian" type="checkbox">Tampilkan semua ketebalan</label>
+  <button id="buka" type="button" aria-expanded="false" aria-controls="gambar">Cari dari gambar</button>
 </form>
-<main>
+<main hidden>
   <div class="info"><p id="jumlah" role="status"></p><button id="semua" class="sepi" type="button" hidden>Tampilkan semua font</button></div>
+  <p class="lisensi">Semua berlisensi terbuka: boleh dipakai untuk jersey, cetakan, dan jualan.</p>
   <ol id="daftar"></ol>
   <button id="lagi" type="button" hidden>Tampilkan 25 lagi</button>
 </main>
 <noscript><p>Halaman ini butuh JavaScript.</p></noscript>
 <script src="daftar.js?1"></script>
 <script src="cocok.js?5"></script>
-<script src="font.js?3"></script>
+<script src="font.js?4"></script>
 <script src="jernih.js?1"></script>
-<script src="gambar.js?5"></script>
+<script src="gambar.js?6"></script>
 <script src="ttf.js?1"></script>
 <script src="setia.js?1"></script>
-<script src="buat.js?2"></script>
+<script src="buat.js?3"></script>
+<script src="mode.js?1"></script>
 </body>
 </html>

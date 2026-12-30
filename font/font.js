@@ -156,7 +156,7 @@ function saring() {
 function simpan() {
   const q = new URLSearchParams();
   for (const i of isian) if ($(i).value !== awal[i]) q.set(i, $(i).value);
-  history.replaceState(null, "", q.size ? "?" + q : location.pathname);
+  history.replaceState(null, "", (q.size ? "?" + q : location.pathname) + location.hash);
 }
 
 // ---- unduh: semua berkas satu font + lisensinya jadi satu ZIP ----

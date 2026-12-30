@@ -203,7 +203,7 @@ $("buatFont").onclick = async (e) => {
     }
     await tampilBuatan();
     kabar("Font jadi. Lihat hasilnya di bawah.");
-    $("buatan").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "nearest" });
+    $("buatan").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
   } catch {
     kabar("Font belum bisa dibuat dari gambar ini. Periksa potongan huruf dan internet, lalu coba lagi.");
   }

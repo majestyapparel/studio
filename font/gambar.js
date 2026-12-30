@@ -4,11 +4,6 @@ const SISI = 2400;
 const barisTeks = (t) => t.split("\n").map((b) => b.replace(/\s/g, "")).filter(Boolean);
 const bersih = (t) => [...barisTeks(t).join("")];
 
-$("buka").onclick = () => {
-  const buka = $("gambar").hidden;
-  $("gambar").hidden = !buka;
-  $("buka").setAttribute("aria-expanded", buka);
-};
 async function pakaiGambar(berkas) {
   if (!berkas?.type.startsWith("image/")) return;
   let foto;
@@ -16,8 +11,7 @@ async function pakaiGambar(berkas) {
     $("taruh").querySelector("p").textContent = "Gambar itu tidak bisa dibuka. Coba JPG atau PNG, atau";
     return;
   }
-  $("gambar").hidden = false;
-  $("buka").setAttribute("aria-expanded", true);
+  bukaGambar();
   const sisi = Math.max(foto.width, foto.height), kecil = sisi < 1000;
   gb.asli = kecil ? jernihkan(foto, Math.min(4, 1400 / sisi)) : foto;
   gb.foto = foto;
@@ -27,7 +21,10 @@ async function pakaiGambar(berkas) {
   $("kabar").textContent = "";
   $("taruh").hidden = true;
   $("olah").hidden = false;
+  // Untuk membuat font, susunan A-Z langsung dibaca tanpa diminta.
+  if (modeBuat()) $("isi").value = "";
   putar();
+  if (modeBuat()) isiOtomatis(true);
 }
 $("pilih").onclick = $("ganti").onclick = () => $("berkas").click();
 $("berkas").onchange = (e) => { pakaiGambar(e.target.files[0]); e.target.value = ""; };
@@ -166,7 +163,7 @@ function baca() {
   }
   kabar(salah ? `Baris ${salah} diketik ${[...baris[salah - 1]].length} huruf, di gambar terlihat sekitar ${terlihat}. Cek ketikannya, atau rapatkan kotaknya ke tulisan.`
     : potongan.length !== huruf.length ? "Hurufnya belum terbaca satu per satu. Rapatkan kotaknya ke tulisan, atau ketuk bagian dalam huruf."
-    : asli !== huruf.length ? "Periksa potongan di atas: tiap gambar harus pas satu huruf." : "");
+    : asli !== huruf.length ? "Periksa potongan di bawah: tiap gambar harus pas satu huruf." : "");
 }
 // Banyak huruf yang harus diganti supaya a sama dengan b.
 function bedaKetik(a, b) {
@@ -179,7 +176,7 @@ function bedaKetik(a, b) {
   return d[b.length];
 }
 // Isi A-Z dan angka sesuai baris yang terlihat di gambar.
-async function isiOtomatis() {
+async function isiOtomatis(sendiri) {
   if (!gb.dasar) return;
   const tombol = $("isiAZ");
   tombol.disabled = true;
@@ -188,8 +185,8 @@ async function isiOtomatis() {
   try {
     const dasar = gb.dasar, p = gb.pilih || { x: 0, y: 0, w: dasar.width, h: dasar.height }, c = siapkanPotongan(p, 5);
     const t = await tebakSusunan(topeng(c.getContext("2d").getImageData(0, 0, c.width, c.height), gb.warna));
-    if (dasar !== gb.dasar) return;
-    if (!t || t.nilai > .22) kabar("Tidak terlihat susunan A-Z di gambar ini. Tarik kotak di sekitar hurufnya saja, atau ketik tulisannya sendiri.");
+    if (dasar !== gb.dasar || (sendiri === true && $("isi").value)) return;
+    if (!t || t.nilai > .22) kabar("Tidak terlihat susunan A-Z di gambar ini. Ketik tulisannya, atau tarik kotak di sekitar hurufnya lalu klik Isi A-Z otomatis.");
     else {
       // Judul dan hiasan yang dilewati dikeluarkan dari kotak pilihan.
       if (t.lewat) {
@@ -199,7 +196,7 @@ async function isiOtomatis() {
       }
       $("isi").value = t.teks;
       baca();
-      if (!gb.salah) kabar("Sudah diisi. Cek potongan di atas: huruf di bawah tiap gambar harus sama.");
+      if (!gb.salah) kabar("Sudah diisi. Cek potongan di bawah: huruf pada tiap gambar harus sama.");
     }
   } catch { kabar("Gagal membaca susunan huruf. Periksa internet, lalu coba lagi."); }
   finally { tombol.disabled = false; }
@@ -236,6 +233,7 @@ function ambilPakai(boleh = (h) => HURUF.includes(h)) {
 
 $("tebak").onsubmit = async (e) => {
   e.preventDefault();
+  if (modeBuat()) return $("buatFont").click();
   const tombol = e.target.querySelector("[type=submit]");
   const pakai = ambilPakai();
   if (!pakai) return;
