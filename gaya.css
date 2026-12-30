@@ -156,6 +156,10 @@ clip-path:polygon(0 2%,5% 0,12% 1.4%,21% .2%,33% 1.6%,46% 0,58% 1.2%,71% .1%,84%
 .p-bengkel .melayang i,.p-harta .melayang i{display:block;position:absolute;top:100%;left:42%;width:20px;height:18px;background:#dfe3ec;clip-path:polygon(30% 0,75% 4%,100% 40%,85% 85%,40% 100%,4% 75%,0 30%)}
 .p-bengkel .melayang i+i,.p-harta .melayang i+i{top:calc(100% + 20px);left:38%;width:13px;height:12px}
 .p-harta .melayang i{background:#8fd0ff;left:56%}.p-harta .melayang i+i{left:63%}
+/* Tempat yang isinya banyak: pemberitahuannya berjajar, yang ketiga di atasnya */
+:is(.isi2,.isi3) .melayang{max-width:158px;padding-left:16px;padding-right:16px;font-size:16px}
+:is(.isi2,.isi3) .m0{--kiri:21%}:is(.isi2,.isi3) .m1{--kiri:78%}.isi3 .m2{--kiri:50%;margin-bottom:72px}
+#pulau.ramai{row-gap:160px;margin-top:150px}
 @media(max-width:760px){
 .rak{padding:84px 0 70px}
 .peta{margin:0 -14px;padding:38px 18px 44px}
@@ -168,4 +172,6 @@ clip-path:polygon(0 2%,5% 0,12% 1.4%,21% .2%,33% 1.6%,46% 0,58% 1.2%,71% .1%,84%
 .melayang{max-width:158px;min-width:92px;min-height:50px;padding:9px 16px 14px;font-size:16px}
 .p-hiburan .melayang{padding-bottom:18px}.p-galeri .melayang{padding:15px 26px}.p-perpustakaan .melayang{padding:14px 20px}.p-bengkel .melayang{--kiri:44%;padding:12px 22px 15px}.p-harta .melayang{--kiri:54%;--atas:14px;padding:11px 20px 13px}
 .p-hiburan .melayang i:first-of-type{height:18px}
+:is(.isi2,.isi3) .m0{--kiri:50%}.melayang:not(.m0){display:none}
+#pulau.ramai{row-gap:84px;margin-top:84px}
 }

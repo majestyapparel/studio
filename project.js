@@ -1,6 +1,6 @@
 // Daftar project di peta. Yang paling atas tampil duluan di tempatnya.
 // Contoh: { nama: "Nama project", ket: "Satu kalimat penjelasan", tempat: "office", alamat: "nama-folder/", gambar: "nama-folder/sampul.jpg" }
-// "isi": tulisan pendek yang melayang bergantian di atas pulaunya. Kalau dikosongkan, dipakai namanya.
+// "isi": tulisan pendek yang melayang bergantian di atas pulaunya, satu project satu gelembung (paling banyak tiga sekaligus). Kalau dikosongkan, dipakai namanya.
 // "tempat": office, hiburan, galeri, perpustakaan, atau bengkel. "gambar" boleh dikosongkan.
 // Pulau yang belum punya project tampil sebagai sketsa, lalu berwarna sendiri begitu ada isinya.
 const PROJECT = [

@@ -36,6 +36,8 @@ const TEMPAT = [
     <path fill="#d62f20" d="M168 128l14-9 22 18 24-20 13 10-22 20 24 18-14 10-24-18-24 20-14-10 24-20z"/>` },
 ];
 const isiTempat = (id) => PROJECT.filter((p) => (TEMPAT.some((t) => t.id === p.tempat) ? p.tempat : "hiburan") === id);
+// Tulisan pertama tiap project dulu, baru yang kedua, supaya satu project tidak memborong.
+const selang = (l) => l.flatMap((x, i) => x.map((v, j) => [j, i, v])).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
 const TANAH = ["M18 176l26-34 52-14 70 8 66-12 52 20 24 34-26 30-62 16-78-6-70 8-42-20z", "M12 180l34-40 62-8 58 6 72-12 50 26 20 30-34 28-60 12-72-4-62 10-46-20z", "M22 172l30-32 60-10 64 4 60-6 46 24 20 26-30 32-58 10-70-2-60 8-48-24z"];
 
 // Pemberitahuan yang melayang di atas pulau, bentuknya ikut tempatnya: memo, balon, cat, kertas, asap, gelembung laut.
@@ -53,17 +55,23 @@ const tombolPulau = TEMPAT.map((t, i) => {
   b.type = "button";
   b.className = "pulau p-" + t.id + (n || t.id === "harta" ? "" : " sketsa");
   b.innerHTML = `<svg viewBox="0 0 320 236" aria-hidden="true"><path class="ombak" d="${tanah}"/><path class="pasir" d="${tanah}"/><path class="rumput" d="${tanah}"/><g class="bangunan">${t.gambar}</g></svg><span class="nama"><b></b><small></small></span>`;
-  // Tulisannya berganti tiap kali pemberitahuannya hilang, jadi semua isi tempat itu kebagian tampil.
-  const kabar = n ? isiTempat(t.id).flatMap((p) => p.isi || [p.nama]) : t.nanti, g = document.createElement("span"), teks = document.createElement("span");
+  // Satu project satu pemberitahuan, paling banyak tiga sekaligus. Urutan tulisannya dipakai bersama,
+  // jadi semua isi tempat itu kebagian tampil walau yang melayang hanya satu.
+  const kabar = n ? selang(isiTempat(t.id).map((p) => p.isi || [p.nama])) : t.nanti, banyak = Math.min(3, Math.max(1, n), kabar.length);
   let ke = 0;
-  g.className = "melayang";
-  g.setAttribute("aria-hidden", "true");
-  g.style.animationDelay = -((i * 1.9) % 5) + "s";
-  g.innerHTML = `<svg viewBox="0 0 200 100" preserveAspectRatio="none">${MELAYANG[t.id]}</svg><i></i><i></i>`;
-  teks.textContent = kabar[0];
-  g.append(teks);
-  g.addEventListener("animationiteration", (e) => { if (e.target === g) teks.textContent = kabar[++ke % kabar.length]; });
-  b.append(g);
+  b.classList.add("isi" + banyak);
+  if (banyak > 2) pulau.classList.add("ramai");
+  for (let m = 0; m < banyak; m++) {
+    const g = document.createElement("span"), teks = document.createElement("span");
+    g.className = "melayang m" + m;
+    g.setAttribute("aria-hidden", "true");
+    g.style.animationDelay = -((i * 1.9 + m * 1.7) % 5) + "s";
+    g.innerHTML = `<svg viewBox="0 0 200 100" preserveAspectRatio="none">${MELAYANG[t.id]}</svg><i></i><i></i>`;
+    teks.textContent = kabar[ke++ % kabar.length];
+    g.append(teks);
+    g.addEventListener("animationiteration", (e) => { if (e.target === g) teks.textContent = kabar[ke++ % kabar.length]; });
+    b.append(g);
+  }
   b.querySelector("b").textContent = t.nama;
   b.querySelector("small").textContent = t.id === "harta" ? "Gali di sini" : n ? n + " project" : "Belum dibangun";
   if (n) { const s = document.createElement("span"); s.className = "sr"; s.textContent = "Isi: " + isiTempat(t.id).map((p) => p.nama).join(", "); b.append(s); }
