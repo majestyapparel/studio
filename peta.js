@@ -79,13 +79,13 @@ const tombolPulau = TEMPAT.map((t, i) => {
   b.querySelector("small").textContent = t.id === "harta" ? "Gali di sini" : n ? n + " project" : "Belum dibangun";
   if (n) { const s = document.createElement("span"); s.className = "sr"; s.textContent = "Isi: " + isiTempat(t.id).map((p) => p.nama).join(", "); b.append(s); }
   b.onclick = () => bukaTempat(t);
-  b.onpointerenter = b.onfocus = () => { tujuan = i; };
   pulau.append(b);
   return b;
 });
 
 // Jalur digambar dari letak pulau sebenarnya, jadi tetap pas di layar lebar maupun HP.
-let titik = [], halangan = [], jejak = 0, arah = 1, tujuan = -1, jariPulau = 0, jalan = 0, terakhir = 0;
+// kotak: letak dan skala gambar tiap pulau, dipakai dino.js untuk menaruh dino di atas gambarnya.
+let titik = [], halangan = [], kotak = [];
 // Rintangan di laut antara dua pulau: [lebar, tinggi, gambar], ukurannya dalam satuan lebar dino 62.
 const RINTANGAN = [
   [30, 46, '<path fill="#287c4c" d="M11 46V5l4-4 4 4v20h4V14h5v16H19v16zM11 34H2V18h5v11h4z"/>'],
@@ -100,7 +100,8 @@ const RINTANGAN = [
 function gambarJalur() {
   const k = peta.getBoundingClientRect();
   jalur.setAttribute("viewBox", `0 0 ${k.width} ${k.height}`);
-  const p = tombolPulau.map((b) => { const r = b.firstChild.getBoundingClientRect(); return [r.left - k.left + r.width / 2, r.top - k.top + r.height * .72]; });
+  kotak = tombolPulau.map((b) => { const r = b.getBoundingClientRect(); return { x: r.left - k.left, y: r.top - k.top, s: r.width / 320 }; });
+  const p = kotak.map((r) => [r.x + 160 * r.s, r.y + 170 * r.s]);
   const garis = jalur.firstElementChild;
   let d = `M${p[0]}`;
   titik = [0];
@@ -112,8 +113,7 @@ function gambarJalur() {
     titik.push(garis.getTotalLength());
   }
   // Rintangan hanya di jalur yang mendatar; jalur yang turun dibiarkan kosong.
-  const skala = dino.getBoundingClientRect().width / 62;
-  jariPulau = tombolPulau[0].firstChild.getBoundingClientRect().width / 2;
+  const skala = parseFloat(getComputedStyle(dino).width) / 62;
   halangan = [];
   let ke = 0;
   for (let i = 1; i < p.length && ke < RINTANGAN.length; i++) {
@@ -123,41 +123,10 @@ function gambarJalur() {
     r.svg.style.cssText = `width:${r.l * skala}px;transform:translate(${q.x}px,${q.y - r.naik * skala}px) translate(-50%,-94%)`;
   }
   RINTANGAN.forEach((r, i) => { r.svg.style.display = i < ke ? "" : "none"; });
-  // Tanpa animasi, dino berdiri di depan rintangan pertama.
-  if (tenang.matches || !jejak) jejak = Math.max(0, (titik[0] + titik[1]) / 2 - 62 * skala);
-  taruhDino();
-}
-const tenang = matchMedia("(prefers-reduced-motion:reduce)");
-function taruhDino() {
-  const garis = jalur.firstElementChild, w = dino.getBoundingClientRect().width, q = garis.getPointAtLength(jejak), a = garis.getPointAtLength(jejak - 2), b = garis.getPointAtLength(jejak + 2);
-  // Tinggi lompatan dihitung dari jarak ke rintangan, jadi selalu pas walau larinya cepat atau berbalik.
-  const lompat = tenang.matches ? 0 : Math.max(0, ...halangan.map((s) => 1 - ((jejak - s) / (w * 1.45)) ** 2)) * w * 1.25;
-  dino.style.transform = `translate(${q.x}px,${q.y - lompat}px) translate(-50%,-94%)`;
-  dino.classList.toggle("lompat", lompat > 0);
-  if (Math.abs(b.x - a.x) > 1) dino.classList.toggle("balik", (b.x - a.x) * arah < 0);
-}
-// Lari bolak-balik dari pulau pertama sampai harta karun. Di balik pulau larinya dipercepat supaya cepat kelihatan lagi,
-// dan pulau yang ditunjuk membuat dino berlari ke arahnya.
-function lari(kini) {
-  const dt = Math.min(.05, (kini - terakhir) / 1000), ujung = titik[titik.length - 1], w = dino.getBoundingClientRect().width;
-  terakhir = kini;
-  if (tujuan >= 0) {
-    if (Math.abs(titik[tujuan] - jejak) < w) tujuan = -1;
-    else arah = Math.sign(titik[tujuan] - jejak);
-  }
-  const sembunyi = titik.some((s) => Math.abs(s - jejak) < jariPulau * .8);
-  jejak += arah * dt * w * (tujuan >= 0 ? 7 : sembunyi ? 9 : 3);
-  if (jejak <= 0 || jejak >= ujung) { jejak = Math.max(0, Math.min(ujung, jejak)); arah = jejak ? -1 : 1; }
-  taruhDino();
-  jalan = requestAnimationFrame(lari);
 }
 new ResizeObserver(gambarJalur).observe(peta);
 // Diam selama petanya tidak kelihatan.
-new IntersectionObserver(([e]) => {
-  peta.classList.toggle("diam", !e.isIntersecting);
-  cancelAnimationFrame(jalan);
-  if (e.isIntersecting && !tenang.matches) { terakhir = performance.now(); jalan = requestAnimationFrame(lari); }
-}).observe(peta);
+new IntersectionObserver(([e]) => peta.classList.toggle("diam", !e.isIntersecting)).observe(peta);
 
 function kartu(p) {
   const a = document.createElement("a"), d = document.createElement("div"), b = document.createElement("b");

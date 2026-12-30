@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="gaya.css?19">
+<link rel="stylesheet" href="gaya.css?20">
 </head>
 <body>
 <script>{const j=new Date().getHours();document.body.classList.toggle("siang",j>=6&&j<18)}</script>
@@ -75,7 +75,7 @@
   </section>
   <section class="rak" aria-labelledby="judul-rak">
     <div class="peta" id="peta">
-      <div class="kertasPeta" aria-hidden="true"></div>
+      <div class="bayangPeta" aria-hidden="true"><div class="kertasPeta"></div></div>
       <header><h2 id="judul-rak">Peta Studio</h2><p>Pilih pulaunya, lihat isinya.</p></header>
       <svg id="jalur" aria-hidden="true"><path/></svg>
       <svg class="kompas" viewBox="0 0 160 160" aria-hidden="true"><path fill="#7a3b2e" fill-rule="evenodd" d="M80 22l42 16 18 42-16 42-44 18-42-16-18-44 18-42zM80 32L46 46 32 80l14 36 34 13 36-15 13-34-15-35z"/><path fill="#d62f20" d="M80 2l14 64-14 14-14-14z"/><path fill="#f3f6f1" d="M80 158l-14-64 14-14 14 14zM2 80l64-14 14 14-14 14zM158 80l-64 14-14-14 14-14z"/></svg>
@@ -83,7 +83,13 @@
       <svg class="riak r2" viewBox="0 0 120 40" aria-hidden="true"><path d="M4 14l14-8 14 8 14-8 14 8M50 32l14-8 14 8 14-8 14 8"/></svg>
       <svg class="riak r3" viewBox="0 0 120 40" aria-hidden="true"><path d="M4 14l14-8 14 8 14-8 14 8M50 32l14-8 14 8 14-8 14 8"/></svg>
       <div id="rintangan" aria-hidden="true"></div>
-      <svg id="dino" viewBox="0 0 80 82" aria-hidden="true"><g><path class="kaki k1" d="M26 66h10v6h-5v5h6v4H26z"/><path class="kaki k2" d="M39 66h10v6h-5v5h6v4H39z"/><path d="M42 6h30v4h4v16H60v4h12v4H58v8h8v8h-4v-4h-4v12h-4v5h-5v5H24v-5h-5v-5h-5v-5H9v-5H4V28h4v8h5v5h5v4h8v-4h6v-5h5v-5h5z"/><path class="mata" d="M49 11h5v5h-5z"/></g></svg>
+      <svg id="dino" viewBox="0 0 80 82" aria-hidden="true"><g class="hadap">
+        <g class="motor"><path fill="#8a90ab" d="M2 76l-12 3 2-7zM-14 74l-9 4 1-8z"/><path fill="#d62f20" d="M8 54h22l8 6h14l6-14h6l-2 8 8 14h-8l-6-6-8 14H28l-6-12-14-2z"/><path fill="#ffd23f" d="M64 46h7v7h-7z"/><g class="roda"><circle cx="14" cy="72" r="10"/><path d="M14 64v16M6 72h16"/></g><g class="roda"><circle cx="66" cy="72" r="10"/><path d="M66 64v16M58 72h16"/></g></g>
+        <g class="badan"><path class="kaki k1" d="M26 66h10v6h-5v5h6v4H26z"/><path class="kaki k2" d="M39 66h10v6h-5v5h6v4H39z"/><path d="M42 6h30v4h4v16H60v4h12v4H58v8h8v8h-4v-4h-4v12h-4v5h-5v5H24v-5h-5v-5h-5v-5H9v-5H4V28h4v8h5v5h5v4h8v-4h6v-5h5v-5h5z"/><path class="mata" d="M49 11h5v5h-5z"/><path class="silang" d="M47 9l9 9M56 9l-9 9"/>
+        <g class="baju"><path fill="#ff8427" d="M36 36h22v22h-4v5h-5v5H24v-5h-5v-8h7v-9h6z"/><path fill="#fff" d="M28 50h3v-3h3v3h3v3h-3v3h-3v-3h-3zM44 42h3v-3h3v3h3v3h-3v3h-3v-3h-3zM43 56h3v-3h3v3h3v3h-3v3h-3v-3h-3z"/><path fill="#8fd0ff" stroke="#ff5a4a" stroke-width="2.5" d="M46 10h11v7H46zM62 10h11v7H62zM57 12h5"/><path fill="#ffd23f" d="M34 3h48v5H34zM46-8h24l3 11H43z"/><path fill="#d62f20" d="M44-1h28l1 4H43z"/></g>
+        <path class="helm" fill="#ffd23f" d="M40 14V2l6-8h22l8 8v6H56v6z"/></g></g>
+        <g class="asap"><path fill="#f3f6f1" d="M-4 44l10-18 20-12 24 2 22 10 14 20-4 20-20 12-26 4-24-6-14-14z"/><path fill="#dfe3ec" d="M12 46l12-12 18 2 14 10-6 14-22 6z"/></g>
+        <g class="bintang"><path d="M18-10l3 6 6 1-5 4 2 7-6-4-6 4 2-7-5-4 6-1zM44-18l3 6 6 1-5 4 2 7-6-4-6 4 2-7-5-4 6-1zM70-10l3 6 6 1-5 4 2 7-6-4-6 4 2-7-5-4 6-1z"/></g></svg>
       <div id="pulau"></div>
     </div>
   </section>
@@ -99,6 +105,7 @@
 </main>
 <script src="project.js?12"></script>
 <script src="studio.js?18"></script>
-<script src="peta.js?4"></script>
+<script src="peta.js?5"></script>
+<script src="dino.js?1"></script>
 </body>
 </html>
