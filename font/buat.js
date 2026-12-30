@@ -50,35 +50,42 @@ function ubahTebal(m, r) {
 }
 
 async function tambahHuruf(pakai) {
-  const teks = pakai.map((x) => x[0]).join("");
+  // Font pengisi dicari dari huruf besar dan angka kalau cukup, paling banyak 20 huruf.
+  const besar = pakai.filter(([h]) => /[A-Z0-9]/.test(h)), dasar = besar.length > 3 ? besar : pakai.filter(([h]) => HURUF.includes(h));
+  const contoh = dasar.filter((_, i) => i % Math.ceil(dasar.length / 20) === 0), teks = contoh.map((x) => x[0]).join("");
+  if (!teks) throw new Error("huruf");
   const muatFont = async (nama, berat, t) => {
     await ambilGaya(nama, [String(berat)]);
     await document.fonts.load(`${berat} 40px "${nama}"`, t);
   };
   // Donor hanya font OFL: lisensinya mengizinkan bentuknya dipakai ulang dan dibagikan.
-  const temuan = await cocokkan(teks, pakai.map((x) => x[1]), { muatFont });
+  const temuan = await cocokkan(teks, contoh.map((x) => x[1]), { muatFont });
   const ofl = temuan.filter((t) => FONT.find((f) => f[0] === t.nama)?.[4].startsWith("ofl/"));
   if (!ofl.length) throw new Error("donor");
   buatan.donor ||= ofl[0];
-  const semua = HURUF + TANDA;
+  const semua = [...new Set(HURUF + TANDA + pakai.map((x) => x[0]).join(""))].join("");
   await muatFont(buatan.donor.nama, buatan.donor.berat, semua);
   const ada = pakai.map(([h, m]) => ({ h, m, d: ukurDonor(h) })).filter((x) => x.d);
   if (!ada.length) throw new Error("donor");
-  // Ukuran dan garis dasar gambar disamakan dengan donor: y gambar = B - S * y huruf.
-  let n = 0, x1 = 0, y1 = 0, xx = 0, xy = 0;
-  for (const { m, d } of ada) for (const [e, p] of [[d.atas, m.y], [d.bawah, m.y + m.h]]) { n++; x1 += e; y1 += p; xx += e * e; xy += e * p; }
-  const S = -(n * xy - x1 * y1) / (n * xx - x1 * x1), B = (y1 + S * x1) / n;
+  // Ukuran disamakan dengan font pengisi, garis dasar dihitung per baris: y gambar = B - S * y huruf.
+  const acuan = ada.filter((x) => dasar.some((d) => d[1] === x.m)), S = tengahan(acuan.map(({ m, d }) => m.h / (d.atas - d.bawah)));
+  const B = new Map();
+  for (const k of new Set(ada.map((x) => x.m.baris || 0))) {
+    const l = ada.filter((x) => (x.m.baris || 0) === k), rata = l.filter((x) => HURUF.includes(x.h));
+    B.set(k, tengahan((rata.length ? rata : l).map(({ m, d }) => m.y + m.h + S * d.bawah)));
+  }
   if (!(S > 0)) throw new Error("ukuran");
-  const lebar = [], celah = [], tebal = [], miring = ukurMiring(ada);
+  const lebar = [], celah = [], tebal = [], miring = ukurMiring(acuan);
   ada.forEach(({ h, m, d }, i) => {
+    const dasarBaris = B.get(m.baris || 0), utama = acuan.some((x) => x.m === m);
     const t = tegakkan(m, miring), k = kotak(t);
-    lebar.push(k.w / S / d.lebar);
-    tebal.push(tebalGoresan(m) / S - tebalGoresan(d.m) * d.s);
+    if (utama) lebar.push(k.w / S / d.lebar);
+    if (utama) tebal.push(tebalGoresan(m) / S - tebalGoresan(d.m) * d.s);
     const b = ada[i + 1]?.m;
-    if (b) celah.push((b.x - m.x - m.w) / S);
+    if (b && (b.baris || 0) === (m.baris || 0)) celah.push((b.x - m.x - m.w) / S);
     if (buatan.huruf.has(h)) return;
-    let a = (B - m.y) / S, c = (B - m.y - m.h) / S;
-    if (Math.abs(a - d.atas) < 110 && Math.abs(c - d.bawah) < 110) { a = d.atas; c = d.bawah; }
+    let a = (dasarBaris - m.y) / S, c = (dasarBaris - m.y - m.h) / S;
+    if (HURUF.includes(h) && Math.abs(a - d.atas) < 110 && Math.abs(c - d.bawah) < 110) { a = d.atas; c = d.bawah; }
     buatan.huruf.set(h, { lebar: k.w / S, garis: bentukHuruf(t, Math.max(.8, m.h * .014), 10, (x, y) => [(x - k.x) / S, a - (y - k.y) / k.h * (a - c)], true) });
   });
   if (buatan.isian.size === 0) {
@@ -99,7 +106,7 @@ function susunBuatan() {
   const isi = $("isiKurang").checked, kecilJadiBesar = ![...buatan.huruf.keys()].some((h) => /[a-z]/.test(h)), daftar = [
     { kode: [], maju: 500, garis: [[[50, 0, 1], [50, 700, 1], [450, 700, 1], [450, 0, 1]], [[100, 50, 1], [400, 50, 1], [400, 650, 1], [100, 650, 1]]] },
     { kode: [32, 160], maju: 260 * buatan.lebar, garis: [] }];
-  for (const h of HURUF + TANDA) {
+  for (const h of new Set([...HURUF + TANDA, ...buatan.huruf.keys()])) {
     if (kecilJadiBesar && /[a-z]/.test(h)) continue;
     const a = buatan.huruf.get(h), b = isi && buatan.isian.get(h);
     if (!a && !b) continue;
@@ -124,7 +131,7 @@ async function tampilBuatan() {
 }
 
 $("buatFont").onclick = async (e) => {
-  const pakai = ambilPakai();
+  const pakai = ambilPakai((h) => h > " " && h <= "~");
   if (!pakai) return;
   e.target.disabled = true;
   kabar("Membuat font...");
@@ -133,7 +140,7 @@ $("buatFont").onclick = async (e) => {
     const baru = buatan.huruf.size === 0;
     await tambahHuruf(pakai);
     if (baru) {
-      const t = $("isi").value.trim();
+      const t = barisTeks($("isi").value)[0].slice(0, 12);
       $("namaFont").value = "Studio " + t[0].toUpperCase() + t.slice(1).toLowerCase().replace(/[^a-z0-9 ]/g, "");
       $("ketikBuatan").value = t + " ABCDE 1234567890";
     }

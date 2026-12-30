@@ -150,24 +150,24 @@ function barisUtama(g, m) {
     return tengah > atas - t * .35 && tengah < bawah + t * .35;
   });
 }
-// Garis lengkung (parabola) yang menyusuri tepi atas atau bawah tulisan. Titik yang masuk ke dalam huruf diabaikan.
-function lengkung(titik, arah, tinggi) {
-  let pakai = titik, k = null;
-  for (let ulang = 0; ulang < 12; ulang++) {
-    const s = new Float64Array(5), r = new Float64Array(3);
-    for (const [x, y] of pakai) for (let i = 0, p = 1; i < 5; i++, p *= x) { s[i] += p; if (i < 3) r[i] += p * y; }
-    const a = [[s[0], s[1], s[2], r[0]], [s[1], s[2], s[3], r[1]], [s[2], s[3], s[4], r[2]]];
-    for (let i = 0; i < 3; i++) {
-      if (Math.abs(a[i][i]) < 1e-9) return null;
-      for (let j = 0; j < 3; j++) if (j !== i) { const f = a[j][i] / a[i][i]; for (let c = i; c < 4; c++) a[j][c] -= f * a[i][c]; }
-    }
-    k = a.map((b, i) => b[3] / b[i]);
-    const sisa = pakai.filter(([x, y]) => arah * (y - (k[0] + k[1] * x + k[2] * x * x)) < tinggi * .03);
-    if (sisa.length === pakai.length) break;
-    if (sisa.length < titik.length * .25) return null;
-    pakai = sisa;
+// Garis lengkung (parabola) yang dilewati sebanyak mungkin tepi atas atau bawah huruf. Ekor Q dan ujung A diabaikan.
+function lengkung(titik, tinggi) {
+  const cuplik = titik.filter((_, i) => i % Math.max(1, Math.floor(titik.length / 300)) === 0), n = cuplik.length, dekat = tinggi * .03;
+  if (n < 12) return null;
+  const nilai = ([a, b, c], x) => a + b * x + c * x * x, masuk = (k) => cuplik.filter(([x, y]) => Math.abs(y - nilai(k, x)) < dekat);
+  let acak = 7, terbaik = null, banyak = 0, datar = 0;
+  for (const [, y] of cuplik) datar = Math.max(datar, masuk([y, 0, 0]).length);
+  for (let u = 0; u < 500; u++) {
+    const [p, q, r] = [0, 1, 2].map(() => { acak = (acak * 1103515245 + 12345) & 0x7fffffff; return cuplik[Math.floor(acak / 0x80000000 * n)]; });
+    if (Math.min(Math.abs(p[0] - q[0]), Math.abs(q[0] - r[0]), Math.abs(p[0] - r[0])) < .15) continue;
+    const d1 = (q[1] - p[1]) / (q[0] - p[0]), c = ((r[1] - p[1]) / (r[0] - p[0]) - d1) / (r[0] - q[0]), b = d1 - c * (p[0] + q[0]), k = [p[1] - b * p[0] - c * p[0] * p[0], b, c];
+    const j = masuk(k).length;
+    if (j > banyak) { banyak = j; terbaik = k; }
   }
-  return (x) => k[0] + k[1] * x + k[2] * x * x;
+  if (!terbaik || banyak < n * .35 || datar > banyak * .85) return null;
+  const isi = masuk(terbaik), sudut = [isi.filter((t) => t[0] < -.33), isi.filter((t) => Math.abs(t[0]) <= .33), isi.filter((t) => t[0] > .33)];
+  if (sudut.some((x) => x.length < n * .06)) return null;
+  return (x) => nilai(terbaik, x);
 }
 // Tulisan melengkung diratakan. Hanya untuk huruf besar dan angka, karena tingginya memang sama.
 function ratakan(g, m) {
@@ -177,10 +177,14 @@ function ratakan(g, m) {
     if (y < atas[x]) atas[x] = y;
     if (y > bawah[x]) bawah[x] = y;
   }
-  const kolom = [...atas.keys()].filter((x) => bawah[x] >= 0), u = (x) => x / m.w * 2 - 1;
+  const kolom = [...atas.keys()].filter((x) => bawah[x] >= 0), u = (x) => (x - kolom[0]) / (kolom[kolom.length - 1] - kolom[0]) * 2 - 1;
+  if (kolom.length < 12) return null;
   const t = Math.max(0, ...kolom.map((x) => bawah[x] - atas[x] + 1));
-  const fa = lengkung(kolom.map((x) => [u(x), atas[x]]), 1, t), fb = lengkung(kolom.map((x) => [u(x), bawah[x]]), -1, t);
-  if (!fa || !fb) return null;
+  let fa = lengkung(kolom.map((x) => [u(x), atas[x]]), t), fb = lengkung(kolom.map((x) => [u(x), bawah[x]]), t);
+  if (!fa && !fb) return null;
+  const tengah = (l) => l.sort((a, b) => a - b)[l.length >> 1], rataA = tengah(kolom.map((x) => atas[x])), rataB = tengah(kolom.map((x) => bawah[x]));
+  fa ||= () => rataA;
+  fb ||= () => rataB;
   const rentang = (f) => { const v = kolom.map((x) => f(u(x))); return Math.max(...v) - Math.min(...v); };
   const tebal = kolom.map((x) => fb(u(x)) - fa(u(x)));
   if (Math.max(rentang(fa), rentang(fb)) < t * .06 || Math.min(...tebal) < t * .45) return null;
@@ -195,10 +199,49 @@ function ratakan(g, m) {
   }
   return { d, w: m.w, h };
 }
-// Potong topeng jadi satu bentuk per huruf: gumpalan rapat digabung, huruf yang menempel dibelah di bagian tertipis.
+// Kelompokkan gumpalan jadi baris, lalu pasangkan dengan baris yang diketik. Judul kecil dan hiasan dilewati.
+function bagiBaris(m, teks) {
+  let g = gumpalan(m);
+  const besar = Math.max(0, ...g.map((x) => x.titik.length));
+  g = g.filter((x) => x.titik.length > besar * .006 && !(x.x1 - x.x0 > m.w * .97 && x.y1 - x.y0 > m.h * .97)).sort((a, b) => (b.y1 - b.y0) - (a.y1 - a.y0));
+  const baris = [];
+  for (const x of g) {
+    const c = (x.y0 + x.y1) / 2, t = x.y1 - x.y0 + 1;
+    const b = baris.find((r) => c > r.y0 && c < r.y1 && Math.min(x.y1, r.y1) - Math.max(x.y0, r.y0) + 1 > t * .5);
+    if (b) b.isi.push(x); else baris.push({ y0: x.y0, y1: x.y1, isi: [x] });
+  }
+  baris.sort((a, b) => a.y0 - b.y0);
+  const tinggi = Math.max(...baris.map((b) => b.y1 - b.y0)), R = teks.length, N = baris.length;
+  if (N < R) return null;
+  const biaya = (r, b) => { const n = [...teks[r]].length; return Math.abs(baris[b].isi.length - n) + n * .5 * (1 - (baris[b].y1 - baris[b].y0) / tinggi); };
+  const D = Array.from({ length: R + 1 }, (_, r) => new Array(N + 1).fill(r ? Infinity : 0)), ambil = D.map((d) => d.map(() => false));
+  for (let r = 1; r <= R; r++) for (let b = r; b <= N; b++) {
+    const pakai = D[r - 1][b - 1] + biaya(r - 1, b - 1);
+    ambil[r][b] = pakai <= D[r][b - 1];
+    D[r][b] = Math.min(pakai, D[r][b - 1]);
+  }
+  const hasil = [];
+  for (let r = R, b = N; r > 0; b--) if (ambil[r][b]) { hasil.unshift(baris[b - 1].isi); r--; }
+  return hasil;
+}
+// Potong topeng jadi satu bentuk per huruf. `teks` boleh beberapa baris.
 function pisah(m, teks) {
+  const baris = teks.split("\n");
+  if (baris.length === 1) return pisahBaris(barisUtama(gumpalan(m), m), m, teks);
+  const bagian = bagiBaris(m, baris);
+  if (!bagian) return { potongan: [], asli: 0 };
+  const semua = bagian.map((g, i) => {
+    const h = pisahBaris(g, m, baris[i]);
+    h.potongan.forEach((p) => p.baris = i);
+    return h;
+  });
+  // Satu baris yang gagal membuat pasangan huruf bergeser, jadi seluruhnya dianggap belum terbaca.
+  const salah = semua.findIndex((h, i) => h.potongan.length !== [...baris[i]].length);
+  return { potongan: semua.flatMap((h) => h.potongan), asli: semua.reduce((s, h) => s + h.asli, 0), salah: salah + 1 };
+}
+// Gumpalan rapat digabung, huruf yang menempel dibelah di bagian tertipis.
+function pisahBaris(g, m, teks) {
   const n = [...teks].length;
-  let g = barisUtama(gumpalan(m), m);
   if (n > 2 && /^[A-Z0-9]+$/.test(teks)) {
     const rata = ratakan(g, m);
     if (rata) { m = rata; g = gumpalan(m).filter((x, _, s) => x.titik.length > .012 * Math.max(...s.map((y) => y.titik.length))); }

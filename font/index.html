@@ -28,7 +28,7 @@
   </div>
   <div class="olah" id="olah" hidden>
     <div>
-      <canvas id="kanvas" tabindex="0" aria-label="Gambar. Tarik untuk memilih satu baris tulisan, ketuk huruf untuk memilih warnanya."></canvas>
+      <canvas id="kanvas" tabindex="0" aria-label="Gambar. Tarik untuk memilih tulisan, ketuk huruf untuk memilih warnanya."></canvas>
       <p class="kecil" id="diperjelas" hidden>Gambarnya kecil, jadi sudah diperjelas otomatis.</p>
       <div class="setel">
         <label>Putar <input id="putar" type="range" min="-30" max="30" step="0.5" value="0"></label>
@@ -38,11 +38,11 @@
     </div>
     <form id="tebak">
       <ol class="cara">
-        <li>Tarik kotak di sekitar satu baris tulisan.</li>
+        <li>Tarik kotak di sekitar tulisannya.</li>
         <li>Kalau hurufnya punya garis tepi atau latarnya ramai, ketuk bagian dalam huruf.</li>
-        <li>Ketik tulisannya, besar kecilnya harus sama.</li>
+        <li>Ketik tulisannya, besar kecilnya harus sama. Kalau di gambar ada beberapa baris, tekan Enter di tempat yang sama.</li>
       </ol>
-      <label>Tulisan di gambar<input id="isi" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label>Tulisan di gambar<textarea id="isi" rows="2" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
       <div id="potongan"></div>
       <label class="centang" id="barisLokal"><input id="pakaiLokal" type="checkbox"><span>Bandingkan juga dengan font di komputer ini. Font dari dafont ikut terbaca kalau sudah dipasang.</span></label>
       <div class="tombol2"><button type="submit">Cari yang mirip</button><button id="buatFont" class="kedua" type="button">Buat font dari gambar ini</button></div>

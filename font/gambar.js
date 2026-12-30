@@ -1,7 +1,8 @@
 // Cari font dari gambar tulisan. Pembandingnya ada di cocok.js.
 const kanvas2 = $("kanvas"), gb = { asli: null, dasar: null, pilih: null, warna: null, potongan: [], jumlah: 0 };
 const SISI = 2400;
-const bersih = (t) => [...t.replace(/\s/g, "")];
+const barisTeks = (t) => t.split("\n").map((b) => b.replace(/\s/g, "")).filter(Boolean);
+const bersih = (t) => [...barisTeks(t).join("")];
 
 $("buka").onclick = () => {
   const buka = $("gambar").hidden;
@@ -93,8 +94,29 @@ kanvas2.onpointercancel = () => tarik = null;
 $("putar").oninput = putar;
 $("otomatis").onclick = () => { gb.warna = null; baca(); };
 
+// Bagian yang dipilih, dibesarkan sampai tiap baris cukup tinggi untuk dibaca. Disimpan supaya mengetik tetap ringan.
+function siapkanPotongan(p, baris) {
+  const kunci = [p.x, p.y, p.w, p.h, baris, $("putar").value].join();
+  if (gb.siap?.kunci === kunci && gb.siap.dasar === gb.dasar) return gb.siap.c;
+  const s = Math.min(240 * baris / p.h, (baris > 1 ? 2400 : 1500) / p.w, Math.sqrt(3.5e6 / (p.w * p.h))), c = document.createElement("canvas");
+  // Foto besar tapi tulisannya kecil: potongannya saja yang diperjelas.
+  const kali = gb.jernih ? 1 : Math.min(4, s * gb.dasar.width / gb.asli.width);
+  c.width = Math.max(4, Math.round(p.w * s));
+  c.height = Math.max(4, Math.round(p.h * s));
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.imageSmoothingQuality = "high";
+  if (kali > 1.5) {
+    const b = document.createElement("canvas");
+    b.width = Math.max(4, Math.round(c.width / kali));
+    b.height = Math.max(4, Math.round(c.height / kali));
+    b.getContext("2d").drawImage(gb.dasar, p.x, p.y, p.w, p.h, 0, 0, b.width, b.height);
+    x.drawImage(jernihkan(b, kali), 0, 0, c.width, c.height);
+  } else x.drawImage(gb.dasar, p.x, p.y, p.w, p.h, 0, 0, c.width, c.height);
+  gb.siap = { kunci, dasar: gb.dasar, c };
+  return c;
+}
 let jedaBaca;
-const bacaNanti = () => { clearTimeout(jedaBaca); jedaBaca = setTimeout(baca, 150); };
+const bacaNanti = () => { clearTimeout(jedaBaca); jedaBaca = setTimeout(baca, 300); };
 $("isi").oninput = bacaNanti;
 function baca() {
   clearTimeout(jedaBaca);
@@ -106,23 +128,11 @@ function baca() {
   gb.potongan = [];
   if (!huruf.length) return;
   const p = gb.pilih || { x: 0, y: 0, w: gb.dasar.width, h: gb.dasar.height };
-  const s = Math.min(240 / p.h, 1500 / p.w), c = document.createElement("canvas");
-  // Foto besar tapi tulisannya kecil: potongannya saja yang diperjelas.
-  const kali = gb.jernih ? 1 : Math.min(4, s * gb.dasar.width / gb.asli.width);
-  c.width = Math.max(4, Math.round(p.w * s));
-  c.height = Math.max(4, Math.round(p.h * s));
-  const x = c.getContext("2d");
-  x.imageSmoothingQuality = "high";
-  if (kali > 1.5) {
-    const b = document.createElement("canvas");
-    b.width = Math.max(4, Math.round(c.width / kali));
-    b.height = Math.max(4, Math.round(c.height / kali));
-    b.getContext("2d").drawImage(gb.dasar, p.x, p.y, p.w, p.h, 0, 0, b.width, b.height);
-    x.drawImage(jernihkan(b, kali), 0, 0, c.width, c.height);
-  } else x.drawImage(gb.dasar, p.x, p.y, p.w, p.h, 0, 0, c.width, c.height);
-  const { potongan, asli } = pisah(topeng(x.getImageData(0, 0, c.width, c.height), gb.warna), huruf.join(""));
+  const baris = barisTeks($("isi").value), c = siapkanPotongan(p, baris.length);
+  const { potongan, asli, salah } = pisah(topeng(c.getContext("2d").getImageData(0, 0, c.width, c.height), gb.warna), baris.join("\n"));
   gb.potongan = potongan;
   gb.jumlah = asli;
+  gb.salah = salah;
   potongan.forEach((m, i) => {
     const t = document.createElement("canvas"), d = new ImageData(m.w, m.h), u = buat("span");
     t.width = m.w;
@@ -130,10 +140,11 @@ function baca() {
     m.d.forEach((v, j) => { if (v) d.data.set([16, 35, 30, 255], j * 4); });
     t.getContext("2d").putImageData(d, 0, 0);
     t.setAttribute("aria-hidden", true);
-    u.append(t, huruf[i]);
+    u.append(t, huruf[i] ?? "?");
     kotakTampil.append(u);
   });
-  kabar(potongan.length !== huruf.length ? "Hurufnya belum terbaca satu per satu. Rapatkan kotaknya ke tulisan, atau ketuk bagian dalam huruf."
+  kabar(salah ? `Baris ${salah} belum terbaca pas. Cek ketikannya, atau rapatkan kotaknya ke tulisan.`
+    : potongan.length !== huruf.length ? "Hurufnya belum terbaca satu per satu. Rapatkan kotaknya ke tulisan, atau ketuk bagian dalam huruf."
     : asli !== huruf.length ? "Periksa potongan di atas: tiap gambar harus pas satu huruf." : "");
 }
 function kabar(teks, ...tautan) { $("kabar").replaceChildren(teks, ...tautan); }
@@ -155,12 +166,12 @@ async function sidikLokal(huruf) {
 }
 
 // Pasangan [huruf, bentuk] yang siap dibandingkan, atau null kalau gambarnya belum siap.
-function ambilPakai() {
+function ambilPakai(boleh = (h) => HURUF.includes(h)) {
   baca();
   const semua = bersih($("isi").value);
   if (!semua.length) { kabar("Ketik dulu tulisan yang ada di gambar."); $("isi").focus(); return null; }
-  if (gb.potongan.length !== semua.length) return null;
-  const pakai = semua.map((h, i) => [h, gb.potongan[i]]).filter(([h]) => HURUF.includes(h));
+  if (gb.salah || gb.potongan.length !== semua.length) return null;
+  const pakai = semua.map((h, i) => [h, gb.potongan[i]]).filter(([h]) => boleh(h));
   if (!pakai.length) { kabar("Yang bisa dibaca hanya huruf A-Z dan angka."); return null; }
   return pakai;
 }
@@ -187,7 +198,7 @@ $("tebak").onsubmit = async (e) => {
     if (!temuan.length) throw new Error("kosong");
     cocok = new Map();
     for (const t of temuan) if (!cocok.has(t.nama) && cocok.size < 20) cocok.set(t.nama, { urut: cocok.size, berat: t.berat, miring: t.miring });
-    $("teks").value = $("isi").value.trim();
+    $("teks").value = barisTeks($("isi").value)[0].slice(0, 24);
     $("cari").value = $("jenis").value = "";
     saring();
     const wtf = buat("a", "", "WhatTheFont");
