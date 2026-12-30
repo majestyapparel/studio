@@ -393,9 +393,15 @@ const HUKUM_MIRING = .012;
 let daftarSidik, simpanSidik = new Map();
 async function ambilSidik(huruf) {
   const satu = async (n, cara) => {
-    const r = await fetch("sidik/" + n);
-    if (!r.ok) throw new Error(n);
-    return r[cara]();
+    // Sambungan yang putus sesekali dicoba lagi, supaya satu berkas gagal tidak membatalkan semuanya.
+    for (let ulang = 0; ; ulang++) try {
+      const r = await fetch("sidik/" + n);
+      if (!r.ok) throw new Error(n);
+      return await r[cara]();
+    } catch (e) {
+      if (ulang === 2) throw e;
+      await new Promise((r) => setTimeout(r, 250 * (ulang + 1)));
+    }
   };
   daftarSidik ||= await satu("daftar.json", "json");
   await Promise.all([...new Set(huruf)].map(async (h) => {

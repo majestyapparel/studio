@@ -1,14 +1,46 @@
 // Dua pekerjaan di halaman ini: cari font dan buat font. Pilihannya tersimpan di alamat (#cari atau #buat).
 const badan = document.body;
-let gambarCari = false; // bagian gambar sedang dibuka saat mencari
+let gambarCari = false, temuanGambar = null; // cara mencari: dari nama atau dari gambar
 const modeSekarang = () => ["#cari", "#buat"].includes(location.hash) ? location.hash.slice(1) : location.search ? "cari" : "";
 function modeBuat() { return badan.dataset.mode === "buat"; }
+// Cari dan Buat punya gambar dan ketikan sendiri-sendiri, jadi yang satu tidak terbawa ke yang lain.
+const KOSONG = { asli: null, foto: null, dasar: null, siap: null, pilih: null, warna: null, jernih: false, potongan: [], jumlah: 0, salah: 0 };
+const kerja = { cari: null, buat: null };
+function kabarUntuk(mode) {
+  return (...isi) => { if (badan.dataset.mode === mode) kabar(...isi); else if (kerja[mode]) kerja[mode].kabar = isi; };
+}
+function tukarKerja(dari, ke) {
+  if (dari === ke) return;
+  if (dari) kerja[dari] = { gb: { ...gb }, isi: $("isi").value, putar: $("putar").value, kabar: [...$("kabar").childNodes] };
+  if (!ke) return;
+  const k = kerja[ke] || { gb: KOSONG, isi: "", putar: 0, kabar: [] };
+  clearTimeout(jedaBaca);
+  Object.assign(gb, k.gb);
+  $("isi").value = k.isi;
+  $("putar").value = k.putar;
+  $("taruh").hidden = Boolean(gb.dasar);
+  $("olah").hidden = !gb.dasar;
+  $("diperjelas").hidden = !gb.jernih;
+  $("lain").open = false;
+  if (gb.dasar) {
+    kanvas2.width = gb.dasar.width;
+    kanvas2.height = gb.dasar.height;
+    lukis();
+    baca();
+  }
+  $("kabar").replaceChildren(...k.kabar);
+}
 function pasangMode(mode = modeSekarang()) {
+  const dari = badan.dataset.mode;
   badan.dataset.mode = mode;
-  $("alat").hidden = document.querySelector("main").hidden = mode !== "cari";
+  tukarKerja(dari, mode);
+  // Hasil dan saringan baru tampil kalau ada isinya, supaya bagian gambar tidak bertumpuk dengan daftar font.
+  $("alat").hidden = document.querySelector("main").hidden = mode !== "cari" || (gambarCari && !cocok);
+  $("cara").hidden = mode !== "cari";
   $("gambar").hidden = mode !== "buat" && !(mode === "cari" && gambarCari);
-  $("buka").setAttribute("aria-expanded", gambarCari);
-  $("buka").textContent = gambarCari ? "Tutup pencarian gambar" : "Cari dari gambar";
+  $("caraNama").setAttribute("aria-pressed", !gambarCari);
+  $("caraGambar").setAttribute("aria-pressed", gambarCari);
+  $("alat").classList.toggle("ringkas", gambarCari);
   for (const a of document.querySelectorAll(".kertas h2 a")) a.hash === "#" + mode ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
 }
 function pilihMode(mode) {
@@ -16,25 +48,34 @@ function pilihMode(mode) {
   pasangMode(mode);
   scrollTo(0, 0);
 }
+function pilihCara(gambar) {
+  if (gambar !== gambarCari) {
+    if (!gambar) temuanGambar = cocok;
+    cocok = gambar ? temuanGambar : null;
+    gambarCari = gambar;
+    saring();
+  }
+  pilihMode("cari");
+}
 // Gambar yang ditempel di halaman awal dianggap untuk membuat font.
 function bukaGambar() {
   if (!badan.dataset.mode) pilihMode("buat");
-  if (!modeBuat()) { gambarCari = true; pasangMode("cari"); }
+  if (modeBuat()) return;
+  temuanGambar = null;
+  pilihCara(true);
 }
-for (const a of document.querySelectorAll('a[href="#cari"],a[href="#buat"]')) a.onclick = (e) => {
+for (const a of document.querySelectorAll(".kertas h2 a")) a.onclick = (e) => {
   e.preventDefault();
   pilihMode(a.hash.slice(1));
-  // Gambar dari pencarian dipakai langsung: kalau belum diketik, coba baca A-Z.
-  if (modeBuat() && gb.dasar && !$("isi").value) isiOtomatis(true);
 };
 addEventListener("popstate", () => pasangMode());
-$("buka").onclick = () => { gambarCari = !gambarCari; pasangMode("cari"); if (gambarCari) scrollTo(0, 0); };
-$("mulaiGambar").onclick = () => { gambarCari = true; pilihMode("cari"); };
+$("caraNama").onclick = $("semua").onclick = () => pilihCara(false);
+$("caraGambar").onclick = $("mulaiGambar").onclick = () => pilihCara(true);
 $("mulaiBuat").onclick = () => $("berkas").click();
 $("mulaiCari").onsubmit = (e) => {
   e.preventDefault();
   if ($("teksAwal").value.trim()) { $("teks").value = $("teksAwal").value; $("teks").oninput(); }
-  pilihMode("cari");
+  pilihCara(false);
 };
 $("teksAwal").oninput = () => { for (const s of $("peragaCari").children) s.textContent = $("teksAwal").value.trim() || "Garuda 10"; };
 // Peraga: gambar kecil yang pecah di kiri, font jadinya di kanan.

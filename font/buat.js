@@ -96,6 +96,7 @@ function jiplak(t, k, tinggi, ubah) {
 }
 
 async function tambahHuruf(pakai) {
+  const mentah = potonganMentah(), kabar = kabarUntuk("buat");
   // Font pengisi dicari dari huruf besar dan angka kalau cukup, paling banyak 20 huruf.
   const besar = pakai.filter(([h]) => /[A-Z0-9]/.test(h)), dasar = besar.length > 3 ? besar : pakai.filter(([h]) => HURUF.includes(h));
   const contoh = dasar.filter((_, i) => i % Math.ceil(dasar.length / 20) === 0), teks = contoh.map((x) => x[0]).join("");
@@ -127,7 +128,7 @@ async function tambahHuruf(pakai) {
     $("miringkan").checked = miring > 5;
     $("barisMiring").hidden = miring <= 5;
   }
-  const setia = await jiplakSetia(ada.map((x) => x.m), miring, potonganMentah(), S, (v) => kabar(`Membuat font... ${Math.round(v * 100)}%`));
+  const setia = await jiplakSetia(ada.map((x) => x.m), miring, mentah, S, (v) => kabar(`Membuat font... ${Math.round(v * 100)}%`));
   buatan.buram = setia?.buram;
   buatan.pekat = setia?.pekat;
   ada.forEach(({ h, m, d }, i) => {
@@ -190,6 +191,7 @@ async function tampilBuatan() {
 $("buatFont").onclick = async (e) => {
   const pakai = ambilPakai((h) => h > " " && h <= "~");
   if (!pakai) return;
+  const kabar = kabarUntuk("buat"), t = barisTeks($("isi").value)[0].slice(0, 12);
   e.target.disabled = true;
   kabar("Membuat font...");
   await new Promise((r) => setTimeout(r, 30));
@@ -197,7 +199,6 @@ $("buatFont").onclick = async (e) => {
     const baru = buatan.huruf.size === 0;
     await tambahHuruf(pakai);
     if (baru) {
-      const t = barisTeks($("isi").value)[0].slice(0, 12);
       $("namaFont").value = "Studio " + t[0].toUpperCase() + t.slice(1).toLowerCase().replace(/[^a-z0-9 ]/g, "");
       $("ketikBuatan").value = t + " ABCDE 1234567890";
     }

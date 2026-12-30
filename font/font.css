@@ -11,7 +11,6 @@ header :focus-visible,#alat :focus-visible{outline-color:var(--kuning)}
 #alat{margin-top:-1px;position:sticky;top:0;z-index:2;display:grid;grid-template-columns:2fr 1.3fr 1.3fr 1fr .8fr;gap:12px 14px;padding-block:22px 18px}
 #alat label{display:block;font-size:16px;font-weight:600;min-width:0}
 #alat input:not([type=checkbox]),#alat select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:0;border-radius:0;background:var(--kertas);color:var(--tinta);font:inherit;font-size:17px;font-weight:400}
-#alat .centang{grid-column:1/-1;display:flex;align-items:center;gap:10px;width:max-content;min-height:32px;cursor:pointer}
 .centang input{width:20px;height:20px;margin:0;accent-color:var(--kuning)}
 main{max-width:1240px;margin:auto;padding:22px 24px 120px}
 #jumlah{margin:0;color:var(--samar)}
@@ -43,24 +42,19 @@ button:disabled{background:var(--garis);cursor:default}
 .olah{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px}
 #kanvas{display:block;max-width:100%;max-height:min(460px,60vh);touch-action:none;cursor:crosshair;background:#fff}
 .setel{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:12px}
-.setel label{display:flex;align-items:center;gap:10px;font-weight:600}
-.setel input{width:170px;accent-color:var(--kuning)}
 .sepi{background:none;color:inherit;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
 .sepi:hover{background:none;text-decoration-thickness:2px}
 .sepi i{display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:-4px;border:2px solid var(--kertas)}
-#diperjelas{margin:10px 0 0;font-size:16px;color:var(--redup)}
-.cara{margin:0 0 16px;padding-left:22px}.cara li{margin-bottom:4px}
 #tebak label:not(.centang){display:block;font-weight:600}
 #isi{display:block;width:100%;min-height:50px;max-height:220px;field-sizing:content;resize:vertical;line-height:1.35;margin-top:4px;padding:10px 12px;border:0;border-radius:0;background:var(--kertas);color:var(--tinta);font:inherit;font-size:20px;font-weight:400}
 #potongan{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 #potongan span{background:var(--kertas);color:var(--tinta);padding:5px 6px 2px;text-align:center;font-size:16px;line-height:1.3}
-#potongan canvas{display:block;height:40px;width:auto;margin:0 auto 2px}
+#potongan canvas{display:block;height:32px;width:auto;margin:0 auto 2px}
 #tebak .centang{display:flex;align-items:center;gap:10px;margin:14px 0;min-height:32px;cursor:pointer}
 #tebak button[type=submit]{margin-top:12px}
 #kabar{margin:12px 0 0}#kabar a{color:inherit;font-weight:600}
 .info{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px}
 #alat select:disabled{opacity:.55}
-@media(max-width:900px){.olah{grid-template-columns:minmax(0,1fr);gap:22px}}
 #tebak .centang{align-items:flex-start;line-height:1.35}.centang input{flex:none}
 .tombol2{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}#tebak .tombol2 button{margin:0}
 .kedua{background:var(--kertas)}.kedua:hover{background:#fff}
@@ -112,14 +106,10 @@ body[data-mode=cari] .hanyaBuat,body[data-mode=buat] .hanyaCari{display:none!imp
 body[data-mode=""]{background:var(--langit)}
 body[data-mode=buat]{background:#29306e}
 body[data-mode=buat] #gambar{border-top:8px solid #ff8a2b;margin:0;padding-bottom:80px}
-body[data-mode=cari] :is(#gambar,#gambar[hidden]+#alat){border-top:8px solid #8fd0ff;margin:0}
+#cara{border-top:8px solid #8fd0ff;background:var(--langit);padding:18px max(24px,calc(50% - 596px)) 0;display:flex;gap:28px}
+#gambar:not([hidden])+#alat{margin:0}
 body[data-mode=buat] .taruh{padding-block:72px}
-#alat{align-items:center}
-#alat .centang{grid-column:1/3}
-#buka{grid-column:3/-1;justify-self:end;background:none;color:var(--kertas);border:2px solid var(--redup)}#buka:hover{background:#39418c}
-.pindah{color:inherit;font-weight:600;align-self:center;text-underline-offset:4px;margin-left:6px}
 .lisensi{margin:0;font-size:16px;color:var(--samar)}
-@media(max-width:900px){#alat .centang,#buka{grid-column:1/-1;justify-self:start}}
 @media(max-width:760px){
 h1{margin:4px 0 14px}
 .pilihan{gap:14px;padding-bottom:28px}
@@ -130,3 +120,25 @@ body[data-mode=""] .pilihan{grid-template-columns:1fr}
 #peragaBuat{gap:18px}#peragaBuat canvas{width:100px;border-width:5px}#peragaBuat span{font-size:30px;overflow-wrap:normal}
 .aksi{gap:4px 10px}.aksi input{flex-basis:110px}.aksi>span{display:none}
 body:not([data-mode=""]) .kertas{padding:12px 14px}}
+/* Cara mencari: dua tulisan, yang dipakai bergaris bawah tebal */
+#cara button{min-height:44px;padding:4px 0;background:none;color:var(--redup);font-size:20px;border-bottom:4px solid transparent}
+#cara button:hover{color:var(--kertas)}
+#cara button[aria-pressed=true]{color:var(--kertas);border-color:#8fd0ff}
+#cara :focus-visible{outline-color:var(--kuning)}
+body[data-mode=cari] #gambar{background:var(--langit);margin:0}
+/* Gambar dan potongan huruf di kiri, isian di kanan */
+.olah{grid-template:"foto form" auto "huruf form" 1fr/minmax(0,1.35fr) minmax(0,1fr);gap:20px 40px}
+.foto{grid-area:foto}#tebak{grid-area:form}#potongan{grid-area:huruf;align-content:start;margin:0}
+.setel{justify-content:space-between;color:var(--redup);font-size:16px;gap:0 22px;margin-top:6px}.setel button{color:var(--kertas)}
+.judulIsi{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px}.judulIsi button{font-size:16px}
+#isi{margin-top:2px}
+#lain{margin-top:18px;font-size:17px}#lain summary{cursor:pointer;font-weight:600;padding:8px 0;width:fit-content}
+#lain ul{margin:4px 0 8px;padding-left:20px;color:var(--redup)}#lain li{margin-bottom:8px}#lain input{display:block;width:min(260px,100%);margin-top:8px;accent-color:var(--kuning)}
+#tebak #lain label{font-weight:400}
+#tebak .centang{margin:8px 0 0;font-size:17px}
+.info .centang{display:flex;align-items:center;gap:10px;min-height:44px;margin-left:auto;cursor:pointer}
+#alat.ringkas{grid-template-columns:minmax(0,420px) 180px}#alat.ringkas .saringan{display:none}
+@media(max-width:900px){.olah{grid-template:"foto" auto "form" auto "huruf" auto/minmax(0,1fr)}#alat.ringkas{grid-template-columns:2fr 1fr}#alat.ringkas .lebar{grid-column:auto}}
+@media(max-width:560px){.info .centang{margin-left:0}}
+.judulIsi{margin-top:-8px}
+body[data-mode=cari]:has(main[hidden]){background:var(--langit)}

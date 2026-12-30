@@ -246,7 +246,6 @@ $("jenis").onchange = async () => {
   }
   saring();
 };
-$("semua").onclick = () => { cocok = null; saring(); };
 $("ukuran").onchange = () => { pakaiUkuran(); simpan(); };
 $("varian").onchange = () => document.querySelectorAll("#daftar li:not(.kosong)").forEach(isiContoh);
 $("lagi").onclick = tambah;
