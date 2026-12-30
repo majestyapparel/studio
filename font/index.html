@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="font.css?1">
+<link rel="stylesheet" href="font.css?3">
 </head>
 <body>
 <header>
@@ -29,6 +29,7 @@
   <div class="olah" id="olah" hidden>
     <div>
       <canvas id="kanvas" tabindex="0" aria-label="Gambar. Tarik untuk memilih satu baris tulisan, ketuk huruf untuk memilih warnanya."></canvas>
+      <p class="kecil" id="diperjelas" hidden>Gambarnya kecil, jadi sudah diperjelas otomatis.</p>
       <div class="setel">
         <label>Putar <input id="putar" type="range" min="-30" max="30" step="0.5" value="0"></label>
         <button id="otomatis" class="sepi" type="button" hidden><i></i>Batalkan pilihan warna</button>
@@ -44,9 +45,22 @@
       <label>Tulisan di gambar<input id="isi" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <div id="potongan"></div>
       <label class="centang" id="barisLokal"><input id="pakaiLokal" type="checkbox"><span>Bandingkan juga dengan font di komputer ini. Font dari dafont ikut terbaca kalau sudah dipasang.</span></label>
-      <button type="submit">Cari yang mirip</button>
+      <div class="tombol2"><button type="submit">Cari yang mirip</button><button id="buatFont" class="kedua" type="button">Buat font dari gambar ini</button></div>
       <p id="kabar" role="status"></p>
     </form>
+  </div>
+  <div id="buatan" hidden>
+    <h2>Font buatanmu</h2>
+    <p id="ringkas"></p>
+    <div id="cobaBuatan"></div>
+    <div id="aksara" aria-label="Isi font"></div>
+    <div class="aturan">
+      <label>Coba ketik<input id="ketikBuatan" maxlength="60" autocomplete="off" spellcheck="false"></label>
+      <label>Nama font<input id="namaFont" maxlength="28" autocomplete="off" spellcheck="false"></label>
+      <button id="unduhBuatan" type="button">Unduh font</button>
+    </div>
+    <label class="centang"><input id="isiKurang" type="checkbox" checked>Isi huruf yang tidak ada di gambar dengan font yang mirip</label>
+    <p class="kecil">Punya gambar lain dengan font yang sama? Ganti gambarnya, lalu klik Buat font lagi. Huruf barunya ditambahkan ke font ini. <button id="ulangBuatan" class="sepi" type="button">Mulai dari kosong</button></p>
   </div>
 </section>
 <form id="alat" role="search">
@@ -67,8 +81,11 @@
 </main>
 <noscript><p>Halaman ini butuh JavaScript.</p></noscript>
 <script src="daftar.js?1"></script>
-<script src="cocok.js?2"></script>
-<script src="font.js?1"></script>
-<script src="gambar.js?2"></script>
+<script src="cocok.js?4"></script>
+<script src="font.js?3"></script>
+<script src="jernih.js?1"></script>
+<script src="gambar.js?4"></script>
+<script src="ttf.js?1"></script>
+<script src="buat.js?1"></script>
 </body>
 </html>

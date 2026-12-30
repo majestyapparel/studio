@@ -52,6 +52,7 @@ header:has(+#gambar:not([hidden])){padding-bottom:24px}
 .sepi{background:none;color:inherit;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
 .sepi:hover{background:none;text-decoration-thickness:2px}
 .sepi i{display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:-4px;border:2px solid var(--kertas)}
+#diperjelas{margin:10px 0 0;font-size:16px;color:var(--redup)}
 .cara{margin:0 0 16px;padding-left:22px}.cara li{margin-bottom:4px}
 #tebak label:not(.centang){display:block;font-weight:600}
 #isi{display:block;width:100%;height:50px;margin-top:4px;padding:0 12px;border:0;border-radius:0;background:var(--kertas);color:var(--tinta);font:inherit;font-size:20px;font-weight:400}
@@ -65,3 +66,18 @@ header:has(+#gambar:not([hidden])){padding-bottom:24px}
 #alat select:disabled{opacity:.55}
 @media(max-width:900px){.olah{grid-template-columns:minmax(0,1fr);gap:22px}}
 #tebak .centang{align-items:flex-start;line-height:1.35}.centang input{flex:none}
+.tombol2{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}#tebak .tombol2 button{margin:0}
+.kedua{background:var(--kertas)}.kedua:hover{background:#fff}
+#buatan{margin-top:28px;background:var(--kertas);color:var(--tinta);padding:24px 26px 20px}
+#buatan :focus-visible{outline-color:#2370c2}
+#buatan h2{margin:0 0 4px;font-size:26px;font-weight:800;line-height:1.2}
+#buatan p{margin:0}
+#cobaBuatan{font-family:"Buatan Studio";font-size:clamp(44px,6vw,76px);line-height:1.25;margin:18px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+#aksara{display:flex;flex-wrap:wrap;gap:4px 14px;font:30px/1.3 "Buatan Studio";color:#87968f;margin-bottom:20px}
+#aksara .asli{color:var(--tinta)}
+.aturan{display:grid;grid-template-columns:1.4fr 1fr auto;gap:14px;align-items:end}
+.aturan label{font-weight:600;font-size:16px}
+.aturan input{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid var(--samar);border-radius:0;background:#fff;color:var(--tinta);font:inherit;font-size:17px;font-weight:400}
+#buatan .centang{display:flex;align-items:flex-start;gap:10px;margin:16px 0 10px;cursor:pointer}
+#buatan .kecil{font-size:16px;color:var(--samar)}#buatan .sepi{min-height:0;padding:0;font-size:16px;color:var(--tinta)}
+@media(max-width:700px){.aturan{grid-template-columns:1fr}#buatan{padding:20px 18px}}

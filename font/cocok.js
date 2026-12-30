@@ -61,12 +61,43 @@ function ambang(g) {
   }
   return (dari + sampai) / 2;
 }
+// Bayangan dan cahaya yang tidak rata dihapus: latar dicocokkan ke bidang lengkung, lalu dikurangi.
+function ratakanCahaya(g, w, h) {
+  const awal = Float32Array.from(g), L = Math.max(1, Math.round(Math.sqrt(w * h / 6000)));
+  for (let ulang = 0; ulang < 3; ulang++) {
+    const t = ambang(g), N = 7, a = Array.from({ length: N }, () => new Float64Array(N + 1)), v = new Float64Array(N);
+    const isi = (x, y) => { v[0] = 1; v[1] = x; v[2] = y; v[3] = x * x; v[4] = x * y; v[5] = y * y; };
+    for (let y = 0; y < h; y += L) for (let x = 0; x < w; x += L) {
+      const i = y * w + x;
+      isi(x / w * 2 - 1, y / h * 2 - 1);
+      v[6] = g[i] <= t ? 1 : 0;
+      for (let p = 0; p < N; p++) { for (let q = 0; q < N; q++) a[p][q] += v[p] * v[q]; a[p][N] += v[p] * awal[i]; }
+    }
+    for (let p = 0; p < N; p++) {
+      a[p][p] += 1e-3;
+      for (let j = 0; j < N; j++) if (j !== p) { const f = a[j][p] / a[p][p]; for (let c = p; c <= N; c++) a[j][c] -= f * a[p][c]; }
+    }
+    const k = a.map((b, p) => b[N] / b[p]);
+    let rata = 0;
+    const nilai = new Float32Array(g.length);
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+      isi(x / w * 2 - 1, y / h * 2 - 1);
+      let s = 0;
+      for (let p = 1; p < 6; p++) s += k[p] * v[p];
+      nilai[i] = awal[i] - s;
+      rata += nilai[i];
+    }
+    rata /= g.length;
+    for (let i = 0; i < g.length; i++) g[i] = Math.max(0, Math.min(255, nilai[i] - rata + 128));
+  }
+}
 function topeng(gambar, warna) {
   const { data, width: w, height: h } = gambar, g = new Uint8Array(w * h), d = new Uint8Array(w * h);
   for (let i = 0; i < g.length; i++) {
     const r = data[i * 4], j = data[i * 4 + 1], b = data[i * 4 + 2];
     g[i] = warna ? Math.min(255, Math.hypot(r - warna[0], j - warna[1], b - warna[2]) / 1.74) : r * .3 + j * .59 + b * .11;
   }
+  ratakanCahaya(g, w, h);
   const t = ambang(g);
   let gelap = true;
   if (!warna) {
@@ -213,7 +244,7 @@ function pisah(m, teks) {
   const potongan = g.map((a) => {
     const w = a.x1 - a.x0 + 1, h = a.y1 - a.y0 + 1, d = new Uint8Array(w * h);
     for (const i of a.titik) d[((i / m.w | 0) - a.y0) * w + i % m.w - a.x0] = 1;
-    return { d, w, h };
+    return { d, w, h, x: a.x0, y: a.y0 };
   });
   return { potongan, asli };
 }

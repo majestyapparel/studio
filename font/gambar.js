@@ -10,13 +10,17 @@ $("buka").onclick = () => {
 };
 async function pakaiGambar(berkas) {
   if (!berkas?.type.startsWith("image/")) return;
-  try { gb.asli = await createImageBitmap(berkas); } catch {
+  let foto;
+  try { foto = await createImageBitmap(berkas); } catch {
     $("taruh").querySelector("p").textContent = "Gambar itu tidak bisa dibuka. Coba JPG atau PNG, atau";
     return;
   }
   $("gambar").hidden = false;
   $("buka").setAttribute("aria-expanded", true);
-  Object.assign(gb, { pilih: null, warna: null });
+  const sisi = Math.max(foto.width, foto.height), kecil = sisi < 1000;
+  gb.asli = kecil ? jernihkan(foto, Math.min(4, 1400 / sisi)) : foto;
+  Object.assign(gb, { pilih: null, warna: null, jernih: kecil });
+  $("diperjelas").hidden = !kecil;
   $("putar").value = 0;
   $("kabar").textContent = "";
   $("taruh").hidden = true;
@@ -103,11 +107,19 @@ function baca() {
   if (!huruf.length) return;
   const p = gb.pilih || { x: 0, y: 0, w: gb.dasar.width, h: gb.dasar.height };
   const s = Math.min(240 / p.h, 1500 / p.w), c = document.createElement("canvas");
+  // Foto besar tapi tulisannya kecil: potongannya saja yang diperjelas.
+  const kali = gb.jernih ? 1 : Math.min(4, s * gb.dasar.width / gb.asli.width);
   c.width = Math.max(4, Math.round(p.w * s));
   c.height = Math.max(4, Math.round(p.h * s));
   const x = c.getContext("2d");
   x.imageSmoothingQuality = "high";
-  x.drawImage(gb.dasar, p.x, p.y, p.w, p.h, 0, 0, c.width, c.height);
+  if (kali > 1.5) {
+    const b = document.createElement("canvas");
+    b.width = Math.max(4, Math.round(c.width / kali));
+    b.height = Math.max(4, Math.round(c.height / kali));
+    b.getContext("2d").drawImage(gb.dasar, p.x, p.y, p.w, p.h, 0, 0, b.width, b.height);
+    x.drawImage(jernihkan(b, kali), 0, 0, c.width, c.height);
+  } else x.drawImage(gb.dasar, p.x, p.y, p.w, p.h, 0, 0, c.width, c.height);
   const { potongan, asli } = pisah(topeng(x.getImageData(0, 0, c.width, c.height), gb.warna), huruf.join(""));
   gb.potongan = potongan;
   gb.jumlah = asli;
@@ -142,15 +154,22 @@ async function sidikLokal(huruf) {
   return { daftar, sidik };
 }
 
+// Pasangan [huruf, bentuk] yang siap dibandingkan, atau null kalau gambarnya belum siap.
+function ambilPakai() {
+  baca();
+  const semua = bersih($("isi").value);
+  if (!semua.length) { kabar("Ketik dulu tulisan yang ada di gambar."); $("isi").focus(); return null; }
+  if (gb.potongan.length !== semua.length) return null;
+  const pakai = semua.map((h, i) => [h, gb.potongan[i]]).filter(([h]) => HURUF.includes(h));
+  if (!pakai.length) { kabar("Yang bisa dibaca hanya huruf A-Z dan angka."); return null; }
+  return pakai;
+}
+
 $("tebak").onsubmit = async (e) => {
   e.preventDefault();
   const tombol = e.target.querySelector("[type=submit]");
-  baca();
-  const semua = bersih($("isi").value), pas = gb.potongan.length === semua.length;
-  if (!semua.length) { kabar("Ketik dulu tulisan yang ada di gambar."); $("isi").focus(); return; }
-  if (!pas) return;
-  const pakai = semua.map((h, i) => [h, gb.potongan[i]]).filter(([h]) => HURUF.includes(h));
-  if (!pakai.length) { kabar("Yang bisa dibandingkan hanya huruf A-Z dan angka."); return; }
+  const pakai = ambilPakai();
+  if (!pakai) return;
   const huruf = pakai.map((x) => x[0]);
   tombol.disabled = true;
   try {

@@ -131,7 +131,7 @@ function tambah() {
 }
 function saring() {
   const cari = $("cari").value.trim().toLowerCase(), jenis = $("jenis").value, urut = $("urut").value;
-  const semua = cocok ? FONT.concat(lokal.daftar || []) : jenis === "lokal" ? lokal.daftar || [] : FONT;
+  const semua = cocok ? FONT.concat(lokal.daftar || []) : jenis === "lokal" ? lokal.daftar || [] : cari && lokal.daftar ? lokal.daftar.concat(FONT) : FONT;
   hasil = semua.filter((f) => (!cocok || cocok.has(f[0])) && f[0].toLowerCase().includes(cari) && (!jenis || (jenis === "jersey" ? f[2] : f[1] === jenis)));
   if (urut === "baru" && !cocok) hasil.sort((a, b) => b[8].localeCompare(a[8]));
   if (cocok) hasil.sort((a, b) => cocok.get(a[0]).urut - cocok.get(b[0]).urut);
@@ -144,11 +144,11 @@ function saring() {
   $("semua").hidden = !cocok;
   $("urut").disabled = Boolean(cocok);
   if (!hasil.length) {
-    const li = buat("li", "kosong", cocok ? "Tidak ada hasil gambar yang cocok dengan saringan ini. " : "Tidak ada font dengan nama itu di sini. "), a = buat("a", "", "Cari di dafont");
+    const li = buat("li", "kosong", cocok ? "Tidak ada hasil gambar yang cocok dengan saringan ini. " : "Font itu tidak ada di sini. Situs ini hanya berisi font berlisensi terbuka, dan font dafont tidak boleh disalin ke sini. "), a = buat("a", "", "Buka di dafont");
     a.href = "https://www.dafont.com/search.php?q=" + encodeURIComponent(cari);
     a.target = "_blank";
     a.rel = "noopener";
-    li.append(a, ", tapi periksa lisensinya dulu. Banyak yang hanya untuk pemakaian pribadi.");
+    li.append(a, " untuk mengunduhnya dari sana. Setelah dipasang di komputer, font itu bisa dicari di halaman ini lewat Jenis: Terpasang di komputer ini.");
     $("daftar").append(li);
   }
   simpan();
@@ -196,6 +196,13 @@ function zip(berkas) {
   akhir.setUint32(16, letak, true);
   return new Blob([...isi, ...pusat, akhir], { type: "application/zip" });
 }
+function simpanBerkas(isi, nama) {
+  const a = buat("a");
+  a.href = URL.createObjectURL(isi);
+  a.download = nama;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 async function unduh([nama, , , , folder, berkas], tombol) {
   tombol.disabled = true;
   tombol.textContent = "Mengambil...";
@@ -205,11 +212,7 @@ async function unduh([nama, , , , folder, berkas], tombol) {
       if (!r.ok) throw new Error(r.status);
       return [b.split("/").pop(), new Uint8Array(await r.arrayBuffer())];
     }));
-    const a = buat("a");
-    a.href = URL.createObjectURL(zip(semua));
-    a.download = nama.replace(/ /g, "-") + ".zip";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    simpanBerkas(zip(semua), nama.replace(/ /g, "-") + ".zip");
     tombol.textContent = "Unduh lagi";
   } catch {
     tombol.textContent = "Gagal, coba lagi";
@@ -249,3 +252,9 @@ $("varian").onchange = () => document.querySelectorAll("#daftar li:not(.kosong)"
 $("lagi").onclick = tambah;
 pakaiUkuran();
 saring();
+// Kalau izinnya sudah pernah diberikan, font di komputer langsung ikut dalam pencarian nama.
+if (window.queryLocalFonts) navigator.permissions.query({ name: "local-fonts" }).then(async (izin) => {
+  if (izin.state !== "granted") return;
+  await ambilLokal();
+  if ($("cari").value) saring();
+}).catch(() => {});
