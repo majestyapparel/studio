@@ -6,18 +6,21 @@ const TEMPAT = [
     <path fill="#ffd23f" d="M84 64l20-1v18l-20 1zM118 62l21-1v18l-20 1zM84 94l20-1v18l-20 1zM118 93l21-1v18l-20 1zM84 124l20-1v18l-20 1z"/>
     <path fill="#f3f6f1" d="M168 102l24 1v18l-24-1zM202 103l22 1v18l-22-1zM168 133l24 1v18l-24-1z"/><path fill="#7a3b2e" d="M203 134l20 1 1 37h-21zM118 126l20-1 1 47h-20z"/>
     <path fill="#7a3b2e" d="M108 32l-1-30h4l1 30z"/><path fill="#ff8427" d="M111 2l34 5-10 8 9 9-33-1z"/>` },
-  { id: "hiburan", nama: "Distrik Hiburan", ket: "Komik, game, dan tontonan buatan sendiri.", gambar: `
+  { id: "hiburan", nama: "Distrik Hiburan", ket: "Komik, gambar, dan tontonan buatan sendiri.", gambar: `
     <path fill="#7a3b2e" d="M214 88l6 1-24 84-8-1zM214 88l-5 2 30 83 8-2z"/>
     <g class="kincir"><path style="fill:none;stroke:#f7a3c4;stroke-width:8" d="M214 28l41 17 17 41-17 41-41 17-41-17-17-41 17-41z"/><path fill="#f3f6f1" d="M211 30h6l1 112h-6zM158 84l112 1v6l-112 0zM174 48l5-4 78 80-5 4zM252 46l4 4-76 78-5-4z"/>
     <path fill="#ffd23f" d="M205 18h18l3 14-12 8-12-8zM205 134h18l3 14-12 8-12-8z"/><path fill="#8fd0ff" d="M144 80h18l3 14-12 8-12-8zM266 80h18l3 14-12 8-12-8z"/><path fill="#ff5a4a" d="M164 38h18l3 14-12 8-12-8zM246 118h18l3 14-12 8-12-8z"/></g>
     <path fill="#f3f6f1" d="M36 118l118-2 6 56H32z"/><path fill="#ff5a4a" d="M36 118l22-1 1 55H32zM82 117l24-1 2 56H81zM132 116l22 0 6 56h-26z"/><path fill="#1c2052" d="M84 172l10-36 12 36z"/>
     <path fill="#ff8427" d="M24 122l70-64 70 60-16 10-18-9-18 11-18-10-18 11-18-10-18 10z"/><path fill="#ffd23f" d="M78 74l16-16 17 15 6 47-23 9-22-8z"/>
     <path fill="#7a3b2e" d="M92 60V34h4v26z"/><path fill="#ff5a4a" d="M96 34l26 6-26 10z"/>` },
-  { id: "galeri", nama: "Galeri", ket: "Gambar, poster, dan bentuk 3D.", kosong: "Masih lahan kosong. Nanti tempat memajang gambar, poster, dan bentuk 3D.", nanti: ["Nanti: gambar", "Nanti: poster", "Nanti: bentuk 3D"], gambar: `
-    <path fill="#7a3b2e" d="M104 172l22-56 8 3-20 53zM216 172l-22-56-8 3 20 53z"/>
-    <path fill="#ffd23f" d="M68 32l184-6 6 104-188 6z"/><path fill="#8fd0ff" d="M84 46l154-5 4 76-156 5z"/>
-    <path fill="#2b5c8a" d="M86 122l-1-24 34-34 30 28 26-20 66 32 1 13z"/><path fill="#ff8427" d="M200 52l12 3 5 11-7 10-12-1-7-10z"/>
-    <path fill="#f3f6f1" d="M218 142l34-6 20 14-4 18-34 6-22-14z"/><path fill="#ff5a4a" d="M224 146l10-2 3 7-8 4z"/><path fill="#5fcf8a" d="M242 142l10-1 2 7-9 2z"/><path fill="#2370c2" d="M232 160l10-2 3 7-9 2z"/>` },
+  { id: "warnet", nama: "Warnet", ket: "Semua game buatan sendiri, tinggal main.", kosong: "Belum ada game di sini. Nanti semua game dikumpulkan di pulau ini.", nanti: ["Nanti: game", "Siapkan jempol!"], gambar: `
+    <path fill="#343a86" d="M62 172l2-104 194-6 4 110z"/><path fill="#1c2052" d="M54 70l8-14 198-6 8 13-6 10-202 6z"/>
+    <path fill="#ff5a4a" d="M92 14l134-5 3 42-135 4z"/><text x="160" y="42" font-size="28" font-weight="800" text-anchor="middle" fill="#fff" transform="rotate(-2 160 32)" font-family="Bricolage Grotesque,system-ui,sans-serif">WARNET</text>
+    <path fill="#8fd0ff" d="M78 90l108-3 2 56-109 1z"/>
+    <path fill="#1a1633" d="M86 100l28-1 1 22-28 1zM119 99l28-1 1 22-28 1zM152 98l28-1 1 22-28 1z"/><path fill="#8be06a" d="M90 104l20-1 1 14-20 1z"/><path fill="#ffd23f" d="M123 103l20-1 1 14-20 1z"/><path fill="#f7a3c4" d="M156 102l20-1 1 14-20 1z"/>
+    <path fill="#7a3b2e" d="M80 127l107-2 1 18-108 1z"/>
+    <path fill="#ffc94d" d="M202 92l42-1 2 81-43 0z"/><path fill="#ff8427" d="M200 86l46-2 3 16-9 6-9-6-9 7-9-6-12 5z"/>
+    <path fill="#f3f6f1" d="M96 152l14-6 12 4 14-4 14 6 8 24-8 8-14-12-26 1-12 13-10-8z"/><path fill="#1a1633" d="M107 156h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/><path fill="#ff5a4a" d="M136 157l6-1 2 6-6 2z"/><path fill="#2370c2" d="M144 165l6-1 1 6-6 1z"/>` },
   { id: "perpustakaan", nama: "Perpustakaan", ket: "Catatan, panduan, dan cerita.", kosong: "Masih lahan kosong. Nanti tempat catatan, panduan, dan cerita.", nanti: ["Nanti: catatan", "Nanti: panduan", "Nanti: cerita"], gambar: `
     <path fill="#ff5a4a" d="M62 144l196-4 2 30-198 3z"/><path fill="#f3f6f1" d="M74 150l184-4 1 17-184 4z"/>
     <path fill="#2370c2" d="M76 114l170 2-1 26-170 1z"/><path fill="#f3f6f1" d="M78 120l156 1v15l-156 1z"/>
@@ -40,11 +43,11 @@ const isiTempat = (id) => PROJECT.filter((p) => (TEMPAT.some((t) => t.id === p.t
 const selang = (l) => l.flatMap((x, i) => x.map((v, j) => [j, i, v])).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
 const TANAH = ["M18 176l26-34 52-14 70 8 66-12 52 20 24 34-26 30-62 16-78-6-70 8-42-20z", "M12 180l34-40 62-8 58 6 72-12 50 26 20 30-34 28-60 12-72-4-62 10-46-20z", "M22 172l30-32 60-10 64 4 60-6 46 24 20 26-30 32-58 10-70-2-60 8-48-24z"];
 
-// Pemberitahuan yang melayang di atas pulau, bentuknya ikut tempatnya: memo, balon, cat, kertas, asap, gelembung laut.
+// Pemberitahuan yang melayang di atas pulau, bentuknya ikut tempatnya: memo, balon, kotak game, kertas, asap, gelembung laut.
 const MELAYANG = {
   office: `<path fill="#f3f6f1" d="M3 6L172 2l25 22-3 54-84 3-14 17-8-16-83 1z"/><path fill="#c9d6ee" d="M172 2l1 23 24-1z"/>`,
   hiburan: `<path fill="#ffd23f" d="M42 3l58-3 56 4 38 20 4 24-14 22-44 14-32 3-8 0-34-3-44-15-18-22 6-24z"/><path fill="#ff8427" d="M92 85l16 0 5 9H87z"/>`,
-  galeri: `<path d="M20 14l34 2 22-14 26 10 36-8 14 12 34 2-8 18 18 14-20 12 4 20-32-2-18 16-24-12-28 10-14-14-38 4 4-20-26-10 18-16z"/>`,
+  warnet: `<path fill="#8be06a" d="M8 12h8V4h168v8h8v64h-8v8H58v8H46v-8H16v-8H8z"/>`,
   perpustakaan: `<path d="M4 14l48-10 48 12 50-12 46 10-2 72-46-10-48 12-50-12-46 10z"/>`,
   bengkel: `<path d="M22 60L4 44l12-20 28-4 18-16 36 2 20-6 34 14 28 2 16 22-12 20-30 8-24 14-32-6-26 6-26-14z"/>`,
   harta: `<path fill="#8fd0ff" d="M50 4l52-4 50 6 36 18 10 24-12 24-38 18-48 6-52-6-36-18-10-24 14-26z"/><path fill="#f3f6f1" d="M28 30l18-14 26-4-2 6-22 5-14 12z"/>`,

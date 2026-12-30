@@ -97,7 +97,7 @@ h2{font-size:clamp(28px,3.4vw,42px);font-weight:800;line-height:1.15;margin:0 0 
 .ket p .utuh{white-space:nowrap;color:inherit}
 /* Peta harta karun */
 .rak{position:relative;padding:96px 0 110px}
-.peta{--tintaPeta:#5c2b26;position:relative;color:var(--tinta);padding:52px 48px 56px;filter:drop-shadow(0 10px 12px #0006)}
+.peta{--tintaPeta:#5c2b26;position:relative;overflow-x:clip;color:var(--tinta);padding:52px 48px 56px;filter:drop-shadow(0 10px 12px #0006)}
 .kertasPeta{position:absolute;inset:0;background:linear-gradient(90deg,#0000 24.8%,#7a3b2e26 25%,#fff3 25.3%,#0000 27%,#0000 49.8%,#7a3b2e26 50%,#fff3 50.3%,#0000 52%,#0000 74.8%,#7a3b2e26 75%,#fff3 75.3%,#0000 77%),linear-gradient(#0000 49.8%,#7a3b2e26 50%,#fff3 50.4%,#0000 53%),#f0cf8a;
 clip-path:polygon(0 2%,5% 0,12% 1.4%,21% .2%,33% 1.6%,46% 0,58% 1.2%,71% .1%,84% 1.5%,94% 0,100% 2.4%,99.1% 14%,100% 27%,98.8% 39%,99.8% 52%,98.7% 66%,100% 79%,99.2% 90%,100% 98%,93% 100%,81% 98.6%,69% 100%,57% 98.5%,44% 99.8%,31% 98.4%,18% 100%,7% 98.7%,0 100%,.9% 87%,0 74%,1.2% 61%,.1% 48%,1.1% 34%,0 20%)}
 .peta header{position:relative}.peta h2{margin:0;color:var(--tintaPeta)}.peta header p{margin:4px 0 0;color:var(--tintaPeta);font-weight:600}
@@ -106,7 +106,7 @@ clip-path:polygon(0 2%,5% 0,12% 1.4%,21% .2%,33% 1.6%,46% 0,58% 1.2%,71% .1%,84%
 .pulau>svg{display:block;width:100%;overflow:visible;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
 .pulau:hover>svg,.pulau:focus-visible>svg{transform:translateY(-8px)}
 .pulau:focus-visible{outline-color:#d62f20;outline-offset:2px}
-.p-office{order:1;top:22px}.p-hiburan{order:2;top:-26px}.p-galeri{order:3;top:6px}.p-harta{order:4;top:14px}.p-bengkel{order:5;top:10px}.p-perpustakaan{order:6;top:10px}
+.p-office{order:1;top:22px}.p-hiburan{order:2;top:-26px}.p-warnet{order:3;top:6px}.p-harta{order:4;top:14px}.p-bengkel{order:5;top:10px}.p-perpustakaan{order:6;top:10px}
 .ombak{fill:none;stroke:#7a3b2e;stroke-opacity:.3;stroke-width:22;stroke-linejoin:round}
 .pasir{fill:#fff0c2;stroke:#fff0c2;stroke-width:12;stroke-linejoin:round}.rumput{fill:#3c9a68}
 .p-harta .rumput{fill:#f7dd9c}
@@ -115,7 +115,7 @@ clip-path:polygon(0 2%,5% 0,12% 1.4%,21% .2%,33% 1.6%,46% 0,58% 1.2%,71% .1%,84%
 .pulau:hover .kincir,.pulau:focus-visible .kincir{animation:putar 6s linear infinite}
 @keyframes putar{to{transform:rotate(1turn)}}
 /* Pulau tanpa project: baru berupa sketsa di peta */
-.sketsa .pasir{fill:#f6dfa9;stroke:#f6dfa9}.sketsa .rumput{fill:none}
+.sketsa .pasir{fill:#f6dfa9;stroke:#f6dfa9}.sketsa .rumput{fill:none}.sketsa .bangunan text{fill:#7a3b2e}
 .sketsa .bangunan path{fill:#f6dfa9;stroke:#7a3b2e;stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round;filter:none}
 .nama{position:relative;display:block;width:fit-content;max-width:100%;margin:-30px auto 0;padding:8px 20px 9px;background:var(--kertas);line-height:1.2;clip-path:polygon(0 6%,100% 0,98% 96%,2% 100%)}
 .nama b{display:block;font-size:22px;font-weight:800}.nama small{font-size:16px}
@@ -149,7 +149,7 @@ clip-path:polygon(0 2%,5% 0,12% 1.4%,21% .2%,33% 1.6%,46% 0,58% 1.2%,71% .1%,84%
 .p-office .melayang{--kiri:46%;--atas:-4px}
 .p-hiburan .melayang{--kiri:52%;--atas:-16px;padding-bottom:22px}
 .p-hiburan .melayang i:first-of-type{display:block;position:absolute;top:92%;left:50%;width:2px;height:30px;background:#7a3b2e}
-.p-galeri .melayang{--atas:12px;padding:20px 36px}.p-galeri .melayang svg{fill:#f7a3c4}
+.p-warnet .melayang{--kiri:40%;--atas:-8px;padding:14px 26px 22px}
 .p-perpustakaan .melayang{--atas:14px;padding:18px 26px}.p-perpustakaan .melayang svg{fill:var(--kertas)}
 .p-bengkel .melayang{--kiri:36%;--atas:-14px;padding:16px 30px 20px}.p-bengkel .melayang svg{fill:#dfe3ec}
 .p-harta .melayang{--kiri:62%;--atas:34px;padding:14px 26px 16px}
@@ -164,13 +164,13 @@ clip-path:polygon(0 2%,5% 0,12% 1.4%,21% .2%,33% 1.6%,46% 0,58% 1.2%,71% .1%,84%
 .rak{padding:84px 0 70px}
 .peta{margin:0 -14px;padding:38px 18px 44px}
 #pulau{grid-template-columns:1fr 1fr;gap:30px 14px;margin-top:26px}
-.pulau{top:0!important}.p-perpustakaan{order:3}.p-galeri{order:4}.p-bengkel{order:5}.p-harta{order:6}
+.pulau{top:0!important}.p-perpustakaan{order:3}.p-warnet{order:4}.p-bengkel{order:5}.p-harta{order:6}
 .nama{margin-top:-14px;padding:6px 12px 7px}.nama b{font-size:18px}
 .kompas{width:66px;right:24px;top:30px}.riak{display:none}#kapal{width:46px}#jalur path{stroke-width:4;stroke-dasharray:10 10}
 #lembar>div{padding:22px 20px 26px}#tutupLembar{right:18px;top:18px}
 #pulau{row-gap:84px;margin-top:84px}
 .melayang{max-width:158px;min-width:92px;min-height:50px;padding:9px 16px 14px;font-size:16px}
-.p-hiburan .melayang{padding-bottom:18px}.p-galeri .melayang{padding:15px 26px}.p-perpustakaan .melayang{padding:14px 20px}.p-bengkel .melayang{--kiri:44%;padding:12px 22px 15px}.p-harta .melayang{--kiri:54%;--atas:14px;padding:11px 20px 13px}
+.p-hiburan .melayang{padding-bottom:18px}.p-warnet .melayang{--kiri:50%;padding:11px 20px 18px}.p-perpustakaan .melayang{padding:14px 20px}.p-bengkel .melayang{--kiri:44%;padding:12px 22px 15px}.p-harta .melayang{--kiri:54%;--atas:14px;padding:11px 20px 13px}
 .p-hiburan .melayang i:first-of-type{height:18px}
 :is(.isi2,.isi3) .m0{--kiri:50%}.melayang:not(.m0){display:none}
 #pulau.ramai{row-gap:84px;margin-top:84px}
