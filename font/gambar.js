@@ -1,0 +1,187 @@
+// Cari font dari gambar tulisan. Pembandingnya ada di cocok.js.
+const kanvas2 = $("kanvas"), gb = { asli: null, dasar: null, pilih: null, warna: null, potongan: [], jumlah: 0 };
+const SISI = 2400;
+const bersih = (t) => [...t.replace(/\s/g, "")];
+
+$("buka").onclick = () => {
+  const buka = $("gambar").hidden;
+  $("gambar").hidden = !buka;
+  $("buka").setAttribute("aria-expanded", buka);
+};
+async function pakaiGambar(berkas) {
+  if (!berkas?.type.startsWith("image/")) return;
+  try { gb.asli = await createImageBitmap(berkas); } catch {
+    $("taruh").querySelector("p").textContent = "Gambar itu tidak bisa dibuka. Coba JPG atau PNG, atau";
+    return;
+  }
+  $("gambar").hidden = false;
+  $("buka").setAttribute("aria-expanded", true);
+  Object.assign(gb, { pilih: null, warna: null });
+  $("putar").value = 0;
+  $("kabar").textContent = "";
+  $("taruh").hidden = true;
+  $("olah").hidden = false;
+  putar();
+}
+$("pilih").onclick = $("ganti").onclick = () => $("berkas").click();
+$("berkas").onchange = (e) => { pakaiGambar(e.target.files[0]); e.target.value = ""; };
+addEventListener("paste", (e) => {
+  const f = [...e.clipboardData.files].find((x) => x.type.startsWith("image/"));
+  if (f) { e.preventDefault(); pakaiGambar(f); }
+});
+addEventListener("dragover", (e) => { e.preventDefault(); $("taruh").classList.add("siap"); });
+addEventListener("dragleave", () => $("taruh").classList.remove("siap"));
+addEventListener("drop", (e) => { e.preventDefault(); $("taruh").classList.remove("siap"); pakaiGambar(e.dataTransfer.files[0]); });
+
+function putar() {
+  const a = gb.asli, s = Math.min(SISI / a.width, SISI / a.height, 3), c = gb.dasar = document.createElement("canvas");
+  c.width = Math.round(a.width * s);
+  c.height = Math.round(a.height * s);
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.fillStyle = "#fff";
+  x.fillRect(0, 0, c.width, c.height);
+  x.translate(c.width / 2, c.height / 2);
+  x.rotate($("putar").value * Math.PI / 180);
+  x.drawImage(a, -c.width / 2, -c.height / 2, c.width, c.height);
+  kanvas2.width = c.width;
+  kanvas2.height = c.height;
+  lukis();
+  bacaNanti();
+}
+function lukis() {
+  const x = kanvas2.getContext("2d"), p = gb.pilih, { width: w, height: h } = kanvas2;
+  x.drawImage(gb.dasar, 0, 0);
+  if (!p) return;
+  x.fillStyle = "#1c2052b0";
+  x.beginPath();
+  x.rect(0, 0, w, h);
+  x.rect(p.x, p.y, p.w, p.h);
+  x.fill("evenodd");
+  x.strokeStyle = "#ffd23f";
+  x.lineWidth = 3 * w / kanvas2.clientWidth;
+  x.strokeRect(p.x, p.y, p.w, p.h);
+}
+
+let tarik = null;
+const letak = (e) => {
+  const r = kanvas2.getBoundingClientRect(), jepit = (v, m) => Math.max(0, Math.min(m, v));
+  return { x: jepit((e.clientX - r.left) * kanvas2.width / r.width, kanvas2.width - 1), y: jepit((e.clientY - r.top) * kanvas2.height / r.height, kanvas2.height - 1) };
+};
+kanvas2.onpointerdown = (e) => { tarik = { ...letak(e), cx: e.clientX, cy: e.clientY, geser: false }; kanvas2.setPointerCapture(e.pointerId); };
+kanvas2.onpointermove = (e) => {
+  if (!tarik) return;
+  if (Math.hypot(e.clientX - tarik.cx, e.clientY - tarik.cy) > 8) tarik.geser = true;
+  if (!tarik.geser) return;
+  const l = letak(e);
+  gb.pilih = { x: Math.min(l.x, tarik.x), y: Math.min(l.y, tarik.y), w: Math.abs(l.x - tarik.x), h: Math.abs(l.y - tarik.y) };
+  lukis();
+};
+kanvas2.onpointerup = () => {
+  if (!tarik) return;
+  if (!tarik.geser) {
+    const p = gb.dasar.getContext("2d").getImageData(Math.max(0, tarik.x - 1), Math.max(0, tarik.y - 1), 3, 3).data;
+    gb.warna = [0, 1, 2].map((k) => { let s = 0; for (let i = k; i < p.length; i += 4) s += p[i]; return s / (p.length / 4); });
+  } else if (gb.pilih.w < 10 || gb.pilih.h < 10) { gb.pilih = null; lukis(); }
+  tarik = null;
+  baca();
+};
+kanvas2.onpointercancel = () => tarik = null;
+$("putar").oninput = putar;
+$("otomatis").onclick = () => { gb.warna = null; baca(); };
+
+let jedaBaca;
+const bacaNanti = () => { clearTimeout(jedaBaca); jedaBaca = setTimeout(baca, 150); };
+$("isi").oninput = bacaNanti;
+function baca() {
+  clearTimeout(jedaBaca);
+  if (!gb.dasar) return;
+  $("otomatis").hidden = !gb.warna;
+  if (gb.warna) $("otomatis").querySelector("i").style.background = `rgb(${gb.warna})`;
+  const huruf = bersih($("isi").value), kotakTampil = $("potongan");
+  kotakTampil.replaceChildren();
+  gb.potongan = [];
+  if (!huruf.length) return;
+  const p = gb.pilih || { x: 0, y: 0, w: gb.dasar.width, h: gb.dasar.height };
+  const s = Math.min(240 / p.h, 1500 / p.w), c = document.createElement("canvas");
+  c.width = Math.max(4, Math.round(p.w * s));
+  c.height = Math.max(4, Math.round(p.h * s));
+  const x = c.getContext("2d");
+  x.imageSmoothingQuality = "high";
+  x.drawImage(gb.dasar, p.x, p.y, p.w, p.h, 0, 0, c.width, c.height);
+  const { potongan, asli } = pisah(topeng(x.getImageData(0, 0, c.width, c.height), gb.warna), huruf.length);
+  gb.potongan = potongan;
+  gb.jumlah = asli;
+  potongan.forEach((m, i) => {
+    const t = document.createElement("canvas"), d = new ImageData(m.w, m.h), u = buat("span");
+    t.width = m.w;
+    t.height = m.h;
+    m.d.forEach((v, j) => { if (v) d.data.set([16, 35, 30, 255], j * 4); });
+    t.getContext("2d").putImageData(d, 0, 0);
+    t.setAttribute("aria-hidden", true);
+    u.append(t, huruf[i]);
+    kotakTampil.append(u);
+  });
+  kabar(potongan.length !== huruf.length ? "Hurufnya belum terbaca satu per satu. Rapatkan kotaknya ke tulisan, atau ketuk bagian dalam huruf."
+    : asli !== huruf.length ? "Periksa potongan di atas: tiap gambar harus pas satu huruf." : "");
+}
+function kabar(teks, ...tautan) { $("kabar").replaceChildren(teks, ...tautan); }
+
+if (!window.queryLocalFonts) $("barisLokal").remove();
+async function sidikLokal(huruf) {
+  const jeda = () => new Promise((r) => setTimeout(r));
+  const unik = [...new Set(huruf)], sidik = new Map(unik.map((h) => [h, new Uint8Array(lokal.daftar.length * REKAM)]));
+  const daftar = lokal.daftar.map((f) => [f[0], 400]);
+  for (let i = 0; i < daftar.length; i++) {
+    try {
+      await ambilGaya(daftar[i][0]);
+      const kurang = new Set(hurufKurang(daftar[i][0], "400", unik.join("")));
+      for (const h of unik) if (!kurang.has(h)) sidik.get(h).set(rekam(gambarHuruf(h, daftar[i][0], 400, 64), 64), i * REKAM);
+    } catch { /* font rusak dilewati */ }
+    if (i % 10 === 0) { kabar(`Membaca font di komputer ini: ${i} dari ${daftar.length}`); await jeda(); }
+  }
+  return { daftar, sidik };
+}
+
+$("tebak").onsubmit = async (e) => {
+  e.preventDefault();
+  const tombol = e.target.querySelector("[type=submit]");
+  baca();
+  const semua = bersih($("isi").value), pas = gb.potongan.length === semua.length;
+  if (!semua.length) { kabar("Ketik dulu tulisan yang ada di gambar."); $("isi").focus(); return; }
+  if (!pas) return;
+  const pakai = semua.map((h, i) => [h, gb.potongan[i]]).filter(([h]) => HURUF.includes(h));
+  if (!pakai.length) { kabar("Yang bisa dibandingkan hanya huruf A-Z dan angka."); return; }
+  const huruf = pakai.map((x) => x[0]);
+  tombol.disabled = true;
+  try {
+    let tambahan, gagalLokal = "";
+    if ($("pakaiLokal")?.checked) try {
+      await ambilLokal();
+      tambahan = await sidikLokal(huruf);
+    } catch { $("pakaiLokal").checked = false; gagalLokal = "Font di komputer ini tidak ikut dibandingkan karena belum diizinkan. "; }
+    kabar("Membandingkan...");
+    const muatFont = async (nama, berat, teks) => {
+      await ambilGaya(nama, [String(berat)]);
+      await document.fonts.load(`${berat} 40px "${nama}"`, teks);
+    };
+    const temuan = await cocokkan(huruf.join(""), pakai.map((x) => x[1]), { muatFont, tambahan, kemajuan: (v) => kabar(`Membandingkan... ${Math.round(v * 100)}%`) });
+    if (!temuan.length) throw new Error("kosong");
+    cocok = new Map();
+    for (const t of temuan) if (!cocok.has(t.nama) && cocok.size < 20) cocok.set(t.nama, { urut: cocok.size, berat: t.berat, miring: t.miring });
+    $("teks").value = $("isi").value.trim();
+    $("cari").value = $("jenis").value = "";
+    saring();
+    const wtf = buat("a", "", "WhatTheFont");
+    wtf.href = "https://www.myfonts.com/pages/whatthefont";
+    wtf.target = "_blank";
+    wtf.rel = "noopener";
+    const awalan = temuan[0].skor < .1 ? `Paling mirip: ${temuan[0].nama}. Bandingkan dengan contoh di bawah.`
+      : temuan[0].skor < .2 ? "Ketemu beberapa yang mirip. Bandingkan dengan contoh di bawah."
+      : "Tidak ada yang benar-benar sama, ini yang paling mendekati. Font berbayar atau dari dafont bisa dicari di ";
+    kabar(gagalLokal + awalan, ...temuan[0].skor < .2 ? [] : [wtf, "."]);
+    $("jumlah").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "center" });
+  } catch {
+    kabar("Gagal membandingkan. Periksa internet, lalu coba lagi.");
+  }
+  tombol.disabled = false;
+};

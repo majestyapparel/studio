@@ -25,7 +25,7 @@ main{max-width:1240px;margin:auto;padding:22px 24px 120px}
 button{font:inherit;font-weight:600;min-height:46px;padding:8px 20px;border:0;background:var(--kuning);color:var(--tinta);cursor:pointer;white-space:nowrap}
 button:hover{background:#ffc400}
 button:disabled{background:var(--garis);cursor:default}
-.contoh{font-size:var(--u,64px);line-height:1.3;margin-top:8px;overflow-wrap:anywhere;white-space:pre-wrap;overflow:hidden;padding:.08em .06em;transition:opacity .2s}
+.contoh{font-size:var(--u,64px);line-height:1.3;margin-top:8px;overflow-wrap:anywhere;white-space:pre-wrap;overflow:hidden;padding:.08em .06em}
 .contoh.tunggu{opacity:0}
 .contoh+.contoh{margin-top:0}
 .catatan{margin:6px 0 0;font-size:16px;color:#9a3412}
@@ -37,3 +37,31 @@ button:disabled{background:var(--garis);cursor:default}
 .contoh{font-size:min(var(--u,64px),calc(var(--u,64px)*.45 + 5vw))}}
 @media(max-width:560px){.atas{align-items:flex-start}button{padding:8px 16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#buka{margin-top:18px}
+#gambar{background:#29306e;color:var(--kertas);margin-top:-1px;padding:24px max(24px,calc(50% - 596px)) 28px}
+header:has(+#gambar:not([hidden])){padding-bottom:24px}
+#gambar :focus-visible{outline-color:var(--kuning)}
+.taruh{border:2px dashed var(--redup);padding:34px 24px;text-align:center}
+.taruh.siap{background:#39418c}
+.taruh p{margin:0 0 14px}.taruh .kecil{margin:16px 0 0;font-size:16px;color:var(--redup)}
+.olah{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px}
+#kanvas{display:block;max-width:100%;max-height:min(460px,60vh);touch-action:none;cursor:crosshair;background:#fff}
+.setel{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:12px}
+.setel label{display:flex;align-items:center;gap:10px;font-weight:600}
+.setel input{width:170px;accent-color:var(--kuning)}
+.sepi{background:none;color:inherit;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+.sepi:hover{background:none;text-decoration-thickness:2px}
+.sepi i{display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:-4px;border:2px solid var(--kertas)}
+.cara{margin:0 0 16px;padding-left:22px}.cara li{margin-bottom:4px}
+#tebak label:not(.centang){display:block;font-weight:600}
+#isi{display:block;width:100%;height:50px;margin-top:4px;padding:0 12px;border:0;border-radius:0;background:var(--kertas);color:var(--tinta);font:inherit;font-size:20px;font-weight:400}
+#potongan{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#potongan span{background:var(--kertas);color:var(--tinta);padding:5px 6px 2px;text-align:center;font-size:16px;line-height:1.3}
+#potongan canvas{display:block;height:40px;width:auto;margin:0 auto 2px}
+#tebak .centang{display:flex;align-items:center;gap:10px;margin:14px 0;min-height:32px;cursor:pointer}
+#tebak button[type=submit]{margin-top:12px}
+#kabar{margin:12px 0 0}#kabar a{color:inherit;font-weight:600}
+.info{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px}
+#alat select:disabled{opacity:.55}
+@media(max-width:900px){.olah{grid-template-columns:minmax(0,1fr);gap:22px}}
+#tebak .centang{align-items:flex-start;line-height:1.35}.centang input{flex:none}

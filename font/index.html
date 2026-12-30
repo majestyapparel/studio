@@ -17,25 +17,58 @@
   <a class="kembali" href="../">Kembali ke Studio</a>
   <h1>Unduh font</h1>
   <p>Semua berlisensi terbuka: boleh dipakai untuk jersey, cetakan, dan jualan.</p>
+  <button id="buka" type="button" aria-expanded="false" aria-controls="gambar">Cari font dari gambar</button>
 </header>
+<section id="gambar" aria-label="Cari font dari gambar" hidden>
+  <div class="taruh" id="taruh">
+    <p>Tempel gambar (Ctrl+V), seret ke sini, atau</p>
+    <button id="pilih" type="button">Pilih gambar</button>
+    <input id="berkas" type="file" accept="image/*" hidden>
+    <p class="kecil">Gambar diolah di perangkat ini saja, tidak dikirim ke mana pun.</p>
+  </div>
+  <div class="olah" id="olah" hidden>
+    <div>
+      <canvas id="kanvas" tabindex="0" aria-label="Gambar. Tarik untuk memilih satu baris tulisan, ketuk huruf untuk memilih warnanya."></canvas>
+      <div class="setel">
+        <label>Putar <input id="putar" type="range" min="-30" max="30" step="0.5" value="0"></label>
+        <button id="otomatis" class="sepi" type="button" hidden><i></i>Batalkan pilihan warna</button>
+        <button id="ganti" class="sepi" type="button">Ganti gambar</button>
+      </div>
+    </div>
+    <form id="tebak">
+      <ol class="cara">
+        <li>Tarik kotak di sekitar satu baris tulisan.</li>
+        <li>Kalau hurufnya punya garis tepi atau latarnya ramai, ketuk bagian dalam huruf.</li>
+        <li>Ketik tulisannya, besar kecilnya harus sama.</li>
+      </ol>
+      <label>Tulisan di gambar<input id="isi" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div id="potongan"></div>
+      <label class="centang" id="barisLokal"><input id="pakaiLokal" type="checkbox"><span>Bandingkan juga dengan font di komputer ini. Font dari dafont ikut terbaca kalau sudah dipasang.</span></label>
+      <button type="submit">Cari yang mirip</button>
+      <p id="kabar" role="status"></p>
+    </form>
+  </div>
+</section>
 <form id="alat" role="search">
   <label class="lebar">Tulisan contoh<input id="teks" maxlength="60" autocomplete="off" spellcheck="false"></label>
   <label>Cari nama font<input id="cari" type="search" autocomplete="off" spellcheck="false"></label>
   <label>Jenis<select id="jenis">
     <option value="">Semua jenis</option><option value="jersey">Cocok untuk jersey</option><option value="display">Judul dan hiasan</option>
-    <option value="tangan">Tulisan tangan</option><option value="sans">Tanpa kait (sans)</option><option value="serif">Berkait (serif)</option><option value="mono">Mesin tik (mono)</option>
+    <option value="tangan">Tulisan tangan</option><option value="sans">Tanpa kait (sans)</option><option value="serif">Berkait (serif)</option><option value="mono">Mesin tik (mono)</option><option value="lokal">Terpasang di komputer ini</option>
   </select></label>
   <label>Urutan<select id="urut"><option value="populer">Terpopuler</option><option value="baru">Terbaru</option><option value="nama">Nama A-Z</option></select></label>
   <label>Ukuran<select id="ukuran"><option value="40">Kecil</option><option value="64">Sedang</option><option value="104">Besar</option></select></label>
   <label class="centang"><input id="varian" type="checkbox">Tampilkan semua ketebalan</label>
 </form>
 <main>
-  <p id="jumlah" role="status"></p>
+  <div class="info"><p id="jumlah" role="status"></p><button id="semua" class="sepi" type="button" hidden>Tampilkan semua font</button></div>
   <ol id="daftar"></ol>
   <button id="lagi" type="button" hidden>Tampilkan 25 lagi</button>
 </main>
 <noscript><p>Halaman ini butuh JavaScript.</p></noscript>
 <script src="daftar.js?1"></script>
+<script src="cocok.js?1"></script>
 <script src="font.js?1"></script>
+<script src="gambar.js?1"></script>
 </body>
 </html>

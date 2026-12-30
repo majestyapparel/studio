@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>Rekam bentuk huruf</title><p id="s">Mulai...</p>
+<script src="../font/daftar.js"></script><script src="../font/cocok.js"></script>
+<script>
+// Dibuka lewat alat/sidik.py. Merekam bentuk 62 huruf dari tiap font (tebal 400, 700, 900 bila ada).
+// Disimpan sebagai teks base64: berkas .bin dicegat pengelola unduhan seperti IDM.
+const teks64 = (b) => btoa(Array.from(b, (v) => String.fromCharCode(v)).join(""));
+(async () => {
+  const kerja = [], gagal = [];
+  for (const f of FONT) {
+    const b = f[7].filter((g) => !g.endsWith("i")).map(Number), dekat = (n) => b.reduce((a, x) => Math.abs(x - n) < Math.abs(a - n) ? x : a, b[0]);
+    if (b.length) for (const n of new Set([dekat(400), ...[700, 900].filter((x) => b.includes(x))])) kerja.push([f[0], n]);
+  }
+  const data = [...HURUF].map(() => new Uint8Array(kerja.length * REKAM));
+  let i = 0, n = 0;
+  async function pekerja() {
+    while (i < kerja.length) {
+      const k = i++, [nama, berat] = kerja[k];
+      for (let coba = 0; ; coba++) try {
+        const r = await fetch(`https://fonts.googleapis.com/css2?family=${encodeURIComponent(nama)}:wght@${berat}`);
+        if (!r.ok) throw r.status;
+        const blok = [...(await r.text()).matchAll(/\/\* ([\w-]+) \*\/\s*@font-face \{([^}]+)\}/g)], latin = blok.find((b) => b[1] === "latin");
+        if (!latin) throw "latin";
+        const buf = await (await fetch(latin[2].match(/url\(([^)]+)\)/)[1])).arrayBuffer();
+        const wajah = new FontFace("uji" + k, buf, { weight: String(berat) });
+        await wajah.load();
+        document.fonts.add(wajah);
+        const c = kanvasHuruf, lebar = (h, cad) => { c.font = `${berat} 100px "uji${k}",${cad}`; return c.measureText(h).width; };
+        [...HURUF].forEach((h, j) => {
+          if (lebar(h, "monospace") !== lebar(h, "serif")) return;
+          data[j].set(rekam(gambarHuruf(h, "uji" + k, berat, 96), 96), k * REKAM);
+        });
+        document.fonts.delete(wajah);
+        break;
+      } catch (e) {
+        if (coba === 3) { gagal.push(nama + " " + berat + " " + e); break; }
+        await new Promise((r) => setTimeout(r, 1000 * (coba + 1)));
+      }
+      s.textContent = `${++n} / ${kerja.length}`;
+    }
+  }
+  await Promise.all(Array.from({ length: 24 }, pekerja));
+  for (let j = 0; j < HURUF.length; j++) await fetch("/simpan/" + HURUF.charCodeAt(j) + ".txt", { method: "POST", body: teks64(data[j]) });
+  await fetch("/simpan/daftar.json", { method: "POST", body: JSON.stringify(kerja) });
+  await fetch("/selesai", { method: "POST", body: `${kerja.length} rekaman; gagal: ${gagal.join("; ") || "tidak ada"}` });
+  s.textContent = "Selesai";
+})();
+</script>

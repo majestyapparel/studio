@@ -2,8 +2,9 @@ const $ = (id) => document.getElementById(id);
 const LANGKAH = 25;
 const isian = ["teks", "cari", "jenis", "urut", "ukuran"];
 const awal = { teks: "Majesty 1234567890", cari: "", jenis: "", urut: "populer", ukuran: "64" };
-const NAMA_JENIS = { sans: "Tanpa kait", serif: "Berkait", display: "Judul dan hiasan", tangan: "Tulisan tangan", mono: "Mesin tik" };
+const NAMA_JENIS = { sans: "Tanpa kait", serif: "Berkait", display: "Judul dan hiasan", tangan: "Tulisan tangan", mono: "Mesin tik", lokal: "Terpasang di komputer ini" };
 let hasil = [], tampil = 0;
+let cocok = null; // hasil pencarian dari gambar: Map nama -> { urut, berat, miring }
 
 // ---- daftar ----
 function buat(tag, kelas, isi) {
@@ -15,7 +16,8 @@ function buat(tag, kelas, isi) {
 const ukuranBerkas = (b) => b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + " KB" : (b / 1e6).toFixed(1).replace(".", ",") + " MB";
 const contohTeks = () => $("teks").value.trim() || awal.teks;
 
-function gayaUtama([, , jersey, , , , , gaya]) {
+function gayaUtama([nama, , jersey, , , , , gaya]) {
+  if (cocok?.has(nama)) return String(cocok.get(nama).berat);
   if (jersey && gaya.includes("700")) return "700";
   return gaya.includes("400") ? "400" : gaya[0];
 }
@@ -27,9 +29,14 @@ function baris(f) {
   tombol.type = "button";
   tombol.setAttribute("aria-label", "Unduh " + nama);
   tombol.onclick = () => unduh(f, tombol);
-  const rinci = [NAMA_JENIS[jenis], gaya.length > 1 ? gaya.length + " gaya" : "", variabel ? "variabel" : "", "ZIP " + ukuranBerkas(besar)];
-  ket.append(buat("h2", "", nama), buat("p", "", "oleh " + pembuat), buat("p", "", rinci.filter(Boolean).join(", ")));
-  atas.append(ket, tombol);
+  const lokal = jenis === "lokal", miring = cocok?.get(nama)?.miring;
+  const rinci = lokal ? [NAMA_JENIS.lokal] : [NAMA_JENIS[jenis], gaya.length > 1 ? gaya.length + " gaya" : "", variabel ? "variabel" : "", "ZIP " + ukuranBerkas(besar)];
+  ket.append(buat("h2", "", nama));
+  if (!lokal) ket.append(buat("p", "", "oleh " + pembuat));
+  ket.append(buat("p", "", rinci.filter(Boolean).join(", ")));
+  if (miring) ket.append(buat("p", "", `Di gambar hurufnya miring sekitar ${Math.abs(miring)}° ke ${miring > 0 ? "kanan" : "kiri"}`));
+  atas.append(ket);
+  if (!lokal) atas.append(tombol);
   li.append(atas);
   isiContoh(li);
   return li;
@@ -52,6 +59,7 @@ function isiContoh(li) {
 // ---- pratinjau: huruf baru diambil saat barisnya hampir terlihat ----
 const lembar = new Map();
 function ambilGaya(nama, gaya) {
+  if (lokal.muat.has(nama)) return lokal.muat.get(nama)();
   const daftar = gaya.map((g) => [g.endsWith("i") ? 1 : 0, parseInt(g)]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const alamat = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(nama).replace(/%20/g, "+")
     + ":ital,wght@".replace("ital,", daftar.some((d) => d[0]) ? "ital," : "")
@@ -98,6 +106,24 @@ const pengamat = new IntersectionObserver((isi) => {
   for (const i of isi) if (i.isIntersecting) { pengamat.unobserve(i.target); muat(i.target); }
 }, { rootMargin: "500px" });
 
+// ---- font yang terpasang di komputer pengunjung (Chrome dan Edge di komputer) ----
+const lokal = { daftar: null, muat: new Map() };
+async function ambilLokal() {
+  if (lokal.daftar) return;
+  const ada = await queryLocalFonts(), nama = new Set(FONT.map((f) => f[0])), daftar = [];
+  for (const f of ada) {
+    let n = f.fullName;
+    if (nama.has(n)) n += " (komputer ini)";
+    if (nama.has(n)) continue;
+    nama.add(n);
+    let janji;
+    lokal.muat.set(n, () => janji ||= new FontFace(n, `local("${f.fullName.replace(/["\\]/g, "\\$&")}"), local("${f.postscriptName}")`).load().then((w) => document.fonts.add(w)));
+    daftar.push([n, "lokal", 0, 0, "", [], 0, ["400"], "", 0, ""]);
+  }
+  if (!daftar.length) throw new Error("kosong");
+  lokal.daftar = daftar;
+}
+
 // ---- saring ----
 function tambah() {
   $("daftar").append(...hasil.slice(tampil, tampil += LANGKAH).map(baris));
@@ -105,16 +131,20 @@ function tambah() {
 }
 function saring() {
   const cari = $("cari").value.trim().toLowerCase(), jenis = $("jenis").value, urut = $("urut").value;
-  hasil = FONT.filter((f) => f[0].toLowerCase().includes(cari) && (!jenis || (jenis === "jersey" ? f[2] : f[1] === jenis)));
-  if (urut === "baru") hasil.sort((a, b) => b[8].localeCompare(a[8]));
-  if (urut === "nama") hasil.sort((a, b) => a[0].localeCompare(b[0]));
+  const semua = cocok ? FONT.concat(lokal.daftar || []) : jenis === "lokal" ? lokal.daftar || [] : FONT;
+  hasil = semua.filter((f) => (!cocok || cocok.has(f[0])) && f[0].toLowerCase().includes(cari) && (!jenis || (jenis === "jersey" ? f[2] : f[1] === jenis)));
+  if (urut === "baru" && !cocok) hasil.sort((a, b) => b[8].localeCompare(a[8]));
+  if (cocok) hasil.sort((a, b) => cocok.get(a[0]).urut - cocok.get(b[0]).urut);
+  else if (urut === "nama") hasil.sort((a, b) => a[0].localeCompare(b[0]));
   pengamat.disconnect();
   $("daftar").replaceChildren();
   tampil = 0;
   tambah();
-  $("jumlah").textContent = hasil.length ? hasil.length.toLocaleString("id") + " font" : "";
+  $("jumlah").textContent = !hasil.length ? "" : hasil.length.toLocaleString("id") + (cocok ? " font paling mirip dengan gambar, dari yang termirip" : " font");
+  $("semua").hidden = !cocok;
+  $("urut").disabled = Boolean(cocok);
   if (!hasil.length) {
-    const li = buat("li", "kosong", "Tidak ada font dengan nama itu di sini. "), a = buat("a", "", "Cari di dafont");
+    const li = buat("li", "kosong", cocok ? "Tidak ada hasil gambar yang cocok dengan saringan ini. " : "Tidak ada font dengan nama itu di sini. "), a = buat("a", "", "Cari di dafont");
     a.href = "https://www.dafont.com/search.php?q=" + encodeURIComponent(cari);
     a.target = "_blank";
     a.rel = "noopener";
@@ -191,7 +221,7 @@ async function unduh([nama, , , , folder, berkas], tombol) {
 const q = new URLSearchParams(location.search);
 for (const i of isian) {
   $(i).value = q.get(i) ?? awal[i];
-  if ($(i).selectedIndex === -1) $(i).value = awal[i];
+  if ($(i).selectedIndex === -1 || $(i).value === "lokal") $(i).value = awal[i];
 }
 const pakaiUkuran = () => $("daftar").style.setProperty("--u", $("ukuran").value + "px");
 let jeda;
@@ -202,7 +232,18 @@ $("teks").oninput = () => {
   nanti(() => { document.querySelectorAll("#daftar li:not(.kosong)").forEach((li) => { pengamat.unobserve(li); pengamat.observe(li); }); simpan(); });
 };
 $("cari").oninput = () => nanti(saring);
-$("jenis").onchange = $("urut").onchange = saring;
+$("urut").onchange = saring;
+if (!window.queryLocalFonts) document.querySelector("option[value=lokal]").remove();
+$("jenis").onchange = async () => {
+  if ($("jenis").value === "lokal") try { await ambilLokal(); } catch {
+    $("jenis").value = "";
+    saring();
+    $("jumlah").textContent = "Browser belum diizinkan membaca font di komputer ini. Klik ikon di kiri alamat situs, izinkan Font, lalu coba lagi.";
+    return;
+  }
+  saring();
+};
+$("semua").onclick = () => { cocok = null; saring(); };
 $("ukuran").onchange = () => { pakaiUkuran(); simpan(); };
 $("varian").onchange = () => document.querySelectorAll("#daftar li:not(.kosong)").forEach(isiContoh);
 $("lagi").onclick = tambah;
