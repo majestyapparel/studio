@@ -143,7 +143,7 @@ function baca() {
   if (!huruf.length) return;
   const p = gb.pilih || { x: 0, y: 0, w: gb.dasar.width, h: gb.dasar.height };
   const baris = barisTeks($("isi").value), c = siapkanPotongan(p, baris.length);
-  const { potongan, asli, salah } = pisah(topeng(c.getContext("2d").getImageData(0, 0, c.width, c.height), gb.warna), baris.join("\n"));
+  const { potongan, asli, salah, terlihat } = pisah(topeng(c.getContext("2d").getImageData(0, 0, c.width, c.height), gb.warna), baris.join("\n"));
   gb.potongan = potongan;
   gb.jumlah = asli;
   gb.salah = salah;
@@ -157,10 +157,54 @@ function baca() {
     u.append(t, huruf[i] ?? "?");
     kotakTampil.append(u);
   });
-  kabar(salah ? `Baris ${salah} belum terbaca pas. Cek ketikannya, atau rapatkan kotaknya ke tulisan.`
+  const diketik = huruf.join(""), hampir = !SUSUNAN.includes(diketik) && SUSUNAN.some((s) => bedaKetik(diketik, s) <= Math.min(4, s.length * .12));
+  if (hampir) {
+    const b = buat("button", "sepi", "Isi A-Z otomatis");
+    b.type = "button";
+    b.onclick = isiOtomatis;
+    return kabar(salah ? `Baris ${salah} diketik ${[...baris[salah - 1]].length} huruf, di gambar terlihat sekitar ${terlihat}. ` : "Ketikannya hampir A-Z, tapi ada huruf yang beda. ", b);
+  }
+  kabar(salah ? `Baris ${salah} diketik ${[...baris[salah - 1]].length} huruf, di gambar terlihat sekitar ${terlihat}. Cek ketikannya, atau rapatkan kotaknya ke tulisan.`
     : potongan.length !== huruf.length ? "Hurufnya belum terbaca satu per satu. Rapatkan kotaknya ke tulisan, atau ketuk bagian dalam huruf."
     : asli !== huruf.length ? "Periksa potongan di atas: tiap gambar harus pas satu huruf." : "");
 }
+// Banyak huruf yang harus diganti supaya a sama dengan b.
+function bedaKetik(a, b) {
+  let d = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const e = [i];
+    for (let j = 1; j <= b.length; j++) e[j] = Math.min(d[j] + 1, e[j - 1] + 1, d[j - 1] + (a[i - 1] !== b[j - 1]));
+    d = e;
+  }
+  return d[b.length];
+}
+// Isi A-Z dan angka sesuai baris yang terlihat di gambar.
+async function isiOtomatis() {
+  if (!gb.dasar) return;
+  const tombol = $("isiAZ");
+  tombol.disabled = true;
+  kabar("Membaca susunan huruf...");
+  await new Promise((r) => setTimeout(r, 30));
+  try {
+    const dasar = gb.dasar, p = gb.pilih || { x: 0, y: 0, w: dasar.width, h: dasar.height }, c = siapkanPotongan(p, 5);
+    const t = await tebakSusunan(topeng(c.getContext("2d").getImageData(0, 0, c.width, c.height), gb.warna));
+    if (dasar !== gb.dasar) return;
+    if (!t || t.nilai > .22) kabar("Tidak terlihat susunan A-Z di gambar ini. Tarik kotak di sekitar hurufnya saja, atau ketik tulisannya sendiri.");
+    else {
+      // Judul dan hiasan yang dilewati dikeluarkan dari kotak pilihan.
+      if (t.lewat) {
+        const s = p.w / c.width, a = t.h / t.teks.split("\n").length * .12, x = Math.max(0, t.x - a), y = Math.max(0, t.y - a);
+        gb.pilih = { x: p.x + x * s, y: p.y + y * s, w: Math.min(c.width - x, t.w + a * 2) * s, h: Math.min(c.height - y, t.h + a * 2) * s };
+        lukis();
+      }
+      $("isi").value = t.teks;
+      baca();
+      if (!gb.salah) kabar("Sudah diisi. Cek potongan di atas: huruf di bawah tiap gambar harus sama.");
+    }
+  } catch { kabar("Gagal membaca susunan huruf. Periksa internet, lalu coba lagi."); }
+  finally { tombol.disabled = false; }
+}
+$("isiAZ").onclick = isiOtomatis;
 function kabar(teks, ...tautan) { $("kabar").replaceChildren(teks, ...tautan); }
 
 if (!window.queryLocalFonts) $("barisLokal").remove();
@@ -183,7 +227,7 @@ async function sidikLokal(huruf) {
 function ambilPakai(boleh = (h) => HURUF.includes(h)) {
   baca();
   const semua = bersih($("isi").value);
-  if (!semua.length) { kabar("Ketik dulu tulisan yang ada di gambar."); $("isi").focus(); return null; }
+  if (!semua.length) { kabar("Ketik dulu tulisan yang ada di gambar, atau klik Isi A-Z otomatis."); $("isi").focus(); return null; }
   if (gb.salah || gb.potongan.length !== semua.length) return null;
   const pakai = semua.map((h, i) => [h, gb.potongan[i]]).filter(([h]) => boleh(h));
   if (!pakai.length) { kabar("Yang bisa dibaca hanya huruf A-Z dan angka."); return null; }

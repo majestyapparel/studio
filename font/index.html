@@ -40,9 +40,10 @@
       <ol class="cara">
         <li>Tarik kotak di sekitar tulisannya.</li>
         <li>Kalau hurufnya punya garis tepi atau latarnya ramai, ketuk bagian dalam huruf.</li>
-        <li>Ketik tulisannya, besar kecilnya harus sama. Kalau di gambar ada beberapa baris, tekan Enter di tempat yang sama.</li>
+        <li>Kalau gambarnya berisi A-Z, klik Isi A-Z otomatis. Kalau berisi kata, ketik katanya dengan besar kecil yang sama. Tiap ganti baris, tekan Enter.</li>
       </ol>
       <label>Tulisan di gambar<textarea id="isi" rows="2" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+      <button id="isiAZ" class="sepi" type="button">Isi A-Z otomatis</button>
       <div id="potongan"></div>
       <label class="centang" id="barisLokal"><input id="pakaiLokal" type="checkbox"><span>Bandingkan juga dengan font di komputer ini. Font dari dafont ikut terbaca kalau sudah dipasang.</span></label>
       <div class="tombol2"><button type="submit">Cari yang mirip</button><button id="buatFont" class="kedua" type="button">Buat font dari gambar ini</button></div>
@@ -60,6 +61,7 @@
       <button id="unduhBuatan" type="button">Unduh font</button>
     </div>
     <label class="centang"><input id="isiKurang" type="checkbox" checked>Isi huruf yang tidak ada di gambar dengan font yang mirip</label>
+    <label class="centang" id="barisMiring" hidden><input id="miringkan" type="checkbox">Miring seperti di gambar</label>
     <p class="kecil">Punya gambar lain dengan font yang sama? Ganti gambarnya, lalu klik Buat font lagi. Huruf barunya ditambahkan ke font ini. <button id="ulangBuatan" class="sepi" type="button">Mulai dari kosong</button></p>
   </div>
 </section>
@@ -81,12 +83,12 @@
 </main>
 <noscript><p>Halaman ini butuh JavaScript.</p></noscript>
 <script src="daftar.js?1"></script>
-<script src="cocok.js?4"></script>
+<script src="cocok.js?5"></script>
 <script src="font.js?3"></script>
 <script src="jernih.js?1"></script>
-<script src="gambar.js?4"></script>
+<script src="gambar.js?5"></script>
 <script src="ttf.js?1"></script>
 <script src="setia.js?1"></script>
-<script src="buat.js?1"></script>
+<script src="buat.js?2"></script>
 </body>
 </html>

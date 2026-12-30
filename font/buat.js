@@ -122,6 +122,11 @@ async function tambahHuruf(pakai) {
   }
   if (!(S > 0)) throw new Error("ukuran");
   const lebar = [], celah = [], tebal = [], miring = buatan.miring = ukurMiring(acuan);
+  if (!buatan.huruf.size) {
+    buatan.condong = miring;
+    $("miringkan").checked = miring > 5;
+    $("barisMiring").hidden = miring <= 5;
+  }
   const setia = await jiplakSetia(ada.map((x) => x.m), miring, potonganMentah(), S, (v) => kabar(`Membuat font... ${Math.round(v * 100)}%`));
   buatan.buram = setia?.buram;
   buatan.pekat = setia?.pekat;
@@ -163,7 +168,10 @@ function susunBuatan() {
     if (kecilJadiBesar && /[A-Z]/.test(h)) kode.push(h.toLowerCase().charCodeAt(0));
     daftar.push(a ? { h, asli: true, kode, maju: Math.max(...titikGaris(a.garis).map((p) => p[0])) + buatan.celah, garis: a.garis.map((g) => g.map(([x, y, s]) => [x + buatan.celah / 2, y, s])) } : { h, kode, ...b });
   }
-  return daftar;
+  // Font miring dijiplak tegak supaya teliti, lalu dimiringkan lagi seperti di gambar.
+  if (!$("miringkan").checked) return daftar;
+  const t = Math.tan(buatan.condong * Math.PI / 180);
+  return daftar.map((d) => d.h ? { ...d, garis: d.garis.map((g) => g.map(([x, y, s]) => [x + (y - 350) * t, y, s])) } : d);
 }
 const namaBuatan = () => $("namaFont").value.replace(/[^A-Za-z0-9 ]/g, "").trim().slice(0, 28) || "Font Buatan";
 async function tampilBuatan() {
@@ -201,7 +209,7 @@ $("buatFont").onclick = async (e) => {
   }
   e.target.disabled = false;
 };
-$("isiKurang").onchange = $("namaFont").onchange = () => tampilBuatan();
+$("isiKurang").onchange = $("miringkan").onchange = $("namaFont").onchange = () => tampilBuatan();
 $("ketikBuatan").oninput = () => $("cobaBuatan").textContent = $("ketikBuatan").value || " ";
 $("ulangBuatan").onclick = () => {
   buatan.huruf.clear();
