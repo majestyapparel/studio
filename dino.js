@@ -26,15 +26,22 @@ function susunNaskah() {
   const tambah = (lama, pose) => naskah.push({ lama, pose });
   const di = (i, x, y, lain) => ({ x: kotak[i].x + x * kotak[i].s, y: kotak[i].y + y * kotak[i].s, ...lain });
   // Berjalan di tanah satu pulau.
-  const jalanDi = (i, dari, ke, lain = {}, laju = 1) => dari !== ke && tambah(Math.abs(ke - dari) * kotak[i].s / (cepat * laju), (f) => di(i, antara(dari, ke, f), TANAH_Y, { hadap: Math.sign(ke - dari), lari: 1, ...(typeof lain === "function" ? lain(f) : lain) }));
+  const jalanDi = (lama, i, dari, ke, lain = {}) => dari !== ke && tambah(lama, (f) => di(i, antara(dari, ke, f), TANAH_Y, { hadap: Math.sign(ke - dari), lari: 1, ...(typeof lain === "function" ? lain(f) : lain) }));
   const lompat = (lama, i, [x0, y0], [x1, y1], tinggi, lain) => tambah(lama, (f) => di(i, antara(x0, x1, f), antara(y0, y1, f) - tinggi * lengkung(f), { hadap: x1 < x0 ? -1 : 1, ...(typeof lain === "function" ? lain(f) : lain) }));
   // Antar pulau: mendatar keluar-masuk dari samping, menurun mendarat di atap pulau berikutnya.
   const lintas = kotak.slice(1).map((b, i) => {
     const a = kotak[i], dx = b.x - a.x, dy = b.y - a.y, tegak = Math.abs(dx) < Math.abs(dy), sisi = Math.sign(dx) || 1;
     return tegak ? { tegak, sisi: 1, keluar: 160, masuk: 160, atap: ATAP[TEMPAT[i + 1].id] } : { sisi, keluar: 160 + sisi * 130, masuk: 160 - sisi * 130 };
   });
-  const masukKe = (i, x, lain) => { const l = lintas[i - 1]; l.tegak ? lompat(.6, i, [160, l.atap], [x, TANAH_Y], 34, lain) : jalanDi(i, l.masuk, x, lain); };
+  const masukKe = (lama, i, x, lain) => { const l = lintas[i - 1]; l.tegak ? lompat(lama, i, [160, l.atap], [x, TANAH_Y], 34, lain) : jalanDi(lama, i, l.masuk, x, lain); };
+  // Permintaan owner: adegan di satu pulau paling lama 2 detik. Kalau jumlahnya lebih, semuanya dirapatkan.
+  let awal = 0;
+  const tutupPulau = () => {
+    const babakPulau = naskah.slice(awal), total = babakPulau.reduce((a, n) => a + n.lama, 0);
+    if (total > 2) for (const n of babakPulau) n.lama *= 2 / total;
+  };
   const menyeberang = (i, lain = {}, laju = 1) => {
+    tutupPulau();
     const l = lintas[i], A = di(i, l.keluar, TANAH_Y), B = di(i + 1, l.masuk, l.tegak ? l.atap : TANAH_Y);
     const sa = titik[i] + (l.tegak ? 0 : 130 * kotak[i].s), sb = titik[i + 1] - (l.tegak ? 170 - l.atap : 130) * kotak[i + 1].s, qa = garis.getPointAtLength(sa), qb = garis.getPointAtLength(sb);
     tambah((sb - sa) / (cepat * laju), (f) => {
@@ -45,71 +52,71 @@ function susunNaskah() {
     });
   };
 
-  // Office: memanjat dinding, berdiri di atap, terpeleset, memantul di atap sebelah, lalu jatuh.
-  jalanDi(0, 30, 44);
-  tambah(2.8, (f) => di(0, 44, antara(TANAH_Y, 74, f + .045 * Math.sin(f * Math.PI * 8)), { putar: -20 * Math.min(1, f * 8) + 9 * Math.sin(f * Math.PI * 16), lari: 1 }));
-  lompat(.45, 0, [44, 74], [98, 34], 26, (f) => ({ putar: -20 * (1 - f) }));
-  tambah(.9, (f) => di(0, 98, 34, { hadap: f > .3 && f < .7 ? -1 : 1 }));
-  tambah(.45, (f) => di(0, antara(98, 148, f), 33, { lari: 1 }));
-  tambah(.7, (f) => di(0, 150, 32, { putar: 14 * Math.sin(f * 16) * (1 - f) + 30 * f * f, lari: 1 }));
-  lompat(.45, 0, [150, 32], [200, 78], 14, (f) => ({ putar: 30 + 160 * f, tengah: 1 }));
-  lompat(.5, 0, [200, 78], [272, TANAH_Y], 34, (f) => ({ putar: 190 + 170 * f, tengah: 1 }));
-  tambah(1, (f) => di(0, 272, TANAH_Y, { gepeng: 1 - .45 * Math.exp(-7 * f) * Math.cos(f * 22), pusing: 1 }));
-  jalanDi(0, 272, lintas[0].keluar);
-  menyeberang(0);
+  // Office: mendarat dari pegas, memanjat dinding, terpeleset di atap, memantul di atap sebelah, lalu jatuh.
+  const penyet = (f) => 1 - .45 * Math.exp(-5 * f) * Math.cos(f * 12);
+  tambah(.25, (f) => di(0, 44, TANAH_Y, { gepeng: penyet(f), asap: Math.sin(Math.PI * f) * 1.4, pantai: f < .5 }));
+  tambah(.75, (f) => di(0, 44, antara(TANAH_Y, 74, f + .05 * Math.sin(f * Math.PI * 4)), { putar: -20 * Math.min(1, f * 8) + 9 * Math.sin(f * Math.PI * 8), lari: 1 }));
+  lompat(.2, 0, [44, 74], [98, 34], 26, (f) => ({ putar: -20 * (1 - f) }));
+  tambah(.2, (f) => di(0, antara(98, 150, f), 33, { lari: 1, putar: 30 * f * f }));
+  lompat(.2, 0, [150, 33], [200, 78], 14, (f) => ({ putar: 30 + 160 * f, tengah: 1 }));
+  lompat(.2, 0, [200, 78], [lintas[0].keluar, TANAH_Y], 34, (f) => ({ putar: 190 + 170 * f, tengah: 1 }));
+  tambah(.2, (f) => di(0, lintas[0].keluar, TANAH_Y, { gepeng: penyet(f), pusing: 1 }));
+  menyeberang(0, (f) => ({ pusing: f < .2 }));
 
   // Distrik Hiburan: naik bianglala dua putaran.
-  masukKe(1, 206);
-  lompat(.5, 1, [206, TANAH_Y], [214, 158], 26, (f) => ({ skala: antara(1, .6, f) }));
-  tambah(6, (f) => { const e = f - Math.sin(2 * Math.PI * f) / (2 * Math.PI), a = e * 4 * Math.PI; return di(1, 214 - 58 * Math.sin(a), 100 + 58 * Math.cos(a), { skala: .6, kincir: e * 720 }); });
-  lompat(.5, 1, [214, 158], [262, TANAH_Y], 30, (f) => ({ skala: antara(.6, 1, f) }));
-  jalanDi(1, 262, lintas[1].keluar);
+  awal = naskah.length;
+  masukKe(.35, 1, 206);
+  lompat(.15, 1, [206, TANAH_Y], [214, 158], 26, (f) => ({ skala: antara(1, .6, f) }));
+  tambah(1.15, (f) => { const e = f - .5 * Math.sin(2 * Math.PI * f) / (2 * Math.PI), a = e * 4 * Math.PI; return di(1, 214 - 58 * Math.sin(a), 100 + 58 * Math.cos(a), { skala: .6, kincir: e * 720 }); });
+  lompat(.2, 1, [214, 158], [262, TANAH_Y], 30, (f) => ({ skala: antara(.6, 1, f) }));
+  jalanDi(.15, 1, 262, lintas[1].keluar);
   menyeberang(1);
 
-  // Warnet: masuk, main dua detik, keluar lagi.
-  masukKe(2, 223);
-  tambah(.6, (f) => di(2, 223, antara(172, 170, f), { skala: antara(1, .62, f), lari: 1, pintu: 1, tampak: Math.min(1, 3 - 3 * f) }));
-  tambah(2, (f) => di(2, 223, 170, { tampak: 0, layar: Math.sin(f * 40) > -.2 ? 1 : 0 }));
-  tambah(.6, (f) => di(2, 223, antara(170, 172, f), { skala: antara(.62, 1, f), lari: 1, pintu: 1, tampak: Math.min(1, 3 * f) }));
-  jalanDi(2, 223, lintas[2].keluar);
+  // Warnet: masuk, main sebentar, keluar lagi.
+  awal = naskah.length;
+  masukKe(.35, 2, 223);
+  tambah(.2, (f) => di(2, 223, antara(172, 170, f), { skala: antara(1, .62, f), lari: 1, pintu: 1, tampak: Math.min(1, 3 - 3 * f) }));
+  tambah(1, (f) => di(2, 223, 170, { tampak: 0, layar: Math.sin(f * 28) > -.2 ? 1 : 0 }));
+  tambah(.2, (f) => di(2, 223, antara(170, 172, f), { skala: antara(.62, 1, f), lari: 1, pintu: 1, tampak: Math.min(1, 3 * f) }));
+  jalanDi(.25, 2, 223, lintas[2].keluar);
   menyeberang(2);
 
-  // Perpustakaan: berlari mengelilingi gedungnya dua kali, lalu pusing.
-  masukKe(3, 160);
-  tambah(5, (f) => { const a = f * 4 * Math.PI, c = Math.cos(a); return di(3, 160 + 128 * Math.sin(a), antara(172, 156, Math.min(1, f * 12)) + 22 * c * Math.min(1, f * 12), { hadap: c < 0 ? -1 : 1, lari: 1, belakang: c < 0, skala: .9 + .1 * c }); });
-  tambah(1.8, (f) => di(3, 160, antara(178, 172, f), { pusing: 1, putar: 13 * Math.sin(f * 14) }));
-  const oleng = (f) => ({ pusing: 1, putar: 8 * Math.sin(f * 16) });
-  jalanDi(3, 160, lintas[3].keluar, oleng, .6);
-  menyeberang(3, (f) => (f < .3 ? { pusing: 1 } : {}));
+  // Perpustakaan: berlari mengelilingi gedungnya dua kali, lalu pusing. Pusingnya masih terbawa di jalan.
+  awal = naskah.length;
+  masukKe(.25, 3, 160);
+  tambah(1.1, (f) => { const a = f * 4 * Math.PI, c = Math.cos(a); return di(3, 160 + 128 * Math.sin(a), antara(172, 156, Math.min(1, f * 12)) + 22 * c * Math.min(1, f * 12), { hadap: c < 0 ? -1 : 1, lari: 1, belakang: c < 0, skala: .9 + .1 * c }); });
+  tambah(.4, (f) => di(3, 160, antara(178, 172, f), { pusing: 1, putar: 13 * Math.sin(f * Math.PI * 2) }));
+  jalanDi(.25, 3, 160, lintas[3].keluar, (f) => ({ pusing: 1, putar: 8 * Math.sin(f * Math.PI * 2) }));
+  menyeberang(3, (f) => (f < .6 ? { pusing: 1, putar: 8 * Math.sin(f * 24) } : {}));
 
   // Bengkel: garasi dibuka, dino masuk, keluar naik motor.
-  masukKe(4, 136);
-  tambah(.8, (f) => di(4, 136, TANAH_Y, { hadap: 1, garasi: halus(f) }));
-  tambah(.5, (f) => di(4, 136, antara(172, 169, f), { garasi: 1, lari: 1, skala: antara(1, .7, f), tampak: Math.min(1, 3 - 3 * f) }));
-  tambah(.8, () => di(4, 136, 169, { garasi: 1, tampak: 0 }));
+  awal = naskah.length;
   const kemudi = lintas[4].sisi;
-  tambah(.6, (f) => di(4, 136, antara(169, 174, f), { garasi: 1, naik: 1, hadap: kemudi, skala: antara(.7, 1, f), tampak: Math.min(1, 3 * f) }));
-  tambah(.6, (f) => di(4, 136 - kemudi * 6 * Math.sin(f * 40) * .2, 174, { garasi: 1, naik: 1, hadap: kemudi, putar: -20 * halus(f) }));
-  jalanDi(4, 136, lintas[4].keluar, (f) => ({ naik: 1, garasi: 1 - f, putar: -20 * (1 - f) }), 1.8);
+  masukKe(.35, 4, 136);
+  tambah(.25, (f) => di(4, 136, TANAH_Y, { garasi: halus(f) }));
+  tambah(.2, (f) => di(4, 136, antara(172, 169, f), { garasi: 1, lari: 1, skala: antara(1, .7, f), tampak: Math.min(1, 3 - 3 * f) }));
+  tambah(.25, () => di(4, 136, 169, { garasi: 1, tampak: 0 }));
+  tambah(.35, (f) => di(4, 136, antara(169, 174, f), { garasi: 1, naik: 1, hadap: kemudi, skala: antara(.7, 1, f), tampak: Math.min(1, 3 * f) }));
+  tambah(.25, (f) => di(4, 136, 174, { garasi: 1, naik: 1, hadap: kemudi, putar: -20 * halus(f) }));
+  jalanDi(.35, 4, 136, lintas[4].keluar, (f) => ({ naik: 1, garasi: 1 - f, putar: -20 * (1 - f) }));
   menyeberang(4, { naik: 1 }, 2);
 
   // Harta karun: parkir, ganti baju pantai, menyalakan api unggun, lalu dilontarkan pegas dari tanda X.
-  const m = -kemudi, duduk = 160 - m * 48;
+  awal = naskah.length;
+  const m = -kemudi, duduk = 160 - m * 48, turun = 160 + m * 40, santai = { parkir: 1, pantai: 1 };
   apiX = 160 - m * 98; parkirX = 160 + m * 100;
-  jalanDi(5, lintas[4].masuk, parkirX, (f) => ({ naik: 1, putar: 12 * Math.sin(f * Math.PI) }), 1);
-  lompat(.45, 5, [parkirX, 160], [160 + m * 40, TANAH_Y], 30, { parkir: 1 });
-  tambah(1.1, (f) => di(5, 160 + m * 40, TANAH_Y, { hadap: -m, parkir: 1, asap: Math.sin(Math.PI * f) * 1.5, pantai: f > .5 }));
-  const santai = { parkir: 1, pantai: 1 };
-  jalanDi(5, 160 + m * 40, duduk, santai, .7);
-  tambah(.9, (f) => di(5, duduk, TANAH_Y, { ...santai, hadap: -m, putar: 14 * Math.sin(Math.PI * f), api: f < .5 ? 0 : halus(2 * f - 1) }));
-  tambah(2.6, (f) => di(5, duduk, TANAH_Y, { ...santai, hadap: -m, api: 1, putar: 5 * Math.sin(f * 15) }));
-  jalanDi(5, duduk, 203, { ...santai, api: 1 }, .7);
-  tambah(.5, (f) => di(5, 203, TANAH_Y - 17 * f, { ...santai, api: 1, pegas: .35 * f }));
-  tambah(.6, (f) => di(5, 203, TANAH_Y - 48 * antara(.35, .15, halus(f)), { ...santai, api: 1, pegas: antara(.35, .15, halus(f)), gepeng: 1 - .25 * f }));
-  tambah(.1, (f) => di(5, 203, TANAH_Y - 48 * antara(.15, 1, f), { ...santai, api: 1, pegas: antara(.15, 1, f) }));
-  const dari = di(5, 203, TANAH_Y - 48), ke = di(0, 30, TANAH_Y), tinggi = Math.hypot(ke.x - dari.x, ke.y - dari.y) * .3;
-  tambah(1.9, (f) => ({ x: antara(dari.x, ke.x, f), y: antara(dari.y, ke.y, f) - tinggi * lengkung(f), pantai: 1, tengah: 1, putar: 720 * f, parkir: Math.max(0, 1 - 3 * f), api: Math.max(0, 1 - 2 * f), pegas: Math.max(0, (1 - 1.6 * f) * (1 + .25 * Math.sin(f * 50))) }));
-  tambah(1, (f) => di(0, 30, TANAH_Y, { gepeng: 1 - .45 * Math.exp(-7 * f) * Math.cos(f * 22), asap: Math.sin(Math.PI * f) * 1.4, pantai: f < .5 }));
+  jalanDi(.12, 5, lintas[4].masuk, parkirX, { naik: 1 });
+  lompat(.15, 5, [parkirX, 160], [turun, TANAH_Y], 30, { parkir: 1, hadap: -m });
+  tambah(.38, (f) => di(5, turun, TANAH_Y, { hadap: -m, parkir: 1, asap: Math.sin(Math.PI * f) * 1.5, pantai: f > .5 }));
+  jalanDi(.2, 5, turun, duduk, santai);
+  tambah(.65, (f) => di(5, duduk, TANAH_Y, { ...santai, hadap: -m, putar: 12 * Math.sin(Math.PI * f), api: halus(Math.min(1, f * 2.2)) }));
+  jalanDi(.2, 5, duduk, 203, { ...santai, api: 1 });
+  tambah(.12, (f) => di(5, 203, TANAH_Y - 17 * f, { ...santai, api: 1, pegas: .35 * f }));
+  tambah(.13, (f) => di(5, 203, TANAH_Y - 48 * antara(.35, .15, f), { ...santai, api: 1, pegas: antara(.35, .15, f), gepeng: 1 - .25 * f }));
+  tambah(.05, (f) => di(5, 203, TANAH_Y - 48 * antara(.15, 1, f), { ...santai, api: 1, pegas: antara(.15, 1, f) }));
+  tutupPulau();
+  const dari = di(5, 203, TANAH_Y - 48), ke = di(0, 44, TANAH_Y), tinggi = Math.hypot(ke.x - dari.x, ke.y - dari.y) * .3;
+  tambah(1.3, (f) => ({ x: antara(dari.x, ke.x, f), y: antara(dari.y, ke.y, f) - tinggi * lengkung(f), pantai: 1, tengah: 1, putar: 360 * f, parkir: Math.max(0, 1 - 3 * f), api: Math.max(0, 1 - 2 * f), pegas: Math.max(0, (1 - 1.6 * f) * (1 + .25 * Math.sin(f * 40))) }));
 
   detik = bagian * naskah[babak].lama;
   // Tanpa animasi, dino cukup berdiri di antara dua pulau pertama.
