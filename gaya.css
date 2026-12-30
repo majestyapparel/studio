@@ -160,6 +160,22 @@ clip-path:polygon(0 2%,5% 0,12% 1.4%,21% .2%,33% 1.6%,46% 0,58% 1.2%,71% .1%,84%
 :is(.isi2,.isi3) .melayang{max-width:158px;padding-left:16px;padding-right:16px;font-size:16px}
 :is(.isi2,.isi3) .m0{--kiri:21%}:is(.isi2,.isi3) .m1{--kiri:78%}.isi3 .m2{--kiri:50%;margin-bottom:72px}
 #pulau.ramai{row-gap:160px;margin-top:150px}
+/* Peta selebar layar. Di layar lebar pulaunya berjajar naik turun mengikuti jalur, supaya tetap muat satu layar. */
+@media(min-width:1000px){.peta{--lebar:min(calc(100vw - 64px),1560px);width:var(--lebar);left:50%;margin-left:calc(var(--lebar)/-2)}}
+@media(min-width:1700px){
+.peta{--lebar:calc(100vw - 64px);padding:56px 84px 64px}
+.peta header{position:absolute}
+.peta h2{font-size:clamp(42px,2.3vw,60px)}.peta header p{font-size:clamp(18px,1vw,25px)}
+#pulau,#pulau.ramai{grid-template-columns:repeat(6,1fr);gap:0;margin-top:112px;align-items:start}#pulau.ramai{margin-top:180px}
+.pulau{top:0!important;width:124%;margin-left:-12%}
+.pulau:nth-child(odd){margin-top:66%}.pulau:nth-child(n){order:0}
+.nama{padding:10px 24px 11px}.nama b{font-size:clamp(22px,1.2vw,31px)}.nama small{font-size:clamp(16px,.85vw,21px)}
+.isi1 .melayang{font-size:clamp(18px,.95vw,24px);max-width:clamp(210px,11.5vw,300px)}
+:is(.isi2,.isi3) .melayang{font-size:clamp(16px,.8vw,20px);max-width:clamp(150px,8vw,205px)}
+:is(.isi2,.isi3) .m0{--kiri:26%}:is(.isi2,.isi3) .m1{--kiri:72%}
+.kompas{top:auto;bottom:64px;right:96px;width:clamp(120px,7vw,180px)}#kapal{width:clamp(72px,4.2vw,108px)}#jalur path{stroke-width:6}
+.riak{width:110px}.r1{left:36%;top:78%}.r2{right:auto;left:40%;top:10%}.r3{left:69%;bottom:12%}
+}
 @media(max-width:760px){
 .rak{padding:84px 0 70px}
 .peta{margin:0 -14px;padding:38px 18px 44px}
