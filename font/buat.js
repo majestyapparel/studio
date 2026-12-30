@@ -81,9 +81,27 @@ function kemiripan(garis, m, k) {
 // Titik yang benar-benar dilewati garis (titik kendali kurva ada di luar garis).
 const titikGaris = (garis) => rincian(garis).flatMap((r, a) => r.map((b) => b.reduce((t, [i, f]) => [t[0] + garis[a][i][0] * f, t[1] + garis[a][i][1] * f], [0, 0])));
 // Batas huruf dihitung dari garisnya sendiri: kiri di 0, atas dan bawah tepat di a dan c.
-function rapatkan(garis, a, c) {
+function rapatkan(garis, a, c, f = 1) {
   const s = titikGaris(garis), x0 = Math.min(...s.map((p) => p[0])), y0 = Math.min(...s.map((p) => p[1])), y1 = Math.max(...s.map((p) => p[1]));
-  return garis.map((g) => g.map(([x, y, t]) => [x - x0, c + (y - y0) / (y1 - y0) * (a - c), t]));
+  return garis.map((g) => g.map(([x, y, t]) => [(x - x0) * f, c + (y - y0) / (y1 - y0) * (a - c), t]));
+}
+// Tinggi disamaratakan: huruf besar dan angka semuanya dari garis dasar sampai T, hanya ekor Q dan J yang boleh turun.
+// Huruf kecil disamakan per kelompok. Hasilnya batas atas, batas bawah, dan pembesaran supaya lebarnya ikut sebanding.
+const BESAR = /[A-Z0-9]/;
+function ukurKelompok(daftar) {
+  const ambil = (huruf, sisi) => { const l = daftar.filter((x) => huruf.includes(x.h)).map((x) => x[sisi]); return l.length ? tengahan(l) : null; };
+  return { x: ambil("acemnorsuvwxz", "a"), naik: ambil("bdfhkl", "a"), turun: ambil("gpqy", "c") };
+}
+function rataTinggi(h, a, c, T, kel) {
+  if (BESAR.test(h)) {
+    const ekor = "QJ".includes(h) && c < -.06 * (a - c), f = T / (ekor ? a : a - c);
+    return { a: T, c: ekor ? c * f : 0, f };
+  }
+  if (!/[a-z]/.test(h)) return { a, c, f: 1 };
+  const dekat = (v, ...tujuan) => tujuan.find((t) => t !== null && Math.abs(v - t) < T * .16) ?? v;
+  const x = kel.x === null ? null : dekat(kel.x, Math.abs(kel.x - T) < T * .08 ? T : null), naik = kel.naik === null ? null : dekat(kel.naik, T);
+  const a2 = "acemnorsuvwxzgpqy".includes(h) ? dekat(a, x) : "bdfhkl".includes(h) ? dekat(a, naik) : a, c2 = "gjpqy".includes(h) ? dekat(c, kel.turun, 0) : dekat(c, 0);
+  return { a: a2, c: c2, f: (a2 - c2) / (a - c) };
 }
 // Jiplakan paling rapi dipakai, kecuali jiplakan yang lebih setia jelas lebih mirip gambarnya.
 function jiplak(t, k, tinggi, ubah) {
@@ -115,12 +133,16 @@ async function tambahHuruf(pakai) {
   const ada = pakai.map(([h, m]) => ({ h, m, d: ukurDonor(h) })).filter((x) => x.d);
   if (!ada.length) throw new Error("donor");
   // Ukuran disamakan dengan font pengisi, garis dasar dihitung per baris: y gambar = B - S * y huruf.
-  const acuan = ada.filter((x) => dasar.some((d) => d[1] === x.m)), S = tengahan(acuan.map(({ m, d }) => m.h / (d.atas - d.bawah)));
+  const T = buatan.tinggi = Math.max(300, ukurDonor("H")?.atas || 700), tegak = (l) => l.filter((x) => !"gjpqyQJ".includes(x.h));
+  const acuan = ada.filter((x) => dasar.some((d) => d[1] === x.m)), kapital = tegak(ada).filter((x) => /[A-Z]/.test(x.h)), angka = ada.filter((x) => /[0-9]/.test(x.h));
+  const S = tengahan(kapital.length ? kapital.map((x) => x.m.h / T) : angka.length ? angka.map((x) => x.m.h / T) : acuan.map(({ m, d }) => m.h / (d.atas - d.bawah)));
   const B = new Map();
   for (const k of new Set(ada.map((x) => x.m.baris || 0))) {
-    const l = ada.filter((x) => (x.m.baris || 0) === k), rata = l.filter((x) => HURUF.includes(x.h));
-    B.set(k, tengahan((rata.length ? rata : l).map(({ m, d }) => m.y + m.h + S * d.bawah)));
+    const l = ada.filter((x) => (x.m.baris || 0) === k), rata = tegak(l).filter((x) => HURUF.includes(x.h));
+    B.set(k, tengahan(rata.length ? rata.map(({ m }) => m.y + m.h) : l.map(({ m, d }) => m.y + m.h + S * d.bawah)));
   }
+  for (const x of ada) { x.a = (B.get(x.m.baris || 0) - x.m.y) / S; x.c = x.a - x.m.h / S; }
+  const kelompok = ukurKelompok(ada);
   if (!(S > 0)) throw new Error("ukuran");
   const lebar = [], celah = [], tebal = [], miring = buatan.miring = ukurMiring(acuan);
   if (!buatan.huruf.size) {
@@ -131,17 +153,16 @@ async function tambahHuruf(pakai) {
   const setia = await jiplakSetia(ada.map((x) => x.m), miring, mentah, S, (v) => kabar(`Membuat font... ${Math.round(v * 100)}%`));
   buatan.buram = setia?.buram;
   buatan.pekat = setia?.pekat;
-  ada.forEach(({ h, m, d }, i) => {
-    const dasarBaris = B.get(m.baris || 0), utama = acuan.some((x) => x.m === m);
+  ada.forEach(({ h, m, d, a, c }, i) => {
+    const utama = acuan.some((x) => x.m === m);
     const t = tegakkan(m, miring), k = kotak(t);
     if (utama) lebar.push(k.w / S / d.lebar);
     if (utama) tebal.push(tebalGoresan(m) / S - tebalGoresan(d.m) * d.s);
     const b = ada[i + 1]?.m;
     if (b && (b.baris || 0) === (m.baris || 0)) celah.push((b.x - m.x - m.w) / S);
     if (buatan.huruf.has(h)) return;
-    let a = (dasarBaris - m.y) / S, c = (dasarBaris - m.y - m.h) / S;
-    if (HURUF.includes(h) && Math.abs(a - d.atas) < 110 && Math.abs(c - d.bawah) < 110) { a = d.atas; c = d.bawah; }
-    buatan.huruf.set(h, { garis: rapatkan(setia?.[i]?.garis || jiplak(t, k, m.h, (x, y) => [(x - k.x) / S, (k.y + k.h - y) / S]), a, c) });
+    const r = rataTinggi(h, a, c, T, kelompok);
+    buatan.huruf.set(h, { garis: rapatkan(setia?.[i]?.garis || jiplak(t, k, m.h, (x, y) => [(x - k.x) / S, (k.y + k.h - y) / S]), r.a, r.c, r.f) });
   });
   if (buatan.isian.size === 0) {
     buatan.lebar = Math.max(.5, Math.min(1.8, tengahan(lebar)));
@@ -151,8 +172,9 @@ async function tambahHuruf(pakai) {
       const d = ukurDonor(h);
       if (!d) continue;
       kanvasHuruf.font = `${buatan.donor.berat} 1000px "${buatan.donor.nama}"`;
-      const m = ubahTebal(d.m, selisih), k = kotak(m) || kotak(d.m), dk = kotak(d.m), fx = dk.w / k.w, fy = dk.h / k.h;
-      buatan.isian.set(h, { maju: kanvasHuruf.measureText(h).width * buatan.lebar, garis: bentukHuruf(m, .9, 3, (x, y) => [((x - k.x) * fx + dk.x - d.px) * d.s * buatan.lebar, (d.px * 2 - dk.y - (y - k.y) * fy) * d.s], false) });
+      const r = BESAR.test(h) ? rataTinggi(h, d.atas, d.bawah, T) : { a: d.atas, c: d.bawah, f: 1 };
+      const m = ubahTebal(d.m, selisih), k = kotak(m) || kotak(d.m), dk = kotak(d.m), fx = dk.w / k.w;
+      buatan.isian.set(h, { maju: kanvasHuruf.measureText(h).width * buatan.lebar * r.f, garis: bentukHuruf(m, .9, 3, (x, y) => [((x - k.x) * fx + dk.x - d.px) * d.s * buatan.lebar * r.f, r.a - (y - k.y) / k.h * (r.a - r.c)], false) });
     }
   }
 }
