@@ -53,7 +53,7 @@
   }
   const BUKAN_NAMA = new Set("mau ingin pengen lagi sedang bukan tidak nggak gak suka dari di ke yang butuh cari punya bisa sudah udah belum baru orang juga cuma mang siapa apa kamu itu ini".split(" "));
   function kenalan(t) {
-    const m = t.match(/(?:\bnama\s*(?:ku|saya|aku|gue|gua|gw)?\s*(?:adalah|itu)?|\bpanggil\s+(?:saya|aku|gue|gua|gw)(?:\s+aja)?|\bkenalin,?\s*(?:saya|aku))\s+([\p{L}][\p{L}'.-]{1,19})/iu);
+    const m = t.match(/(?:\bnama\s*(?:ku|saya|aku|gue|gua|gw)(?:\s+(?:adalah|itu))?|^\s*nama(?=\s+\S+\s*$)|\bpanggil\s+(?:saya|aku|gue|gua|gw)(?:\s+aja)?|\bkenalin,?\s*(?:saya|aku))\s+([\p{L}][\p{L}'.-]{1,19})/iu);
     if (!m || BUKAN_NAMA.has(m[1].toLowerCase())) return false;
     ingat.nama = m[1][0].toUpperCase() + m[1].slice(1);
     simpan();
