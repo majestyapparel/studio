@@ -10,7 +10,9 @@
     kelompok: "Semua nama dibagi rata ke beberapa kelompok.",
     urutan: "Semua nama diberi nomor giliran.",
   };
+  const KOCOK = { undian: ["Putar papannya", "Putar lagi"], kelompok: ["Kocok kartunya", "Kocok ulang"], urutan: ["Putar bolanya", "Putar lagi"] };
   const pelan = matchMedia("(prefers-reduced-motion:reduce)");
+  const WARNA = ["#ffd23f", "#5fcf8a", "#8fd0ff", "#ff9a4d", "#f3f6f1", "#f7a3c4"];
   const isian = $("isian"), panggung = $("panggung"), papan = $("papan"), wadah = $("hasil");
 
   // ---- Simpanan ----
@@ -60,7 +62,7 @@
     const alasan = halangan(p, n, ingat, sisa);
     $("ketBagi").textContent = p === "kelompok" && !alasan ? ringkasKelompok(n.length, jumlahKelompok(n.length, ingat)) : "";
     $("mulai").disabled = !!alasan;
-    $("mulai").textContent = arisan && n.length && !sisa.length ? "Arisan selesai" : arisan ? `Kocok putaran ${ingat.riwayat.length + 1}` : "Kocok";
+    $("mulai").textContent = arisan && n.length && !sisa.length ? "Arisan selesai" : arisan ? `Kocok putaran ${ingat.riwayat.length + 1}` : KOCOK[p][0];
     $("halangan").textContent = alasan || (tersimpan ? "" : "Browser ini tidak mengizinkan penyimpanan. Salin hasilnya sebelum halaman ditutup.");
     $("riwayat").hidden = !arisan || !ingat.riwayat.length;
     $("riwayat").querySelector("ol").replaceChildren(...ingat.riwayat.map((r) => {
@@ -72,6 +74,7 @@
     $("hilang").hidden = !hilang.length;
     $("hilang").textContent = `Sudah dapat, tapi namanya tidak ada di daftar: ${hilang.join(", ")}. Kalau ejaannya diubah, samakan lagi supaya tidak ikut dikocok.`;
     $("sisa").textContent = sisa.length ? `Belum dapat (${sisa.length}): ${sisa.join(", ")}` : "Semua sudah dapat.";
+    pasangAlat(n);
     if (!hasilSekarang() && siapDulu !== !alasan) { siapDulu = !alasan; ucap(siapDulu ? "siap" : "sapa"); }
   }
   const ganti = (ubah) => { ubah(); simpan(); segarkan(); };
@@ -103,15 +106,64 @@
 
   // ---- Omongan ----
   function ucap(apa, siapa = "") {
-    $("omongan").textContent = salahSatu(UCAPAN[apa]).replace("{nama}", () => siapa);
+    $("omongan").textContent = salahSatu(UCAPAN[apa][ingat.pilihan] || UCAPAN[apa]).replace("{nama}", () => siapa);
+  }
+
+  // ---- Alat ----
+  // Papan putar memuat semua nama. Kalau terlalu banyak untuk ditulisi, nama yang lewat dibaca di papan kecil di atas jarum.
+  const roda = $("roda"), tulisanJarum = $("papanNama").lastElementChild, SVG = "http://www.w3.org/2000/svg";
+  let putaran = 0, isiRoda = null, gerak = 0;
+  const potong = (t, n) => { const h = [...t]; return h.length > n ? h.slice(0, n - 1).join("") + "…" : t; };
+  const miringkan = (d) => { putaran = d; roda.setAttribute("transform", `rotate(${d % 360})`); };
+  function pasangRoda(n) {
+    const kunci = JSON.stringify(n);
+    if (kunci === isiRoda) return;
+    isiRoda = kunci;
+    const isi = n.length ? n : Array(8).fill(""), juring = Math.min(isi.length, 360), sudut = 360 / juring, r = 98;
+    const titik = (d) => `${(r * Math.sin(d * Math.PI / 180)).toFixed(2)} ${(-r * Math.cos(d * Math.PI / 180)).toFixed(2)}`;
+    roda.replaceChildren(...Array.from({ length: juring }, (_, i) => {
+      const e = document.createElementNS(SVG, "path"), siku = [];
+      for (let k = 0, m = Math.max(1, Math.ceil(sudut / 18)); k <= m; k++) siku.push(titik((i + k / m) * sudut));
+      e.setAttribute("d", juring > 1 ? `M0 0L${siku.join("L")}z` : `M${siku.join("L")}z`);
+      e.setAttribute("fill", WARNA[i === juring - 1 && i % 6 === 0 ? 3 : i % 6]);
+      if (juring > 90) e.style.stroke = "none";
+      return e;
+    }));
+    if (n.length && n.length <= 32) roda.append(...n.map((x, i) => {
+      const t = document.createElementNS(SVG, "text");
+      t.setAttribute("transform", `rotate(${(i + .5) * sudut - 90})`);
+      t.setAttribute("x", 92);
+      t.setAttribute("dy", ".35em");
+      t.setAttribute("font-size", Math.min(14, 330 / n.length, 118 / Math.min(14, [...x].length)).toFixed(1));
+      t.textContent = potong(x, 14);
+      return t;
+    }));
+    const menang = ingat.hasil.undian?.isi[0], i = n.findIndex((x) => x === menang);
+    miringkan(i < 0 ? 0 : putaranKe(0, i, n.length, 0, 0));
+  }
+  function pasangAlat(n) {
+    panggung.dataset.alat = ingat.pilihan;
+    panggung.querySelector(".orang").setAttribute("viewBox", { arisan: "-66 -52 226 352", kelompok: "-66 -62 240 362" }[ingat.pilihan] || "-206 -52 366 352");
+    if (ingat.pilihan === "undian") pasangRoda(n);
+  }
+  function putarRoda(i, n, keliling, lama) {
+    const dari = putaran, ke = putaranKe(dari, i, n.length, keliling, Math.random() * .7 - .35), mulai = performance.now();
+    cancelAnimationFrame(gerak);
+    (function langkah() {
+      const t = Math.min(1, (performance.now() - mulai) / lama);
+      miringkan(dari + (ke - dari) * (1 - (1 - t) ** 3));
+      const kini = potong(n[namaDiJarum(putaran, n.length)], 18);
+      if (tulisanJarum.textContent !== kini) tulisanJarum.textContent = kini;
+      if (t < 1) gerak = requestAnimationFrame(langkah);
+    })();
   }
 
   // ---- Hasil ----
-  const WARNA = ["#ffd23f", "#5fcf8a", "#8fd0ff", "#ff9a4d", "#f3f6f1", "#f7a3c4"];
   const besarHuruf = (n) => Math.max(5, [...n].length + 1);
   function secarik(tag, n, i, jeda) {
     const e = buat(tag, "kertasNama");
     if (i !== null) e.append(buat("b", "", i + 1));
+    e.style.setProperty("--bola", (i || 0) % 6 === 4 ? "#c7bdf2" : WARNA[(i || 0) % 6]);
     e.append(buat("span", "", n));
     e.style.setProperty("--jeda", jeda);
     e.style.setProperty("--huruf", besarHuruf(n));
@@ -129,13 +181,16 @@
     wadah.scrollTop = 0;
     $("judulHasil").textContent = { arisan: `Putaran ${h.riwayat?.length}, yang dapat`, undian: h.isi?.length > 1 ? `${h.isi.length} pemenang` : "Pemenangnya", kelompok: `${h.isi?.length} kelompok`, urutan: "Urutan main" }[p];
     const isi = arisan ? [h.riwayat.at(-1).nama] : h.isi, jeda = Math.min(p === "undian" ? 700 : 260, 3000 / isi.length);
+    let lama = isi.length * jeda;
     if (p === "kelompok") {
-      const tim = buat("div", "tim");
+      // Kartunya dibagikan bergiliran: satu nama ke tiap kelompok, lalu keliling lagi.
+      const tim = buat("div", "tim"), semua = isi.flat().length, sela = Math.min(150, 3000 / semua);
+      lama = 250 + semua * sela;
       isi.forEach((k, i) => {
         const s = buat("section"), ol = buat("ol");
         s.style.setProperty("--warna", WARNA[i % WARNA.length]);
-        s.style.setProperty("--jeda", i * jeda);
-        ol.append(...k.map((n) => buat("li", "", n)));
+        s.style.setProperty("--jeda", 0);
+        ol.append(...k.map((n, j) => { const li = buat("li", "", n); li.style.setProperty("--jeda", 250 + (j * isi.length + i) * sela); return li; }));
         s.append(buat("h3", "", `Kelompok ${i + 1}`), ol);
         tim.append(s);
       });
@@ -150,10 +205,10 @@
     }
     const habis = arisan && !h.sisa.length;
     $("ulang").hidden = habis;
-    $("ulang").textContent = arisan ? `Kocok putaran ${h.riwayat.length + 1}` : "Kocok ulang";
+    $("ulang").textContent = arisan ? `Kocok putaran ${h.riwayat.length + 1}` : KOCOK[p][1];
     $("batalkan").hidden = !arisan;
     $("salin").textContent = "Salin untuk WhatsApp";
-    return isi.length * jeda + 450;
+    return lama + 450;
   }
   function pasangHasil() {
     panggung.classList.add("langsung");
@@ -184,12 +239,15 @@
     if (buka) return;
     const p = ingat.pilihan, n = nama(), { sisa } = sisaArisan(n, p === "arisan" ? ingat.riwayat : []);
     if (halangan(p, n, ingat, sisa)) return;
-    const w = Date.now();
+    const w = Date.now(), nomor = p === "undian" ? kocok(n.map((_, i) => i)).slice(0, ingat.pemenang) : [];
     if (p === "arisan") ingat.riwayat.push({ nama: sisa[acakSampai(sisa.length)], w });
-    else ingat.hasil[p] = { w, dari: n.length, isi: p === "kelompok" ? bagiKelompok(n, jumlahKelompok(n.length, ingat)) : kocok(n).slice(0, p === "undian" ? ingat.pemenang : undefined) };
+    else ingat.hasil[p] = { w, dari: n.length, isi: p === "kelompok" ? bagiKelompok(n, jumlahKelompok(n.length, ingat)) : p === "undian" ? nomor.map((i) => n[i]) : kocok(n) };
     simpan();
+    // Papan berhenti satu kali untuk tiap pemenang, paling banyak tiga. Sisanya langsung dibuka supaya tidak kelamaan.
+    const henti = nomor.slice(0, 3), tandai = (i) => { if (n.length <= 360) roda.children[i].classList.add("sudah"); };
 
     berhenti();
+    for (const e of roda.querySelectorAll(".sudah")) e.classList.remove("sudah");
     papan.hidden = $("lihat").hidden = true;
     panggung.classList.remove("ada", "langsung", "keluar");
     $("suara").textContent = "";
@@ -203,6 +261,11 @@
       panggung.classList.toggle("membuka", !langsung);
       if (!sudah) {
         sudah = true;
+        cancelAnimationFrame(gerak);
+        if (p === "undian") {
+          if (namaDiJarum(putaran, n.length) !== henti.at(-1) || langsung) miringkan(putaranKe(0, henti.at(-1), n.length, 0, 0));
+          henti.slice(0, -1).forEach(tandai);
+        }
         segarkan();
         const lama = gambarHasil(), h = hasilSekarang(), menang = p === "arisan" ? h.riwayat.at(-1).nama : h.isi[0];
         ucap(p === "arisan" ? (h.sisa.length ? "arisan" : "tamat") : p === "undian" && h.isi.length === 1 ? "undian1" : p, menang);
@@ -223,6 +286,15 @@
     $("lewati").hidden = false;
     $("lewati").focus({ preventScroll: true });
     nanti(() => ucap("tegang"), 1700);
+    if (p === "undian") {
+      let t = 0;
+      henti.forEach((i, k) => {
+        const lama = k ? 1500 : 3200;
+        nanti(() => { if (k) tandai(henti[k - 1]); putarRoda(i, n, k ? 2 : 5, lama); }, t);
+        t += lama + 700;
+      });
+      return nanti(() => buka(false), t);
+    }
     nanti(() => panggung.classList.replace("mengocok", "keluar"), 2900);
     nanti(() => buka(false), 3450);
   }

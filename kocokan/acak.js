@@ -40,6 +40,13 @@ function sisaArisan(nama, riwayat) {
   }
   return { sisa, hilang };
 }
+// Papan putar: nama ke-0 mulai tepat di bawah jarum, berurutan searah jarum jam. Putaran dalam derajat.
+const namaDiJarum = (putaran, n) => Math.floor(((((-putaran % 360) + 360) % 360) / 360) * n) % n;
+// Putaran berikutnya yang berhenti di nama ke-i, sesudah paling sedikit "keliling" kali memutar. geser: -0,4 sampai 0,4 lebar nama.
+function putaranKe(dari, i, n, keliling, geser) {
+  const tuju = -((i + .5 + geser) / n) * 360, maju = (((tuju - dari) % 360) + 360) % 360;
+  return dari + keliling * 360 + maju;
+}
 const jumlahKelompok = (n, setel) => (setel.cara === "isi" ? Math.ceil(n / setel.isi) : setel.kelompok);
 // Dibagikan bergiliran seperti kartu, jadi selisih isinya paling banyak satu.
 function bagiKelompok(nama, banyak) {
