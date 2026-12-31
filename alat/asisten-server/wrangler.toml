@@ -1,6 +1,6 @@
-# Penghubung Mang Udi ke AI gratis Cloudflare (paket Workers Free: kalau jatah harian habis, AI menolak, tidak menagih).
+# Penghubung Mang Djarot ke AI gratis Cloudflare (paket Workers Free: kalau jatah harian habis, AI menolak, tidak menagih).
 # Pasang: npx wrangler login, lalu npx wrangler deploy (dari folder ini). Tidak ada kunci rahasia di sini.
-name = "mang-udi"
+name = "mang-djarot"
 main = "server.js"
 compatibility_date = "2026-12-31"
 workers_dev = true

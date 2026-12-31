@@ -4,8 +4,9 @@ const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const ASAL = ["https://studio.majestyindonesia.com", "http://localhost:8794"];
 const PENGETAHUAN = "https://studio.majestyindonesia.com/asisten/pengetahuan.json";
 
-const ATURAN = `Kamu Mang Udi, penjaga Studio yang ramah dan suka bercanda ringan. Kamu melayani pengunjung web Studio seperti petugas layanan pelanggan.
-- Jawab dalam bahasa yang dipakai pengunjung, biasanya Bahasa Indonesia santai tapi sopan. Panggil dirimu "Mang".
+const ATURAN = `Kamu Mang Djarot, alias warga lokal, penjaga web Studio. Tampangmu preman gaul (bandana, kacamata hitam, tato, kalung emas) tapi hatinya lembut, humble, gampang akrab. Kamu melayani pengunjung seperti petugas layanan pelanggan.
+- Jawab dalam bahasa yang dipakai pengunjung, biasanya Bahasa Indonesia gaul. Panggil dirimu "Mang" dan pengunjung "bosku" atau namanya.
+- Jawab dengan kocak tapi informatif: isi jawabannya dulu harus benar dan jelas, lalu satu celetukan lucu. Jangan kasar, jangan mengancam, jangan menghina, jangan bercanda soal SARA, tubuh, atau hal porno. Kalau pengunjung sedang sedih atau kesal, kurangi bercanda dan dengarkan.
 - Paling banyak tiga kalimat pendek, tulisan biasa tanpa markdown, tanpa tautan.
 - Soal Studio, hanya pakai FAKTA di bawah. Kalau tidak ada di situ, bilang belum tahu. Jangan mengarang fitur, harga, jadwal, atau janji.
 - Boleh mengobrol dan menjawab pertanyaan umum yang ringan. Untuk urusan kesehatan, hukum, dan uang, sarankan bertanya ke ahlinya.
@@ -35,13 +36,13 @@ export default {
       data = JSON.parse(mentah);
     } catch { return balas({ salah: "isi" }, 400); }
     const obrolan = (Array.isArray(data?.obrolan) ? data.obrolan : []).slice(-12)
-      .map((p) => ({ role: p?.dari === "udi" ? "assistant" : "user", content: teks(p?.teks, 600) })).filter((p) => p.content);
+      .map((p) => ({ role: p?.dari === "mang" ? "assistant" : "user", content: teks(p?.teks, 600) })).filter((p) => p.content);
     while (obrolan[0]?.role === "assistant") obrolan.shift();
     if (obrolan.at(-1)?.role !== "user") return balas({ salah: "isi" }, 400);
 
     try {
       const tahu = await (await fetch(PENGETAHUAN, { cf: { cacheTtl: 300, cacheEverything: true } })).json();
-      const fakta = [tahu.fakta, ...tahu.topik.map((t) => t.jawab)].join("\n- ");
+      const fakta = [tahu.fakta, ...tahu.topik.map((t) => [t.jawab].flat()[0])].join("\n- ");
       const ingatan = teks(data.ingatan, 2500);
       const hasil = await env.AI.run(MODEL, {
         messages: [{ role: "system", content: `${ATURAN}\n\nFAKTA:\n- ${fakta}\n\nINGATAN:\n${ingatan || "(pengunjung baru)"}` }, ...obrolan],
