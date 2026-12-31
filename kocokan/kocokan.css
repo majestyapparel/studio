@@ -1,0 +1,154 @@
+:root{--langit:#1c2052;--kertas:#f3f6f1;--tinta:#10231e;--samar:#4d605a;--cokelat:#5c2b26;--kuning:#ffd23f;--merah:#d62f20}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--langit);color:var(--tinta);font:18px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:3px solid #2370c2;outline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:0}
+button{min-height:48px;padding:10px 20px;border:0;font-weight:600;cursor:pointer}
+p,h1,h2{margin:0}
+.kecil{font-size:16px;line-height:1.4;color:var(--samar)}
+button.sepi{padding:8px 0;background:none;text-decoration:underline;text-underline-offset:4px}
+button.sepi:hover{text-decoration-thickness:2px}
+main{display:grid;grid-template:"atas panggung" auto "isian panggung" 1fr/minmax(0,440px) minmax(0,1fr);gap:0 40px;max-width:1500px;min-height:100vh;margin:auto;padding-left:32px}
+.atas{grid-area:atas;position:relative;z-index:1;padding:12px 0 18px;color:var(--kertas)}
+.atas :focus-visible{outline-color:var(--kuning)}
+.kembali{display:inline-block;color:inherit;padding:10px 0;text-decoration:none}.kembali:hover{text-decoration:underline}
+h1{font-size:72px;font-weight:800;line-height:1}
+/* Kertas isian, warnanya sama dengan peta di halaman depan */
+.isian{grid-area:isian;position:relative;z-index:1;isolation:isolate;align-self:start;display:grid;gap:20px;margin-bottom:40px;padding:28px 28px 30px}
+.alas{position:absolute;inset:0;z-index:-1;filter:drop-shadow(0 8px 8px #0005)}
+.alas div{position:absolute;inset:0;background:#f0cf8a;clip-path:polygon(0 .8%,34% 0,70% 1%,100% 0,99.2% 36%,100% 68%,99.4% 100%,62% 99.2%,30% 100%,.6% 99.4%,0 60%,.8% 30%)}
+.isian .kecil{color:#4a3a2c}
+.pilihan{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding:0;border:0}
+.pilihan label{position:relative;cursor:pointer}
+.pilihan input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pilihan span{display:block;padding:11px 14px;background:var(--kertas);font-weight:600;clip-path:polygon(0 4%,100% 0,98.6% 100%,1% 96%)}
+.pilihan label:hover span{background:#fff}
+.pilihan input:checked+span{background:var(--cokelat);color:var(--kertas)}
+.pilihan label:has(:focus-visible){outline:3px solid #2370c2;outline-offset:2px}
+#ketPilihan{margin-top:-6px;line-height:1.4}
+.judul{display:flex;justify-content:space-between;align-items:baseline}.judul label,.setel label{font-weight:600}#jumlah{font-weight:800}
+textarea,.angka input,select{width:100%;border:2px solid var(--cokelat);background:#fff}
+textarea{display:block;min-height:150px;max-height:46vh;margin:4px 0 8px;padding:10px 14px;line-height:1.5;resize:vertical;field-sizing:content}
+::placeholder{color:#5d6b66;opacity:1}
+.kembar{margin-top:10px;padding:10px 14px 4px;background:var(--kuning);font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.setel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px}
+.setel .kecil{grid-column:1/-1}
+select{height:48px;padding:0 10px;font-weight:600}
+.angka{display:grid;grid-template-columns:48px 68px 48px}
+.angka input{height:48px;padding:0;text-align:center;font-weight:800;font-size:20px;appearance:textfield;-moz-appearance:textfield}
+.angka input::-webkit-inner-spin-button{display:none}
+.angka button{padding:0;background:var(--cokelat);color:var(--kertas);font-size:24px;line-height:1}.angka button:hover{background:#7a3b2e}
+.utama{width:100%;min-height:64px;background:var(--merah);color:#fff;font-size:24px;font-weight:800;clip-path:polygon(0 3%,99.4% 0,100% 96%,.8% 100%)}
+.utama:hover{background:#b92417}.utama:disabled{background:#8d7a5c;cursor:default}
+.utama:focus-visible{clip-path:none}
+#halangan:not(:empty){margin-top:8px}
+.riwayat{padding-top:18px;border-top:2px dashed #7a3b2e}
+.riwayat h2{font-size:22px;font-weight:800;line-height:1.2}
+.riwayat ol{max-height:300px;overflow-y:auto;margin:8px 0;padding-left:1.8em}.riwayat li{overflow-wrap:anywhere}.riwayat li::marker{font-weight:800}
+.riwayat time{margin-left:8px;font-size:16px;color:#4a3a2c}
+#sisa{overflow-wrap:anywhere}
+/* Panggung: Mang Djarot dan toplesnya. Waktu mengocok memenuhi layar supaya enak ditonton bareng */
+.panggung{grid-area:panggung;position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;outline:0;color:var(--kertas);background:var(--langit)}
+.panggung :focus-visible{outline-color:var(--kuning)}
+.panggung.penuh{position:fixed;inset:0;z-index:10}
+.latar{position:fixed;z-index:-1;inset:0;width:100%;height:100%}
+.mang{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:end;padding:20px 20px 22px;transition:width .5s cubic-bezier(.5,0,.2,1);width:100%}
+.ada .mang{width:38%}
+.orang{flex:0 1 auto;height:min(66vh,620px);min-height:0;max-width:100%;overflow:visible;filter:drop-shadow(0 4px 4px #0005)}
+.ada .orang{height:min(56vh,540px)}
+.omongan{position:relative;max-width:min(420px,100%);margin-bottom:26px;padding:14px 22px 16px;color:var(--tinta);font-size:21px;font-weight:600;line-height:1.35;text-align:center;text-wrap:balance;overflow-wrap:anywhere;isolation:isolate;filter:drop-shadow(0 5px 6px #0005)}
+.omongan::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--kertas);clip-path:polygon(1% 3%,40% 0,99% 3%,100% 50%,98.6% 97%,55% 100%,0 96%,1% 48%)}
+.omongan::after{content:"";position:absolute;left:56%;top:calc(100% - 4px);width:30px;height:26px;background:var(--kertas);clip-path:polygon(0 0,100% 0,35% 100%)}
+.penuh:not(.ada) .omongan{font-size:clamp(21px,2.2vw,32px);max-width:min(620px,100%)}
+.lewati,.lihat{position:absolute;bottom:24px;background:var(--kertas);color:var(--tinta)}.lewati{right:24px}
+.lihat{display:none}
+/* Tangan kanannya memegang toples. Bagian lain sama dengan Mang Djarot di halaman depan */
+.lambai{transform-origin:40px 122px;transform:rotate(-24deg)}
+.toples{transform-origin:20px 80px;transform:translate(-1px,-24px) rotate(24deg)}
+.gulungan{opacity:0}
+#djarot{transform-origin:84px 298px}
+.kacamata{transition:transform .3s cubic-bezier(.3,1.5,.5,1)}.mengocok .kacamata{transform:translateY(11px)}
+.mulut{transform-box:fill-box;transform-origin:50% 0}
+.mengocok .mulut{animation:bicara .2s ease-in-out infinite alternate}
+.mengocok .lambai{animation:kocok .17s ease-in-out infinite alternate}
+.mengocok .toples{animation:guncang .13s ease-in-out infinite alternate}
+.mengocok .isiToples{animation:loncat .15s ease-in-out infinite alternate}
+.mengocok #djarot{animation:goyang .34s ease-in-out infinite alternate}
+@keyframes bicara{to{transform:scaleY(.35)}}
+@keyframes kocok{from{transform:rotate(-36deg) translateY(8px)}to{transform:rotate(-12deg) translateY(-12px)}}
+@keyframes guncang{from{transform:translate(-1px,-24px) rotate(38deg)}to{transform:translate(-1px,-24px) rotate(6deg)}}
+@keyframes loncat{from{transform:translate(1px,2px)}to{transform:translate(-2px,-22px)}}
+@keyframes goyang{from{transform:rotate(-2deg)}to{transform:rotate(2.5deg) scaleY(1.02)}}
+.keluar .gulungan{animation:keluar .6s cubic-bezier(.2,.8,.4,1) both}
+@keyframes keluar{0%{opacity:1;transform:translateY(30px)}60%{opacity:1;transform:translateY(-26px) rotate(12deg)}100%{opacity:0;transform:translate(60px,-60px) rotate(120deg)}}
+/* Hasil */
+.papan{position:absolute;inset:0 0 0 38%;display:flex;flex-direction:column;justify-content:center;padding:36px 36px 36px 8px}
+.papan h2{font-size:clamp(28px,3.2vw,52px);font-weight:800;line-height:1.1}
+.hasil{min-height:0;overflow-y:auto;margin:14px -8px;padding:8px;container-type:inline-size;scrollbar-color:#8a90ea #0000}
+.aksi{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.aksi button:not(.sepi){background:var(--kertas);color:var(--tinta)}.aksi button:not(.sepi):hover{background:#fff}
+.aksi #salin:not(.sepi){min-width:208px;background:var(--kuning)}.aksi #salin:hover{background:#ffc400}
+.panggung:not(.penuh) #keluar{display:none}
+.kertasNama{--miring:0deg;position:relative;padding:.32em .5em .38em;background:var(--kertas);color:var(--tinta);font-weight:800;line-height:1.12;overflow-wrap:anywhere;transform:rotate(var(--miring));clip-path:polygon(0 3%,52% 0,100% 4%,99.2% 97%,48% 100%,.8% 96%);animation:buka .45s calc(var(--jeda,0)*1ms) cubic-bezier(.2,1.2,.4,1) backwards}
+.kertasNama:nth-child(3n+1){--miring:-.8deg}.kertasNama:nth-child(3n){--miring:.7deg}
+@keyframes buka{from{transform:rotate(var(--miring)) scaleX(0)}}
+/* Satu pemenang: secarik kertas besar yang terbuka dari gulungannya */
+.satu .kertasNama{--miring:-1.5deg;width:fit-content;min-width:60%;max-width:100%;margin:22px auto 22px 0;padding:.42em .6em .5em;background:var(--kuning);font-size:clamp(34px,calc(140cqi/var(--huruf)),132px);text-align:center}
+.banyak{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:0;padding:0;list-style:none}
+.banyak .kertasNama{display:flex;gap:.5em;align-items:baseline;font-size:24px}
+.banyak .kertasNama span{min-width:0}
+.banyak b{flex:none;color:#a3230f}
+.undian .kertasNama{background:var(--kuning);font-size:30px}.undian .banyak{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.tim{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px;align-items:start}
+.tim section{padding:16px 20px 18px;color:var(--tinta);background:var(--warna);clip-path:polygon(0 1.5%,48% 0,100% 2%,98.8% 98%,50% 100%,1% 98.5%);animation:buka .4s calc(var(--jeda)*1ms) cubic-bezier(.2,1.2,.4,1) backwards}
+.tim h3{margin:0 0 4px;font-size:22px;font-weight:800;line-height:1.2}
+.tim ol{margin:0;padding-left:1.5em;font-size:19px;font-weight:600}.tim li{overflow-wrap:anywhere}
+/* Potongan kertas yang beterbangan waktu nama pemenang terbuka */
+.serpih{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.serpih i{position:absolute;left:50%;top:45%;width:16px;height:11px;background:var(--w);clip-path:polygon(8% 0,100% 12%,88% 100%,0 80%);opacity:0;animation:serpih 1.5s calc(var(--jeda)*1ms) cubic-bezier(.15,.7,.5,1)}
+@keyframes serpih{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.membuka .aksi{visibility:hidden}
+.langsung *{animation:none!important;transition:none!important}
+dialog{width:min(440px,calc(100vw - 32px));padding:26px 28px;border:0;background:var(--kertas);color:var(--tinta);box-shadow:0 18px 40px #0008}
+dialog::backdrop{background:#1c2052cc}
+dialog p{font-size:20px;line-height:1.4;overflow-wrap:anywhere}dialog div{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+dialog button{background:#d5ddd7}dialog .bahaya{background:var(--merah);color:#fff}
+/* HP dan layar tegak: Mang Djarot di atas, isian di bawahnya */
+@media(max-width:1149px){
+main{grid-template:"atas" auto "panggung" auto "isian" auto/minmax(0,1fr);max-width:640px;padding:0 14px}
+.atas{padding:6px 4px 0}h1{font-size:46px}
+.isian{padding:24px 20px 28px;margin-bottom:28px}
+.panggung:not(.penuh){position:relative;height:236px;margin:0 -14px;overflow:hidden}
+.panggung:not(.penuh) .latar{position:absolute}
+.panggung:not(.penuh) .mang{display:grid;grid-template-columns:1fr 150px;width:100%;padding:10px 14px 0;gap:0 22px;align-items:center}
+.panggung:not(.penuh) .orang{height:292px;align-self:start;justify-self:center}
+.panggung:not(.penuh) .omongan{margin:0;padding:12px 16px 14px;font-size:18px;grid-area:1/1}
+.panggung:not(.penuh) .omongan::after{left:calc(100% - 4px);top:44%;width:24px;height:24px;clip-path:polygon(0 0,100% 40%,0 100%)}
+.panggung:not(.penuh) .papan{display:none}
+.panggung:not(.penuh).ada .mang{grid-template-rows:1fr auto;padding-bottom:18px;gap:0 22px}
+.panggung:not(.penuh).ada .orang{position:absolute;right:14px;top:10px;width:150px}
+.panggung:not(.penuh).ada .lihat{display:block;grid-area:2/1;position:static;justify-self:start;margin-top:12px;background:var(--kuning)}
+.pilihan span{padding-inline:12px;font-size:17px}
+}
+@media(max-width:1149px) and (orientation:portrait){
+.penuh .papan{inset:auto 0 0;height:calc(100% - 240px);justify-content:start;padding:12px 16px 16px}
+.penuh.ada .mang{display:grid;grid-template-columns:1fr 140px;align-items:center;gap:0 20px;width:100%;height:240px;padding:10px 14px 0;overflow:hidden}
+.penuh.ada .orang{height:250px;align-self:start;justify-self:center}
+.penuh.ada .omongan{margin:0;font-size:18px;padding:12px 16px 14px;grid-area:1/1}
+.penuh.ada .omongan::after{left:calc(100% - 4px);top:44%;width:24px;height:24px;clip-path:polygon(0 0,100% 40%,0 100%)}
+.penuh .hasil{margin-block:8px}
+.undian .kertasNama{font-size:24px}.banyak{gap:8px}.banyak .kertasNama{font-size:21px}
+.satu .kertasNama{min-width:100%;margin-block:18px}
+.aksi{gap:8px 14px;justify-content:space-between}.aksi button:not(.sepi){flex:1 1 auto;padding-inline:14px}.aksi .sepi{font-size:17px}
+.penuh .orang{height:56vh}
+}
+/* HP direbahkan: hasil dan tombolnya digulir bersama */
+@media(max-height:520px){
+.papan{justify-content:safe center;overflow-y:auto;padding-block:14px}.papan>*{flex:none}
+.papan h2{font-size:26px}.hasil{overflow:visible;margin-block:4px}
+.satu .kertasNama{margin-block:8px;font-size:clamp(30px,calc(110cqi/var(--huruf)),72px)}
+.omongan{font-size:18px;margin-bottom:22px;padding:10px 18px 12px}.mang{padding-top:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

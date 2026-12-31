@@ -1,6 +1,6 @@
 {
  "nama": "Mang Djarot",
- "fakta": "Kampung Studio adalah tempat project pribadi yang dibuat suka-suka, semuanya gratis. Halaman depannya peta dengan enam pulau: Office (alat kerja), Distrik Hiburan (komik), Warnet (nanti tempat semua game, sekarang belum ada), Perpustakaan (nanti catatan dan panduan, belum ada), Bengkel (nanti percobaan, belum ada), dan Harta karun (menggali project secara acak). Isi yang sudah jadi hanya dua: halaman font dan komik.",
+ "fakta": "Kampung Studio adalah tempat project pribadi yang dibuat suka-suka, semuanya gratis. Halaman depannya peta dengan enam pulau: Office (alat kerja: font dan kocokan), Distrik Hiburan (komik), Warnet (nanti tempat semua game, sekarang belum ada), Perpustakaan (nanti catatan dan panduan, belum ada), Bengkel (nanti percobaan, belum ada), dan Harta karun (menggali project secara acak). Isi yang sudah jadi hanya tiga: halaman font, halaman Kocokan, dan komik. Halaman Kocokan mengacak daftar nama untuk arisan, undian, bagi kelompok, atau urutan main, dan Mang Djarot yang mengocok toplesnya di sana. Mang tidak bisa mengocok lewat obrolan, jadi tamu diarahkan ke halaman Kocokan. Riwayat pemenang arisan hanya tersimpan di perangkat tamu.",
  "topik": [
   {
    "id": "font",
@@ -34,6 +34,32 @@
    "tautan": [
     "Buka pencari font",
     "font/#cari"
+   ]
+  },
+  {
+   "id": "kocokan",
+   "tanya": "Kocok arisan atau undian",
+   "kunci": [
+    "kocok",
+    "kocokan",
+    "kocokin",
+    "mengocok",
+    "ngocok",
+    "arisan",
+    "undian",
+    "undi",
+    "acak nama",
+    "bagi kelompok",
+    "bagi tim",
+    "pembagian kelompok",
+    "urutan main",
+    "giliran main",
+    "giliran"
+   ],
+   "jawab": "Wah, itu kerjaan Mang, bosku! Buka halaman Kocokan, masukin nama-namanya, terus pilih: arisan, undian, bagi kelompok, atau urutan main. Mang yang ngocok, dijamin nggak ada titipan.",
+   "tautan": [
+    "Buka Kocokan",
+    "kocokan/"
    ]
   },
   {
@@ -125,7 +151,7 @@
     "web apa",
     "kampung"
    ],
-   "jawab": "Ini kampung Studio, tempat project pribadi yang dibuat suka-suka. Yang sudah jadi: halaman font di Office sama komik di Distrik Hiburan. Pulau lainnya masih dibangun, tukangnya lagi ngopi.",
+   "jawab": "Ini kampung Studio, tempat project pribadi yang dibuat suka-suka. Yang sudah jadi: halaman font sama Kocokan di Office, terus komik di Distrik Hiburan. Pulau lainnya masih dibangun, tukangnya lagi ngopi.",
    "tautan": [
     "Lihat petanya",
     "#peta"

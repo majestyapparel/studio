@@ -62,7 +62,7 @@
 
   // ---- Jawaban yang disiapkan ----
   let tahu = null;
-  const muat = () => tahu ? Promise.resolve(tahu) : fetch(new URL("asisten/pengetahuan.json?6", akar)).then((r) => r.json()).then((j) => (tahu = j));
+  const muat = () => tahu ? Promise.resolve(tahu) : fetch(new URL("asisten/pengetahuan.json?7", akar)).then((r) => r.json()).then((j) => (tahu = j));
   function cariTopik(tanya) {
     const t = rapi(tanya);
     let baik = null, nilai = 0;
@@ -91,7 +91,7 @@
       const ulang = pernah && p.tautan && Date.now() - pernah.w > 36e5;
       return { teks: (ulang ? `Ini kan sudah ditanyain ${kapan(pernah.w)}, tapi buat bosku Mang ulangin. ` : "") + pilihSatu(p.jawab), topik: p };
     }
-    return { teks: pilihSatu(["Waduh, yang itu Mang belum tahu, bosku. Daripada ngarang, coba tanya soal font, komik, atau isi Studio.", "Nah, ini di luar wilayah Mang. Kalau soal font, komik, atau isi Studio, Mang jagonya."]) };
+    return { teks: pilihSatu(["Waduh, yang itu Mang belum tahu, bosku. Daripada ngarang, coba tanya soal font, komik, kocokan, atau isi Studio.", "Nah, ini di luar wilayah Mang. Kalau soal font, komik, kocokan, atau isi Studio, Mang jagonya."]) };
   }
   const LUPAKAN = /\b(lupain|lupakan|hapus)\b.*\b(semua|semuanya|obrolan|omongan|ingatan|nama|gue|gua|gw|saya|aku)\b/i;
   const WAKTU = /\b(jam|pukul|hari|tanggal|tgl|bulan|tahun) (berapa|apa)\b/i;

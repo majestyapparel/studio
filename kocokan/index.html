@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kocokan | Studio</title>
+<meta name="description" content="Kocok nama untuk arisan, undian, bagi kelompok, atau urutan main. Yang mengocok Mang Djarot.">
+<meta name="theme-color" content="#1c2052">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='20' fill='%231c2052'/%3E%3Cpath transform='translate(20 12) scale(.8)' fill='%23ff8427' d='M90 8 14 4 6 62 62 70 60 90 8 86 4 116 88 118 96 44 38 40 40 32 88 36Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="kocokan.css?1">
+</head>
+<body>
+<main>
+  <div class="atas" id="atas">
+    <a class="kembali" href="../">Kembali ke Studio</a>
+    <h1>Kocokan</h1>
+  </div>
+  <form class="isian" id="isian" novalidate>
+    <div class="alas" aria-hidden="true"><div></div></div>
+    <fieldset class="pilihan"><legend class="sr">Mau mengocok apa?</legend>
+      <label><input type="radio" name="pilihan" value="arisan"><span>Arisan</span></label>
+      <label><input type="radio" name="pilihan" value="undian"><span>Undian</span></label>
+      <label><input type="radio" name="pilihan" value="kelompok"><span>Bagi kelompok</span></label>
+      <label><input type="radio" name="pilihan" value="urutan"><span>Urutan main</span></label>
+    </fieldset>
+    <p id="ketPilihan"></p>
+    <div>
+      <div class="judul"><label for="nama">Daftar nama</label><span id="jumlah"></span></div>
+      <textarea id="nama" rows="8" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="jumlah ketNama" placeholder="Budi&#10;Siti&#10;Ucok"></textarea>
+      <p class="kecil" id="ketNama">Satu nama per baris. Tempelan dari WhatsApp yang bernomor juga bisa. Daftarnya hanya tersimpan di perangkat ini.</p>
+      <div class="kembar" id="kembar" hidden><p></p><button class="sepi" type="button">Sisakan satu</button></div>
+    </div>
+    <div class="setel" data-untuk="undian" hidden>
+      <label for="pemenang">Jumlah pemenang</label>
+      <div class="angka"><button type="button" aria-label="Kurangi">−</button><input id="pemenang" type="number" inputmode="numeric" min="1"><button type="button" aria-label="Tambah">+</button></div>
+    </div>
+    <div class="setel" data-untuk="kelompok" hidden>
+      <select id="cara" aria-label="Dibagi menurut"><option value="kelompok">Jumlah kelompok</option><option value="isi">Orang per kelompok</option></select>
+      <div class="angka"><button type="button" aria-label="Kurangi">−</button><input id="bagi" type="number" inputmode="numeric" min="1" aria-labelledby="cara"><button type="button" aria-label="Tambah">+</button></div>
+      <p class="kecil" id="ketBagi"></p>
+    </div>
+    <div>
+      <button class="utama" id="mulai">Kocok</button>
+      <p class="kecil" id="halangan" role="status"></p>
+    </div>
+    <section class="riwayat" id="riwayat" hidden>
+      <h2>Sudah dapat</h2>
+      <ol></ol>
+      <p id="hilang" class="kecil" hidden></p>
+      <p id="sisa"></p>
+      <button class="sepi" id="arisanBaru" type="button">Mulai arisan baru</button>
+    </section>
+  </form>
+  <section class="panggung" id="panggung" aria-label="Mang Djarot mengocok" tabindex="-1">
+    <svg class="latar" viewBox="0 0 800 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path fill="#343a86" d="M-400 640l170-90 150 60 190-130 190 110 150-70 200 100 180-90 370 120v300H-400z"/>
+      <path fill="#2b5c8a" d="M-400 690l260-60 210 50 240-70 230 66 220-46 440 70v200H-400z"/>
+      <path fill="#1f6658" d="M-400 738l330-30 300 24 290-26 280 24 400-22v200H-400z"/>
+    </svg>
+    <div class="mang">
+      <p class="omongan" id="omongan"></p>
+      <svg class="orang" viewBox="-66 -52 226 352" aria-hidden="true">
+        <path fill="#0004" d="M30 294l30-6 50 0 28 6-26 8-56 0z"/>
+        <g id="djarot">
+          <g class="kaki1"><path fill="#33528c" d="M48 194l36 0-4 50-4 44-26 0-2-46z"/><path fill="#c98a5e" d="M55 236l18-2-1 9-16 1zM52 286l22 0 2 8-26 1z"/><path fill="#cfe0ff" d="M53 234l22-2 0 3-21 2zM54 244l20-2 0 3-20 2z"/><path fill="#1f6658" d="M42 293l36-2 0 8-38 1z"/><path fill="#ffd23f" d="M50 286l6-1 5 8-7 0zM64 285l5 0-4 8-4 0z"/></g>
+          <g class="kaki2"><path fill="#2c4677" d="M82 194l38 0 2 48-2 46-26 0-6-44z"/><path fill="#c98a5e" d="M95 286l24 0 3 8-26 1z"/><path fill="#1f6658" d="M92 292l38-1 2 8-40 1z"/><path fill="#ffd23f" d="M100 286l6-1 6 8-7 0zM114 285l5 0-4 8-4 0z"/><path fill="#4a6cae" d="M106 216l14-2 1 16-14 2z"/></g>
+          <g class="tangan2"><path fill="#b9794c" d="M130 116l12 6 14 34-6 12-28 18-8-10 20-18-10-26z"/><path fill="#24485e" d="M140 134l8 3-3 6 4 5-9 2-4-8z"/><path fill="#c98a5e" d="M112 172l12 4 0 12-12 4-6-8z"/></g>
+          <path fill="#22202e" d="M36 134l8-22 24-10 36 0 24 10 8 22-6 64-88 0z"/>
+          <path fill="#f3f6f1" d="M70 152l28-1 0 5-28 1zM74 162l20-1 0 5-20 1z"/>
+          <path fill="#5c2b26" d="M44 188l80-1 0 11-80 1z"/><path fill="#ffc12e" d="M76 186l16 0 0 14-16 0z"/><path fill="none" stroke="#b9bdcb" stroke-width="3" d="M106 198l4 18 12 2 4-20"/>
+          <path fill="#2f6fae" d="M32 142l4-26 22-14 8 36-2 48-28 0zM138 142l-6-26-22-14-6 36 2 48 28 0z"/><path fill="#8fd0ff" d="M58 103l4-1 6 36-2 48-4 0 1-48zM110 103l-4-1-6 36 2 48 4 0-1-48z"/>
+          <path fill="#ffd23f" d="M114 128l12-2 2 12-12 2z"/><path fill="#d62f20" d="M118 130l4-1 1 7-4 1z"/><path fill="#1f5688" d="M40 152l18-1 0 14-17 1zM112 154l18-1 0 14-18 1z"/>
+          <g class="lambai">
+                <g class="toples"><path class="gulungan" fill="#fff" d="M12-34l16-1 2 26-16 1z"/>
+                  <path fill="#d7ecff" d="M-14 0l68-2 6 14-2 62-10 12-56 1-10-11-3-60z"/>
+                  <g class="isiToples"><path fill="#ffd23f" d="M-8 58l26-8 3 9-26 8z"/><path fill="#ff8427" d="M22 62l28-4 1 10-28 3z"/><path fill="#5fcf8a" d="M16 40l12 24-9 4-11-24z"/><path fill="#fff" d="M-6 72l28-2 1 10-27 1z"/><path fill="#ff5a4a" d="M28 74l24-3 0 9-23 2z"/><path fill="#fff" d="M34 38l9 3-9 22-8-4z"/><path fill="#74aee6" d="M-7 38l9-3 7 20-9 4z"/></g>
+                  <path fill="#fff" opacity=".7" d="M-9 14l7-1 1 48-7 1z"/>
+                  <path fill="#d62f20" d="M-18-14l76-2 3 17-80 2z"/><path fill="#a81f14" d="M-19-3l80-2 0 6-80 2z"/></g><path fill="#b9794c" d="M38 114l8 12-14 32-22 4-6-14 14-4z"/><path fill="#b9794c" d="M4 154l2-50 5-24 18 2 0 26 4 44-12 10z"/><path fill="#c98a5e" d="M5 82l-3-20 5-2 4 10-1-22 6-1 4 19 2-21 6 1 0 21 6-12 5 3-6 26-9 8-12 0z"/><path fill="#24485e" d="M12 104l6 6 6-7 2 9-8 9-7-8zM12 126l14-3 1 4-14 3z"/></g>
+          <path fill="#a8693f" d="M68 82l32 0 1 20-17 13-17-13z"/>
+          <path fill="none" stroke="#ffc12e" stroke-width="4.5" stroke-linejoin="round" d="M64 100l8 18 12 7 12-7 8-18"/><path fill="#ffc12e" d="M78 122l12 0 3 8-9 8-9-8z"/><path fill="#b9770e" d="M83 126l3 0 0 7-3 0z"/>
+          <path fill="#c98a5e" d="M50 40l68-2 4 28-10 24-18 13-20 0-18-13-9-23zM40 56l11-4 3 20-10-2zM118 50l11 4-5 16-9 2z"/>
+          <path fill="#ffd23f" d="M42 71l5-1 1 6-5 1z"/>
+          <path fill="#8a5a3c" d="M58 80l10-6 32 0 11 5-5 13-13 10-18 0-12-10z"/>
+          <path fill="#1a1633" d="M66 77l9-6 9 3 9-3 10 5-9 2-10-2-10 3zM79 98l11 0-2 6-7 0z"/>
+          <path class="mulut" fill="#fff" d="M67 81l36-1-6 11-12 4-12-4z"/><path fill="#ffc12e" d="M89 80.500l7 0 0 7-7 0z"/>
+          <path fill="#a8693f" d="M80 58l8 0 5 13-17 0z"/>
+          <path fill="#f6dcb8" d="M103 66l13-5 3 6-13 5z"/><path fill="#d9b48a" d="M109 64l4-1 2 5-4 2z"/>
+          <path fill="#fff" d="M61 54l14-1 1 8-14 1zM93 53l14 1-1 8-13-1z"/><path fill="#1a1633" d="M67 54l5 0 0 7-5 0zM97 54l5 0 0 7-5 0z"/>
+          <g class="kacamata"><path fill="#14121f" d="M50 48l68-2 0 5-6 14-17 1-7-13-6 0-7 13-17 0-6-13z"/><path fill="#5b6bd0" d="M60 53l9 0-7 9-3-5zM94 52l8 0-6 9-3-5z"/></g>
+          <path fill="#d62f20" d="M46 44l3-24 16-14 36-1 16 13 4 24-36-5z"/><path fill="#a81f14" d="M46 44l1-9 37-6 36 5 1 8-37-5zM44 40l-14-8 2 12-8 8 15 0 9-6z"/>
+          <path fill="#fff" d="M62 18l5-1 1 5-5 1zM80 10l5 0 0 5-5 0zM99 16l5 1-1 5-5-1zM72 24l4-1 1 4-4 1zM91 23l4 1-1 4-4-1zM56 28l4-1 0 4-4 1zM109 27l4 1-1 4-4-1z"/>
+        </g>
+      </svg>
+      <button class="lewati" id="lewati" type="button" hidden>Lewati</button>
+      <button class="lihat" id="lihat" type="button" hidden>Lihat hasilnya</button>
+    </div>
+    <div class="papan" id="papan" hidden>
+      <h2 id="judulHasil"></h2>
+      <div class="hasil" id="hasil" tabindex="0" role="region" aria-labelledby="judulHasil"></div>
+      <div class="aksi">
+        <button id="salin" type="button">Salin untuk WhatsApp</button>
+        <button id="ulang" type="button">Kocok ulang</button>
+        <button class="sepi" id="batalkan" type="button">Batalkan putaran ini</button>
+        <button class="sepi" id="keluar" type="button">Kembali ke daftar</button>
+      </div>
+    </div>
+    <div class="sr" id="suara" role="status"></div>
+  </section>
+</main>
+<dialog id="yakin" aria-labelledby="tanyaYakin">
+  <form method="dialog"><p id="tanyaYakin"></p><div><button value="tidak">Tidak jadi</button><button class="bahaya" value="ya"></button></div></form>
+</dialog>
+<noscript><p>Halaman ini butuh JavaScript.</p></noscript>
+<script src="acak.js?1"></script>
+<script src="ucapan.js?1"></script>
+<script src="kocokan.js?1"></script>
+</body>
+</html>
