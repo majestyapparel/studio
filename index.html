@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="gaya.css?20">
+<link rel="stylesheet" href="gaya.css?23">
 </head>
 <body>
 <script>{const j=new Date().getHours();document.body.classList.toggle("siang",j>=6&&j<18)}</script>
@@ -70,6 +70,7 @@
     <div class="huruf" id="huruf"></div>
     <div class="ket">
       <p>Project pribadi, dibuat <span class="utuh">suka-suka.</span></p>
+      <a href="#donasi">Donasi</a><a href="#saran">Saran &amp; request</a>
       <button id="rapikan" type="button" hidden>Rapikan huruf</button>
     </div>
   </section>
@@ -93,6 +94,45 @@
       <div id="pulau"></div>
     </div>
   </section>
+  <section class="dukung" aria-label="Dukung Studio">
+    <div class="donasi" id="donasi">
+      <div class="lembaran"><div class="kertas"></div></div>
+      <svg class="celengan" viewBox="0 0 240 170" aria-hidden="true">
+        <g class="koin"><path fill="#ff9d2e" d="M112-4l12-8 16 1 10 11-1 15-11 9-16-1-11-11z"/><path fill="#ffe07a" d="M119 1l7-5 10 1 6 7-1 9-7 5-9-1-7-6z"/></g>
+        <path fill="#d9739c" d="M72 130l26 0-2 34-20 0zM150 130l28-2-4 36-20 0z"/>
+        <path fill="#f7a3c4" d="M40 88l14-32 34-22 48-6 44 14 26 30 4 32-20 30-42 16-52 0-40-18z"/>
+        <path fill="#d9739c" d="M60 58l-6-32 34 14zM206 78l16-10 6 8-8 4 6 8-10 6-10-6z"/>
+        <path fill="#ff8fb8" d="M22 82l26-6 8 14-4 18-26 2-8-12z"/><path fill="#7a3b2e" d="M30 90l5 0 0 10-5 0zM41 89l5 0 0 10-5 0zM110 36l40-2 0 6-40 2z"/>
+        <path fill="#1a1633" d="M70 70l8-3 6 6-3 8-9 0-4-6z"/><path fill="#fff" d="M73 71l4 0 0 4-4 0z"/><path fill="#ffc4da" d="M112 58l40-6 22 14-26-4-34 4z"/>
+      </svg>
+      <div class="isiDonasi">
+        <h2>Donasi</h2>
+        <p>Semua di sini gratis. Kalau suka, boleh bantu seikhlasnya.</p>
+        <a class="tombol" id="tombolDonasi" target="_blank" rel="noopener">Donasi</a>
+      </div>
+      <figure><img src="donasi.svg?2" alt="Barcode donasi Saweria" width="200" height="200"><figcaption>Scan pakai HP</figcaption></figure>
+    </div>
+    <form class="saran" id="saran" novalidate>
+      <svg class="kotakSurat" viewBox="0 0 420 150" aria-hidden="true">
+        <path fill="#5c2b26" d="M8 34l22-26 362-4 22 28-4 14H12z"/><path fill="#7a3b2e" d="M14 40l392-4 2 104-396 4z"/>
+        <path fill="#8f4a39" d="M14 40l392-4 0 8-392 4zM12 92l396-4 0 5-396 4z"/>
+        <path fill="#f3f6f1" d="M122 56l178-3 3 34-183 3z"/><text x="211" y="80" font-size="23" font-weight="800" text-anchor="middle" fill="#5c2b26" font-family="Bricolage Grotesque,system-ui,sans-serif">KOTAK SARAN</text>
+        <path fill="#ffd23f" d="M356 56l18-2 3 14-8 6 2 14-10 0 1-14-7-5z"/>
+        <path fill="#1a1633" d="M48 112l324-3 1 16-325 3z"/>
+      </svg>
+      <div class="surat"><div class="lembaran"><div class="kertas"></div></div>
+        <h2>Saran &amp; request</h2>
+        <fieldset><legend class="sr">Jenis</legend>
+          <label><input type="radio" name="jenis" value="Saran" checked><span>Saran</span></label>
+          <label><input type="radio" name="jenis" value="Request"><span>Request</span></label>
+        </fieldset>
+        <label>Tulisanmu<textarea name="isi" rows="4" maxlength="1000" placeholder="Misalnya: buatkan game balap"></textarea></label>
+        <label>Nama <small>(boleh kosong)</small><input name="nama" maxlength="60" autocomplete="nickname"></label>
+        <button class="tombol">Masukkan ke kotak</button>
+      </div>
+      <p id="kabarSaran" role="status"></p>
+    </form>
+  </section>
   <dialog id="lembar" aria-labelledby="judulLembar">
     <div>
       <button id="tutupLembar" type="button">Tutup</button>
@@ -107,5 +147,6 @@
 <script src="studio.js?18"></script>
 <script src="peta.js?5"></script>
 <script src="dino.js?2"></script>
+<script src="dukung.js?2"></script>
 </body>
 </html>
