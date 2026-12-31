@@ -248,3 +248,36 @@ html{scroll-behavior:smooth}
 .surat,.dukung #kabarSaran{width:88%}.surat{padding:22px 20px 24px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Mang Udi: penjaga Studio di pojok kanan bawah, dan kotak obrolannya */
+#mangUdi{position:fixed;z-index:20;right:24px;bottom:0;display:flex;align-items:flex-end;gap:10px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--tinta);cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 3px 4px #0006)}
+#mangUdi svg{display:block;width:92px;transform:translateY(12px);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+#mangUdi:is(:hover,:focus-visible) svg,.ngobrol #mangUdi svg{transform:none}
+#ajakan{margin-bottom:34px;padding:9px 20px 9px 16px;background:var(--kertas);clip-path:polygon(0 4%,93% 0,94% 58%,100% 84%,92% 82%,92% 100%,2% 96%)}
+.ngobrol #ajakan{display:none}
+.mataUdi{transform-box:fill-box;transform-origin:center;animation:kedip 4.4s infinite}
+.mulut{transform-box:fill-box;transform-origin:50% 0}.bicara .mulut{animation:bicara .24s ease-in-out infinite alternate}
+@keyframes bicara{to{transform:scaleY(1.7)}}
+#obrolan{position:fixed;z-index:19;right:24px;bottom:118px;display:flex;flex-direction:column;width:380px;height:min(560px,calc(100svh - 142px));background:var(--kertas);color:var(--tinta);box-shadow:0 14px 34px #0008;transform-origin:88% 100%;animation:buka .2s ease-out}
+#obrolan[hidden],#saranTanya[hidden]{display:none}
+#obrolan header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 12px 20px;background:#ffd23f}
+#obrolan h2{margin:0;font-size:24px;color:#5c2b26}
+#obrolan button{font:inherit;font-weight:600;border:0;cursor:pointer;background:#5c2b26;color:var(--kertas);min-height:44px;padding:8px 16px}
+#obrolan :focus-visible{outline-color:#d62f20;outline-offset:2px}
+#isiObrolan{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:16px}
+.kata{max-width:86%;padding:10px 14px;font-size:17px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
+.kata.udi{align-self:flex-start;background:#dfe9f7}.kata.tamu{align-self:flex-end;background:#1f6658;color:#fff}
+.kata a{display:block;width:fit-content;margin-top:8px;padding:8px 14px;background:#5c2b26;color:var(--kertas);font-weight:600;text-decoration:none}
+.mikir{animation:kelip 1s infinite}
+#saranTanya{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px}
+#obrolan #saranTanya button{min-height:40px;padding:6px 12px;background:none;border:2px solid #5c2b26;color:#5c2b26;font-size:16px}
+#tanya{display:flex;gap:8px;padding:0 16px}
+#tanya input{flex:1;min-width:0;font:inherit;color:inherit;padding:8px 12px;border:2px solid #5c2b26;border-radius:0;background:#fff}
+#tanya ::placeholder{color:#5d6b66;opacity:1}
+#obrolan p{margin:0;padding:8px 16px 12px;font-size:14px;line-height:1.35}
+#obrolan #lupakan{min-height:0;padding:4px 0;background:none;color:#8a2016;font-size:14px;text-decoration:underline}
+@media(max-width:759px){
+#mangUdi{right:10px}#mangUdi svg{width:70px}#ajakan{margin-bottom:24px;font-size:16px;padding:7px 16px 7px 12px;animation:ajak 7s both}
+@keyframes ajak{0%,8%{opacity:0;transform:translateY(12px)}14%,90%{opacity:1;transform:none}100%{opacity:0;visibility:hidden}}
+.ngobrol #mangUdi{display:none}
+#obrolan{left:0;right:0;bottom:0;width:auto;height:min(600px,86svh);height:min(600px,86dvh)}
+}
