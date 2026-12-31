@@ -7,8 +7,9 @@
   const warga = $("warga"), ucapan = $("ucapan"), omongan = $("omongan"), tautan = $("tautanUcapan"), tombol = $("penjaga"), form = $("tanya"), isian = form.tulisan;
 
   // ---- Ingatan: tersimpan hanya di perangkat pengunjung ----
-  let ingat = { nama: "", pesan: [] };
-  try { const s = JSON.parse(localStorage.getItem(KUNCI)); if (Array.isArray(s?.pesan)) ingat = { nama: String(s.nama || ""), pesan: s.pesan.filter((p) => typeof p?.teks === "string") }; } catch {}
+  const orangBaru = () => ({ orang: crypto.randomUUID(), nama: "", pesan: [] });
+  let ingat = orangBaru();
+  try { const s = JSON.parse(localStorage.getItem(KUNCI)); if (Array.isArray(s?.pesan)) ingat = { orang: s.orang || ingat.orang, nama: String(s.nama || ""), pesan: s.pesan.filter((p) => typeof p?.teks === "string") }; } catch {}
   const simpan = () => {
     ingat.pesan = ingat.pesan.slice(-400);
     try { localStorage.setItem(KUNCI, JSON.stringify(ingat)); } catch {}
@@ -47,7 +48,7 @@
 
   // ---- Jawaban yang disiapkan ----
   let tahu = null;
-  const muat = () => tahu ? Promise.resolve(tahu) : fetch(new URL("asisten/pengetahuan.json?4", akar)).then((r) => r.json()).then((j) => (tahu = j));
+  const muat = () => tahu ? Promise.resolve(tahu) : fetch(new URL("asisten/pengetahuan.json?5", akar)).then((r) => r.json()).then((j) => (tahu = j));
   function cariTopik(tanya) {
     const t = rapi(tanya);
     let baik = null, nilai = 0;
@@ -91,7 +92,7 @@
       ...lama.map((x) => `${kapan(x.tanya.w)}, pengunjung: ${x.tanya.teks.slice(0, 180)}${x.jawab ? " | Mang Djarot: " + x.jawab.teks.slice(0, 180) : ""}`)].filter(Boolean).join("\n");
     try {
       const r = await fetch(AI, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000),
-        body: JSON.stringify({ ingatan, zona: Intl.DateTimeFormat().resolvedOptions().timeZone, obrolan: ingat.pesan.slice(-10).map((p) => ({ dari: p.dari, teks: p.teks.slice(0, 600) })) }) });
+        body: JSON.stringify({ orang: ingat.orang, nama: ingat.nama, ingatan, zona: Intl.DateTimeFormat().resolvedOptions().timeZone, obrolan: ingat.pesan.slice(-10).map((p) => ({ dari: p.dari, teks: p.teks.slice(0, 600) })) }) });
       return r.ok ? (await r.json()).jawab || null : null;
     } catch { return null; }
   }
@@ -132,10 +133,15 @@
     tanya = tanya.trim().slice(0, 500);
     if (!tanya || sibuk) return;
     if (LUPAKAN.test(tanya) && !/\bjangan\b/i.test(tanya)) {
-      ingat = { nama: "", pesan: [] };
+      // Catatan di buku kampung ikut dihapus. Kalau gagal, jangan mengaku sudah lupa.
+      sibuk = true;
+      const beres = !AI || !ingat.pesan.length || await fetch(AI, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000), body: JSON.stringify({ lupakan: true, orang: ingat.orang }) }).then((r) => r.ok, () => false);
+      sibuk = false;
+      if (!beres) return ucap("Waduh, bukunya lagi nyangkut, bosku, belum kehapus. Coba bilang lagi sebentar lagi, ya.");
+      ingat = orangBaru();
       try { localStorage.removeItem(KUNCI); } catch {}
       isian.value = ""; ajak();
-      return ucap("Siap, sudah Mang lupain semuanya, bosku. Kita kenalan lagi dari awal. Siapa namanya?");
+      return ucap("Siap, sudah Mang lupain semuanya, bosku. Catatan di buku kampung juga sudah Mang hapus. Kita kenalan lagi dari awal. Siapa namanya?");
     }
     sibuk = true; isian.readOnly = true;
     clearInterval(ketik);
@@ -151,13 +157,14 @@
   }
   function sapa() {
     const akhir = ingat.pesan.findLast((p) => p.dari === "tamu" && !basaBasi(p.teks));
-    if (!ingat.pesan.length) return ucap(`Oi, met ${bagianHari()}! Mang Djarot nih, warga lokal kampung sini. Tampang doang yang serem. Siapa namanya, bosku?`);
+    if (!ingat.pesan.length) return ucap(`Oi, met ${bagianHari()}! Mang Djarot nih, warga lokal kampung sini. Tampang doang yang serem. Obrolan kita Mang catat di buku kampung dan dibaca yang punya kampung, jadi jangan cerita rahasia. Siapa namanya, bosku?`);
     if (Date.now() - ingat.pesan.at(-1).w < 18e5) return ucap(`Nah, balik lagi ${ingat.nama || "bosku"}. Lanjut, mau ngobrolin apa?`);
     ucap(`Wih, ${ingat.nama || "bosku"} balik lagi! ` + (akhir ? `Terakhir, ${kapan(akhir.w)}, kita ngobrolin "${pendek(akhir.teks)}". Mau lanjut, apa ada yang baru?` : "Mau ngobrolin apa kita?"));
   }
   async function buka() {
     try { await muat(); } catch { return; }
     mendarat();
+    warga.style.setProperty("--layar", document.documentElement.clientWidth + "px");
     warga.classList.add("ngobrol"); tombol.setAttribute("aria-expanded", "true");
     ucapan.hidden = form.hidden = false;
     sapa();

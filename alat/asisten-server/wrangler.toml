@@ -14,3 +14,13 @@ namespace_id = "4101"
   [ratelimits.simple]
   limit = 8
   period = 60
+
+# Buku catatan obrolan. Tabelnya: npx wrangler d1 execute mang-djarot --remote --file tabel.sql
+[[d1_databases]]
+binding = "CATATAN"
+database_name = "mang-djarot"
+database_id = "fa08f8b7-d8c0-40d2-9cad-985ec8c85293"
+
+# Tiap hari 01.00 WIB: hapus catatan yang lebih tua dari 30 hari.
+[triggers]
+crons = ["0 18 * * *"]

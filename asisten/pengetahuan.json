@@ -163,6 +163,21 @@
    ]
   },
   {
+   "id": "catatan",
+   "kunci": [
+    "dicatat",
+    "catat",
+    "catatan",
+    "direkam",
+    "disimpan",
+    "buku kampung",
+    "siapa yang baca",
+    "dibaca siapa",
+    "rahasia"
+   ],
+   "jawab": "Obrolan kita dicatat di buku kampung selama 30 hari, dan dibaca yang punya kampung. Mau dihapus? Bilang aja \"lupain semua obrolan\", langsung Mang hapus."
+  },
+  {
    "id": "siapa",
    "kunci": [
     "siapa kamu",
