@@ -127,6 +127,7 @@
     gelembung(catat("udi", j.teks, j.topik?.id));
     tombol.classList.remove("bicara");
     saran.hidden = !!(j.topik || jawabAI);
+    daftar.scrollTop = daftar.scrollHeight;
     sibuk = false;
   }
   function sapa() {
