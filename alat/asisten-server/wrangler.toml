@@ -21,6 +21,5 @@ binding = "CATATAN"
 database_name = "mang-djarot"
 database_id = "fa08f8b7-d8c0-40d2-9cad-985ec8c85293"
 
-# Tiap hari 01.00 WIB: hapus catatan yang lebih tua dari 30 hari.
 [triggers]
-crons = ["0 18 * * *"]
+crons = []

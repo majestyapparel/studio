@@ -48,7 +48,7 @@
 
   // ---- Jawaban yang disiapkan ----
   let tahu = null;
-  const muat = () => tahu ? Promise.resolve(tahu) : fetch(new URL("asisten/pengetahuan.json?5", akar)).then((r) => r.json()).then((j) => (tahu = j));
+  const muat = () => tahu ? Promise.resolve(tahu) : fetch(new URL("asisten/pengetahuan.json?6", akar)).then((r) => r.json()).then((j) => (tahu = j));
   function cariTopik(tanya) {
     const t = rapi(tanya);
     let baik = null, nilai = 0;
@@ -133,15 +133,10 @@
     tanya = tanya.trim().slice(0, 500);
     if (!tanya || sibuk) return;
     if (LUPAKAN.test(tanya) && !/\bjangan\b/i.test(tanya)) {
-      // Catatan di buku kampung ikut dihapus. Kalau gagal, jangan mengaku sudah lupa.
-      sibuk = true;
-      const beres = !AI || !ingat.pesan.length || await fetch(AI, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000), body: JSON.stringify({ lupakan: true, orang: ingat.orang }) }).then((r) => r.ok, () => false);
-      sibuk = false;
-      if (!beres) return ucap("Waduh, bukunya lagi nyangkut, bosku, belum kehapus. Coba bilang lagi sebentar lagi, ya.");
       ingat = orangBaru();
       try { localStorage.removeItem(KUNCI); } catch {}
       isian.value = ""; ajak();
-      return ucap("Siap, sudah Mang lupain semuanya, bosku. Catatan di buku kampung juga sudah Mang hapus. Kita kenalan lagi dari awal. Siapa namanya?");
+      return ucap("Siap, ingatan Mang di perangkat ini sudah dihapus, bosku. Kita kenalan lagi dari awal. Siapa namanya?");
     }
     sibuk = true; isian.readOnly = true;
     clearInterval(ketik);
@@ -157,7 +152,7 @@
   }
   function sapa() {
     const akhir = ingat.pesan.findLast((p) => p.dari === "tamu" && !basaBasi(p.teks));
-    if (!ingat.pesan.length) return ucap(`Oi, met ${bagianHari()}! Mang Djarot nih, warga lokal kampung sini. Tampang doang yang serem. Obrolan kita Mang catat di buku kampung dan dibaca yang punya kampung, jadi jangan cerita rahasia. Siapa namanya, bosku?`);
+    if (!ingat.pesan.length) return ucap(`Oi, met ${bagianHari()}! Mang Djarot nih, warga lokal kampung sini. Tampang doang yang serem. Siapa namanya, bosku?`);
     if (Date.now() - ingat.pesan.at(-1).w < 18e5) return ucap(`Nah, balik lagi ${ingat.nama || "bosku"}. Lanjut, mau ngobrolin apa?`);
     ucap(`Wih, ${ingat.nama || "bosku"} balik lagi! ` + (akhir ? `Terakhir, ${kapan(akhir.w)}, kita ngobrolin "${pendek(akhir.teks)}". Mau lanjut, apa ada yang baru?` : "Mau ngobrolin apa kita?"));
   }

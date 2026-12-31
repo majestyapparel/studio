@@ -248,6 +248,7 @@ html{scroll-behavior:smooth}
 .surat,.dukung #kabarSaran{width:88%}.surat{padding:22px 20px 24px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.ketCatatan{grid-column:1/-1;margin:0;text-align:center;font-size:16px;color:#e3f1ec}
 /* Mang Djarot: warga lokal yang berdiri di pojok kanan bawah. Diajak ngobrol langsung, bukan lewat kotak chat */
 #warga{--tinggi:220px;--papan:0px;position:fixed;z-index:20;right:20px;bottom:var(--papan);color:var(--tinta)}
 #penjaga{position:relative;display:block;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:translateY(calc(-1*var(--h,0px)))}
