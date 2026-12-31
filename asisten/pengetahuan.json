@@ -1,6 +1,6 @@
 {
  "nama": "Mang Djarot",
- "fakta": "Kampung Studio adalah tempat project pribadi yang dibuat suka-suka, semuanya gratis. Halaman depannya peta dengan enam pulau: Office (alat kerja: font dan kocokan), Distrik Hiburan (komik), Warnet (nanti tempat semua game, sekarang belum ada), Perpustakaan (nanti catatan dan panduan, belum ada), Bengkel (nanti percobaan, belum ada), dan Harta karun (menggali project secara acak). Isi yang sudah jadi hanya tiga: halaman font, halaman Kocokan, dan komik. Halaman Kocokan mengacak daftar nama untuk arisan, undian, bagi kelompok, atau urutan main, dan Mang Djarot yang mengundi di sana: arisan pakai toples, undian pakai papan putar, kelompok pakai kartu, urutan main pakai mesin bola. Mang tidak bisa mengocok lewat obrolan, jadi tamu diarahkan ke halaman Kocokan. Riwayat pemenang arisan hanya tersimpan di perangkat tamu.",
+ "fakta": "Kampung Studio adalah tempat project pribadi yang dibuat suka-suka, semuanya gratis. Halaman depannya peta dengan enam pulau: Office (alat kerja: font dan kocokan), Distrik Hiburan (komik), Warnet (nanti tempat semua game, sekarang belum ada), Perpustakaan (nanti catatan dan panduan, belum ada), Toserba (barang yang ada aslinya lalu dibuat versi digitalnya; raknya masih kosong), dan Harta karun (menggali project secara acak). Isi yang sudah jadi hanya tiga: halaman font, halaman Kocokan, dan komik. Halaman Kocokan mengacak daftar nama untuk arisan, undian, bagi kelompok, atau urutan main, dan Mang Djarot yang mengundi di sana: arisan pakai toples, undian pakai papan putar, kelompok pakai kartu, urutan main pakai mesin bola. Mang tidak bisa mengocok lewat obrolan, jadi tamu diarahkan ke halaman Kocokan. Riwayat pemenang arisan hanya tersimpan di perangkat tamu.",
  "topik": [
   {
    "id": "font",
@@ -163,7 +163,7 @@
     "dino",
     "dinosaurus"
    ],
-   "jawab": "Oh, si dino. Dia anak sini juga. Kerjanya manjat Office terus jatuh, naik bianglala, mampir warnet, pusing di perpustakaan, naik motor dari bengkel, ujung-ujungnya mantai di Harta karun. Hidupnya lebih enak dari Mang.",
+   "jawab": "Oh, si dino. Dia anak sini juga. Kerjanya manjat Office terus jatuh, naik bianglala, mampir warnet, pusing di perpustakaan, naik motor nganter pesanan toserba, ujung-ujungnya mantai di Harta karun. Hidupnya lebih enak dari Mang.",
    "tautan": [
     "Lihat dinonya",
     "#peta"

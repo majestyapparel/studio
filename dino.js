@@ -1,15 +1,15 @@
 // Perjalanan dino keliling peta. Ceritanya berupa daftar babak: [lama dalam detik, fungsi pose].
 // Pose dihitung penuh dari waktu dan letak pulau, jadi tetap pas saat ukuran layar berubah.
 // Letak di pulau memakai satuan gambar pulau (lebar 320); tanahnya di y = 172.
-const TANAH_Y = 172, ATAP = { warnet: 12, perpustakaan: 38, bengkel: 56 };
+const TANAH_Y = 172, ATAP = { warnet: 12, perpustakaan: 38, toserba: 20 };
 const antara = (a, b, f) => a + (b - a) * f, lengkung = (f) => 4 * f * (1 - f), halus = (f) => f * f * (3 - 2 * f);
 const tenang = matchMedia("(prefers-reduced-motion:reduce)");
 
 const alat = {};
 for (const [id, isi] of Object.entries({
   warnet: `<path class="pintu" fill="#1a1633" d="M204 106l38-1 2 67-40 0z"/><g class="layar"><path fill="#fff6a8" d="M88 102l24-1 1 18-24 1z"/><path fill="#ff5a4a" d="M121 101l24-1 1 18-24 1z"/><path fill="#5fcf8a" d="M154 100l24-1 1 18-24 1z"/></g>`,
-  bengkel: `<g class="garasi"><path fill="#1a1633" d="M95 172l1-55 80-3 1 58z"/><path fill="#ffd23f" fill-opacity=".35" d="M128 116h16l20 56h-56z"/></g>`,
-  harta: `<g class="parkir"><g fill="#1a1633" stroke="#b9bdcb" stroke-width="3"><circle cx="-24" cy="-10" r="9"/><circle cx="24" cy="-10" r="9"/></g><path fill="#d62f20" d="M-30-26h20l8 6h12l6-14h6l-2 8 8 14h-8l-6-6-8 12h-16l-6-10-14-2z"/></g>
+  toserba: `<g class="garasi"><path fill="#1a1633" d="M95 172l1-55 80-3 1 58z"/><path fill="#ffd23f" fill-opacity=".35" d="M128 116h16l20 56h-56z"/></g>`,
+  harta: `<g class="parkir"><g fill="#1a1633" stroke="#b9bdcb" stroke-width="3"><path fill="#8f4a39" stroke="none" d="M-40-44h20v18h-20z"/><circle cx="-24" cy="-10" r="9"/><circle cx="24" cy="-10" r="9"/></g><path fill="#d62f20" d="M-30-26h20l8 6h12l6-14h6l-2 8 8 14h-8l-6-6-8 12h-16l-6-10-14-2z"/></g>
     <g class="api"><path class="lidah" fill="#ff5a4a" d="M-20-6l-2-18 10 6 4-26 12 18 8-12 8 32z"/><path class="lidah" fill="#ffd23f" d="M-10-6l0-12 6 4 4-14 8 22z"/><path fill="#7a3b2e" d="M-26-8l4-5 48 9-3 6zM26-8l-4-5-48 9 3 6z"/></g>
     <g class="pegas"><path fill="none" stroke="#5c6178" stroke-width="5" stroke-linejoin="round" d="M-12 0l24-8-24-8 24-8-24-8 24-8"/><path fill="#d62f20" d="M-24-48h48v8h-48z"/></g>`,
 })) {
@@ -89,7 +89,7 @@ function susunNaskah() {
   jalanDi(.25, 3, 160, lintas[3].keluar, (f) => ({ pusing: 1, putar: 8 * Math.sin(f * Math.PI * 2) }));
   menyeberang(3, (f) => (f < .6 ? { pusing: 1, putar: 8 * Math.sin(f * 24) } : {}));
 
-  // Bengkel: garasi dibuka, dino masuk, keluar naik motor.
+  // Toserba: pintunya dibuka, dino masuk, keluar naik motor mengantar pesanan.
   awal = naskah.length;
   const kemudi = lintas[4].sisi;
   masukKe(.35, 4, 136);

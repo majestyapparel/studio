@@ -27,11 +27,15 @@ const TEMPAT = [
     <path fill="#ffd23f" d="M86 84l160-4 2 32-161 2z"/><path fill="#f3f6f1" d="M98 90l149-4 1 19-149 3z"/>
     <path fill="#1c2052" d="M146 173l1-44 13-12 14 12 1 43z"/><path fill="#ff8427" d="M152 173l1-41 8-7 7 7 1 40z"/>
     <path fill="#5fcf8a" d="M72 82l88-46 92 42-8 8-84-36-82 40z"/><path fill="#f3f6f1" d="M88 84l72-36 76 32z"/>` },
-  { id: "bengkel", nama: "Bengkel", ket: "Percobaan yang belum tentu jadi.", kosong: "Masih lahan kosong. Nanti tempat percobaan yang belum tentu jadi.", nanti: ["Nanti: percobaan", "Nanti: ide iseng"], gambar: `
-    <path fill="#7a3b2e" d="M88 88l-2-56 26-2 2 58z"/><path fill="#1c2052" d="M82 36l1-12 34-2 1 13z"/>
-    <path fill="#8a90ab" d="M66 172l2-88 46-26 2 24 46-26 2 24 48-26 40 28 2 90z"/>
-    <path fill="#1c2052" d="M94 172l1-56 82-3 2 59z"/><path fill="#ff8427" d="M94 116l83-3 1 12-84 3zM94 134l84-3v11l-84 3z"/>
-    <path fill="#ffd23f" fill-rule="evenodd" d="M212 92l10-1 3 9 9-3 7 8-4 8 8 5-1 10-9 3 2 9-8 6-8-5-6 8-10-2-1-9-10 1-4-9 6-7-7-7 4-9 10 0 1-9zM216 108l-10 5-1 10 9 6 9-4 2-10z"/>` },
+  { id: "toserba", nama: "Toserba", ket: "Barang yang ada aslinya, dibuat versi digitalnya.", kosong: "Raknya masih kosong. Nanti isinya barang yang ada aslinya, dibuat versi digitalnya.", nanti: ["Nanti: buket bunga", "Nanti: barang digital"], gambar: `
+    <path fill="#ffc94d" d="M66 172l3-98 186-4 3 102z"/><path fill="#5c2b26" d="M84 60h7v18h-7zM228 58h7v18h-7z"/>
+    <path fill="#2370c2" d="M70 28l180-6 4 36-182 6z"/><text x="161" y="54" font-size="31" font-weight="800" text-anchor="middle" fill="#fff" transform="rotate(-2 161 43)" font-family="Bricolage Grotesque,system-ui,sans-serif">TOSERBA</text>
+    <path fill="#f3f6f1" d="M62 76l198-4 10 30-16 9-17-8-17 9-17-8-17 9-17-8-17 9-17-8-17 9-17-8-17 9-14-9z"/>
+    <path fill="#d62f20" d="M62 76l25-1-6 32-15 6-14-9zM112 75l25 0-3 31-17 8-14-8zM162 74l25 0 2 30-17 9-15-9zM212 73l25 0 9 29-17 9-14-8z"/>
+    <path fill="#1c2052" d="M92 172l1-57 86-2 1 59z"/><path fill="#8fd0ff" d="M98 170l1-49 34-1 0 50zM139 170l0-50 34-1 1 51z"/><path fill="#f3f6f1" d="M112 132l48-2 2 17-49 2z"/><text x="137" y="145" font-size="14" font-weight="800" text-anchor="middle" fill="#d62f20" transform="rotate(-2 137 140)" font-family="Bricolage Grotesque,system-ui,sans-serif">BUKA</text>
+    <path fill="#1c2052" d="M190 116l58-2 1 42-58 1z"/><path fill="#fff6d6" d="M194 120l50-2 1 34-50 1z"/><path fill="#d62f20" d="M221 136l21-1 0 17-21 0z"/><path fill="#ffd23f" d="M229 135l5 0 0 17-5 0zM231 134l-8-7 7-1 2 5 4-6 5 3z"/>
+    <path fill="#27804f" d="M205 136l3 0 0 8-3 0z"/><path fill="#ff5a4a" d="M198 131l3-7 6 3 5-4 4 7-4 6-6-1-6 2z"/><path fill="#2370c2" d="M200 142l14 0-3 10-8 0z"/>
+    <path fill="#7a3b2e" d="M200 160l44-1-3 13-38 0z"/><path fill="#ff8427" d="M205 160l5-7 7 1 3 6zM221 160l3-7 8 0 4 6z"/>` },
   { id: "harta", nama: "Harta karun", ket: "Gali, lalu lihat dapat project apa.", nanti: ["Ada apa di bawah sini?", "Gali aku!"], gambar: `
     <path fill="#7a3b2e" d="M84 170l10-54 18-50 12 5-16 50-6 50z"/>
     <path fill="#27804f" d="M116 72L62 58 40 84l4-38 40-16-32-20 48-2 20 26 22-28 42 8-32 16 40 12 10 34-34-22z"/>
@@ -49,7 +53,7 @@ const MELAYANG = {
   hiburan: `<path fill="#ffd23f" d="M42 3l58-3 56 4 38 20 4 24-14 22-44 14-32 3-8 0-34-3-44-15-18-22 6-24z"/><path fill="#ff8427" d="M92 85l16 0 5 9H87z"/>`,
   warnet: `<path fill="#8be06a" d="M8 12h8V4h168v8h8v64h-8v8H58v8H46v-8H16v-8H8z"/>`,
   perpustakaan: `<path d="M4 14l48-10 48 12 50-12 46 10-2 72-46-10-48 12-50-12-46 10z"/>`,
-  bengkel: `<path d="M22 60L4 44l12-20 28-4 18-16 36 2 20-6 34 14 28 2 16 22-12 20-30 8-24 14-32-6-26 6-26-14z"/>`,
+  toserba: `<path fill="#f7a3c4" d="M3 50L30 8l166-6 3 90-168 6z"/><path fill="#5c2b26" d="M20 43l8-2 5 7-5 8-8-1-4-6z"/>`,
   harta: `<path fill="#8fd0ff" d="M50 4l52-4 50 6 36 18 10 24-12 24-38 18-48 6-52-6-36-18-10-24 14-26z"/><path fill="#f3f6f1" d="M28 30l18-14 26-4-2 6-22 5-14 12z"/>`,
 };
 const peta = document.getElementById("peta"), pulau = document.getElementById("pulau"), jalur = document.getElementById("jalur"), dino = document.getElementById("dino"), lembar = document.getElementById("lembar");

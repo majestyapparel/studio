@@ -62,7 +62,7 @@
 
   // ---- Jawaban yang disiapkan ----
   let tahu = null;
-  const muat = () => tahu ? Promise.resolve(tahu) : fetch(new URL("asisten/pengetahuan.json?7", akar)).then((r) => r.json()).then((j) => (tahu = j));
+  const muat = () => tahu ? Promise.resolve(tahu) : fetch(new URL("asisten/pengetahuan.json?8", akar)).then((r) => r.json()).then((j) => (tahu = j));
   function cariTopik(tanya) {
     const t = rapi(tanya);
     let baik = null, nilai = 0;
