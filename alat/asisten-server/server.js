@@ -29,6 +29,11 @@ const sekarang = (zona) => {
 };
 const teks = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 
+// Tempat gratisnya 500 MB. Sebelum penuh, catatan terlama dihapus sebesar catatan yang baru masuk.
+const PENUH = 400e6;
+const BUANG_LAMA = `DELETE FROM obrolan WHERE id IN (
+  SELECT id FROM (SELECT id, SUM(n) OVER (ORDER BY id) - n AS sebelum
+    FROM (SELECT id, length(orang || nama || tanya || jawab) AS n FROM obrolan ORDER BY id LIMIT 200)) WHERE sebelum < ?)`;
 const ORANG = /^[0-9a-f-]{36}$/;
 
 export default {
@@ -57,8 +62,11 @@ export default {
 
     const catat = (jawab) => {
       if (!orang) return;
-      ctx.waitUntil(env.CATATAN.prepare("INSERT INTO obrolan (orang, nama, tanya, jawab, w) VALUES (?, ?, ?, ?, ?)")
-        .bind(orang, teks(data.nama, 40), obrolan.at(-1).content, jawab, Date.now()).run().catch((e) => console.error(String(e))));
+      const baru = [orang, teks(data.nama, 40), obrolan.at(-1).content, jawab];
+      ctx.waitUntil((async () => {
+        const { meta } = await env.CATATAN.prepare("INSERT INTO obrolan (orang, nama, tanya, jawab, w) VALUES (?, ?, ?, ?, ?)").bind(...baru, Date.now()).run();
+        if (meta.size_after > (env.PENUH || PENUH)) await env.CATATAN.prepare(BUANG_LAMA).bind(baru.join("").length).run();
+      })().catch((e) => console.error(String(e))));
     };
     try {
       // Dibaca dari situs supaya topik baru langsung dikenal tanpa memasang ulang server ini.

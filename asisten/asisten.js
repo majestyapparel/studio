@@ -10,9 +10,23 @@
   const orangBaru = () => ({ orang: crypto.randomUUID(), nama: "", pesan: [] });
   let ingat = orangBaru();
   try { const s = JSON.parse(localStorage.getItem(KUNCI)); if (Array.isArray(s?.pesan)) ingat = { orang: s.orang || ingat.orang, nama: String(s.nama || ""), pesan: s.pesan.filter((p) => typeof p?.teks === "string") }; } catch {}
+  // Ingatan tidak dibatasi umur. Kalau penuh, yang paling lama dibuang secukupnya untuk yang baru.
+  // Tempat simpan di browser dipakai bersama komik dan project lain, jadi Mang hanya memakai sebagiannya.
+  const PENUH = 2e6;
   const simpan = () => {
-    ingat.pesan = ingat.pesan.slice(-400);
-    try { localStorage.setItem(KUNCI, JSON.stringify(ingat)); } catch {}
+    let isi = JSON.stringify(ingat), batas = PENUH;
+    for (;;) {
+      if (isi.length > batas) {
+        let lebih = isi.length - batas, n = 0;
+        while (lebih > 0 && n < ingat.pesan.length - 1) lebih -= JSON.stringify(ingat.pesan[n++]).length + 1;
+        ingat.pesan.splice(0, n);
+        isi = JSON.stringify(ingat);
+      }
+      try { return localStorage.setItem(KUNCI, isi); } catch {
+        if (ingat.pesan.length < 2) return;
+        batas = isi.length * .9;
+      }
+    }
   };
   const catat = (dari, teks, topik) => { const p = { dari, teks, w: Date.now(), ...(topik && { topik }) }; ingat.pesan.push(p); simpan(); return p; };
 
@@ -29,11 +43,11 @@
   // Obrolan lama yang nyambung dengan pertanyaan sekarang, urut waktu.
   function cariIngatan(tanya, banyak, lewati) {
     const k = kata(tanya), lama = ingat.pesan.slice(0, Math.max(0, ingat.pesan.length - lewati));
-    const cocok = lama.map((p, i) => ({ i, p, n: p.dari === "tamu" && !basaBasi(p.teks) ? [...kata(p.teks)].filter((x) => k.has(x)).length : 0 })).filter((x) => x.n);
+    const cocok = lama.map((p, i) => ({ i, p, n: p.dari === "tamu" ? [...kata(p.teks)].filter((x) => k.has(x)).length : 0 })).filter((x) => x.n && !basaBasi(x.p.teks));
     let pilih = cocok.sort((a, b) => b.n - a.n || b.i - a.i).slice(0, banyak);
     if (TANYA_INGATAN.test(tanya) && pilih.length < banyak) {
       const ada = new Set(pilih.map((x) => x.i));
-      pilih = pilih.concat(lama.map((p, i) => ({ i, p })).filter((x) => x.p.dari === "tamu" && !ada.has(x.i) && !basaBasi(x.p.teks)).slice(-(banyak - pilih.length)));
+      for (let i = lama.length - 1; i >= 0 && pilih.length < banyak; i--) if (lama[i].dari === "tamu" && !ada.has(i) && !basaBasi(lama[i].teks)) pilih.push({ i, p: lama[i] });
     }
     return pilih.sort((a, b) => a.i - b.i).map(({ i, p }) => ({ tanya: p, jawab: lama[i + 1]?.dari === "mang" ? lama[i + 1] : null }));
   }
