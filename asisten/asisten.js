@@ -4,7 +4,7 @@
 (() => {
   const KUNCI = "obrolanStudio", akar = new URL("../", document.currentScript.src), AI = document.currentScript.dataset.ai;
   const $ = (id) => document.getElementById(id);
-  const kotak = $("obrolan"), daftar = $("isiObrolan"), tombol = $("penjaga"), form = $("tanya"), isian = form.tulisan, saran = $("saranTanya");
+  const warga = $("warga"), ucapan = $("ucapan"), omongan = $("omongan"), tautan = $("tautanUcapan"), tombol = $("penjaga"), form = $("tanya"), isian = form.tulisan;
 
   // ---- Ingatan: tersimpan hanya di perangkat pengunjung ----
   let ingat = { nama: "", pesan: [] };
@@ -47,7 +47,7 @@
 
   // ---- Jawaban yang disiapkan ----
   let tahu = null;
-  const muat = () => tahu ? Promise.resolve(tahu) : fetch(new URL("asisten/pengetahuan.json?3", akar)).then((r) => r.json()).then((j) => (tahu = j));
+  const muat = () => tahu ? Promise.resolve(tahu) : fetch(new URL("asisten/pengetahuan.json?4", akar)).then((r) => r.json()).then((j) => (tahu = j));
   function cariTopik(tanya) {
     const t = rapi(tanya);
     let baik = null, nilai = 0;
@@ -65,14 +65,22 @@
       if (!lama.length) return { teks: "Kita belum bahas apa-apa, bosku. Mulai sekarang Mang ingat, tenang." };
       return { teks: `Ingat lah${ingat.nama ? ", " + ingat.nama : ", bosku"}. Ini yang pernah ditanyain:\n` + lama.map((x) => `• ${kapan(x.tanya.w)}: "${pendek(x.tanya.teks)}"`).join("\n") + "\nMau lanjut yang mana?" };
     }
+    if (WAKTU.test(tanya)) {
+      const d = new Date();
+      return { teks: `Sekarang ${d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}, jam ${d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}. Jam tangan Mang boleh nemu, tapi akurat, bosku.` };
+    }
     const p = cariTopik(tanya);
     if (p) {
       const pernah = ingat.pesan.slice(0, -1).findLast((x) => x.topik === p.id && x.dari === "mang");
+      if (pernah && p.ulang) return { teks: p.ulang, topik: p };
       const ulang = pernah && p.tautan && Date.now() - pernah.w > 36e5;
       return { teks: (ulang ? `Ini kan sudah ditanyain ${kapan(pernah.w)}, tapi buat bosku Mang ulangin. ` : "") + pilihSatu(p.jawab), topik: p };
     }
     return { teks: pilihSatu(["Waduh, yang itu Mang belum tahu, bosku. Daripada ngarang, coba tanya soal font, komik, atau isi Studio.", "Nah, ini di luar wilayah Mang. Kalau soal font, komik, atau isi Studio, Mang jagonya."]) };
   }
+  const LUPAKAN = /\b(lupain|lupakan|hapus)\b.*\b(semua|semuanya|obrolan|omongan|ingatan|nama|gue|gua|gw|saya|aku)\b/i;
+  const WAKTU = /\b(jam|pukul|hari|tanggal|tgl|bulan|tahun) (berapa|apa)\b/i;
+  const bagianHari = () => { const j = new Date().getHours(); return j < 4 || j >= 18 ? "malam" : j < 11 ? "pagi" : j < 15 ? "siang" : "sore"; };
   const pilihSatu = (j) => (Array.isArray(j) ? j[Math.floor(Math.random() * j.length)] : j);
   const pendek = (t) => (t.length > 70 ? t.slice(0, 67).trimEnd() + "…" : t);
 
@@ -83,85 +91,125 @@
       ...lama.map((x) => `${kapan(x.tanya.w)}, pengunjung: ${x.tanya.teks.slice(0, 180)}${x.jawab ? " | Mang Djarot: " + x.jawab.teks.slice(0, 180) : ""}`)].filter(Boolean).join("\n");
     try {
       const r = await fetch(AI, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000),
-        body: JSON.stringify({ ingatan, obrolan: ingat.pesan.slice(-10).map((p) => ({ dari: p.dari, teks: p.teks.slice(0, 600) })) }) });
+        body: JSON.stringify({ ingatan, zona: Intl.DateTimeFormat().resolvedOptions().timeZone, obrolan: ingat.pesan.slice(-10).map((p) => ({ dari: p.dari, teks: p.teks.slice(0, 600) })) }) });
       return r.ok ? (await r.json()).jawab || null : null;
     } catch { return null; }
   }
 
-  // ---- Tampilan ----
-  function gelembung(p) {
-    const d = document.createElement("div");
-    d.className = "kata " + p.dari;
-    d.textContent = p.teks;
-    const t = p.dari === "mang" && p.topik && tahu?.topik.find((x) => x.id === p.topik)?.tautan;
-    if (t) {
+  // ---- Ngobrol: satu ucapan pada satu waktu, seperti berhadapan langsung ----
+  const pelan = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let sibuk = false, ketik = 0;
+  function ucap(teks, topik) {
+    clearInterval(ketik);
+    warga.classList.remove("mikir");
+    $("suara").textContent = teks;
+    tautan.replaceChildren();
+    const selesai = () => {
+      clearInterval(ketik);
+      omongan.textContent = teks;
+      warga.classList.remove("bicara");
+      const t = tahu?.topik.find((x) => x.id === topik)?.tautan;
+      if (!t || tautan.firstChild) return;
       const a = document.createElement("a");
       a.textContent = t[0];
       a.href = new URL(t[1], akar);
-      if (t[1][0] === "#") a.onclick = () => { if (innerWidth < 760) tutup(); };
-      d.append(a);
-    }
-    daftar.append(d);
-    daftar.scrollTop = daftar.scrollHeight;
-    return d;
+      if (t[1][0] === "#") a.onclick = tutup;
+      tautan.append(a);
+    };
+    omongan.onclick = selesai;
+    if (pelan) return selesai();
+    omongan.textContent = "";
+    warga.classList.add("bicara");
+    const mulai = performance.now();
+    ketik = setInterval(() => {
+      const n = Math.floor((performance.now() - mulai) / 24);
+      if (n >= teks.length) return selesai();
+      omongan.textContent = teks.slice(0, n);
+      omongan.scrollTop = omongan.scrollHeight;
+    }, 40);
   }
-  function pilihan() {
-    saran.replaceChildren(...tahu.topik.filter((t) => t.tanya).slice(0, 4).map((t) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.textContent = t.tanya; b.onclick = () => kirim(t.tanya);
-      return b;
-    }));
-  }
-  let sibuk = false;
-  async function kirim(tanya) {
+  async function bilang(tanya) {
     tanya = tanya.trim().slice(0, 500);
     if (!tanya || sibuk) return;
-    sibuk = true; isian.value = ""; saran.hidden = true;
+    if (LUPAKAN.test(tanya) && !/\bjangan\b/i.test(tanya)) {
+      ingat = { nama: "", pesan: [] };
+      try { localStorage.removeItem(KUNCI); } catch {}
+      isian.value = ""; ajak();
+      return ucap("Siap, sudah Mang lupain semuanya, bosku. Kita kenalan lagi dari awal. Siapa namanya?");
+    }
+    sibuk = true; isian.readOnly = true;
+    clearInterval(ketik);
     const baruKenal = kenalan(tanya);
-    gelembung(catat("tamu", tanya));
-    const tunggu = gelembung({ dari: "mang", teks: "…" });
-    tunggu.classList.add("mikir");
-    tombol.classList.add("bicara");
-    const [jawabAI] = await Promise.all([tanyaAI(tanya), new Promise((r) => setTimeout(r, 450))]);
+    catat("tamu", tanya);
+    warga.classList.remove("bicara"); warga.classList.add("mikir");
+    omongan.textContent = "Hmm…"; tautan.replaceChildren();
+    const [jawabAI] = await Promise.all([tanyaAI(tanya), new Promise((r) => setTimeout(r, 500))]);
     const j = jawabAI ? { teks: jawabAI, topik: TANYA_INGATAN.test(tanya) ? null : cariTopik(tanya) } : jawabSendiri(tanya, baruKenal);
-    tunggu.remove();
-    gelembung(catat("mang", j.teks, j.topik?.id));
-    tombol.classList.remove("bicara");
-    saran.hidden = !!(j.topik || jawabAI);
-    daftar.scrollTop = daftar.scrollHeight;
-    sibuk = false;
+    catat("mang", j.teks, j.topik?.id);
+    isian.value = ""; isian.readOnly = false; sibuk = false;
+    if (!form.hidden) ucap(j.teks, j.topik?.id);
   }
   function sapa() {
-    daftar.replaceChildren();
-    ingat.pesan.slice(-30).forEach(gelembung);
-    const pernah = ingat.pesan.length, akhir = ingat.pesan.findLast((p) => p.dari === "tamu" && !basaBasi(p.teks));
-    if (!pernah) gelembung({ dari: "mang", teks: "Oi, selamat datang di Studio! Mang Djarot nih, warga lokal. Tampang doang yang serem. Siapa namanya, bosku? Atau langsung tanya aja." });
-    else if (Date.now() - ingat.pesan.at(-1).w > 18e5) gelembung({ dari: "mang", teks: `Wih, ${ingat.nama || "bosku"} balik lagi! ` + (akhir ? `Terakhir, ${kapan(akhir.w)}, nanya "${pendek(akhir.teks)}". Mau lanjut, apa ada yang baru?` : "Mau dibantu apa?") });
+    const akhir = ingat.pesan.findLast((p) => p.dari === "tamu" && !basaBasi(p.teks));
+    if (!ingat.pesan.length) return ucap(`Oi, met ${bagianHari()}! Mang Djarot nih, warga lokal kampung sini. Tampang doang yang serem. Siapa namanya, bosku?`);
+    if (Date.now() - ingat.pesan.at(-1).w < 18e5) return ucap(`Nah, balik lagi ${ingat.nama || "bosku"}. Lanjut, mau ngobrolin apa?`);
+    ucap(`Wih, ${ingat.nama || "bosku"} balik lagi! ` + (akhir ? `Terakhir, ${kapan(akhir.w)}, kita ngobrolin "${pendek(akhir.teks)}". Mau lanjut, apa ada yang baru?` : "Mau ngobrolin apa kita?"));
   }
   async function buka() {
-    try { await muat(); } catch { tahu = null; }
-    if (!tahu) return;
-    kotak.hidden = false; tombol.setAttribute("aria-expanded", "true"); document.body.classList.add("ngobrol");
-    pilihan(); saran.hidden = false; sapa();
+    try { await muat(); } catch { return; }
+    mendarat();
+    warga.classList.add("ngobrol"); tombol.setAttribute("aria-expanded", "true");
+    ucapan.hidden = form.hidden = false;
+    sapa();
     if (matchMedia("(hover:hover)").matches) isian.focus();
   }
-  function tutup() { kotak.hidden = true; tombol.setAttribute("aria-expanded", "false"); document.body.classList.remove("ngobrol"); }
-  tombol.onclick = () => (kotak.hidden ? buka() : tutup());
-  $("tutupObrolan").onclick = () => { tutup(); tombol.focus(); };
-  kotak.onkeydown = (e) => { if (e.key === "Escape") { tutup(); tombol.focus(); } };
-  form.onsubmit = (e) => { e.preventDefault(); kirim(isian.value); };
-  // Melupakan butuh dua klik supaya tidak kepencet.
-  const lupa = $("lupakan");
-  let yakin;
-  lupa.onclick = () => {
-    clearTimeout(yakin);
-    if (!lupa.classList.contains("yakin")) { lupa.classList.add("yakin"); lupa.textContent = "Yakin? Klik lagi"; yakin = setTimeout(batal, 4000); return; }
-    batal(); ingat = { nama: "", pesan: [] };
-    try { localStorage.removeItem(KUNCI); } catch {}
-    ajak(); sapa(); saran.hidden = false;
-  };
-  const batal = () => { lupa.classList.remove("yakin"); lupa.textContent = "Lupakan obrolan"; };
-  const ajak = () => { $("ajakan").textContent = ingat.nama ? `Oi, ${ingat.nama}!` : "Tanya Mang Djarot"; };
+  function tutup() {
+    clearInterval(ketik);
+    warga.classList.remove("ngobrol", "bicara", "mikir"); tombol.setAttribute("aria-expanded", "false");
+    ucapan.hidden = form.hidden = true;
+  }
+  tombol.onclick = () => (form.hidden ? buka() : tutup());
+  $("dadah").onclick = () => { tutup(); tombol.focus({ preventScroll: true }); };
+  warga.onkeydown = (e) => { if (e.key === "Escape" && !form.hidden) { tutup(); tombol.focus({ preventScroll: true }); } };
+  form.onsubmit = (e) => { e.preventDefault(); bilang(isian.value); };
+  const ajak = () => { $("ajakan").textContent = ingat.nama ? `Oi, ${ingat.nama}!` : "Sini, ngobrol!"; };
   ajak();
-  if (AI) $("ketIngatan").textContent = "Dijawab AI, bisa keliru. Obrolan diingat di perangkat ini. Jangan tulis data pribadi.";
+  // Papan ketik HP menutupi bagian bawah layar; naikkan supaya tulisannya tetap kelihatan.
+  if (window.visualViewport) visualViewport.onresize = visualViewport.onscroll = () => {
+    const v = visualViewport;
+    warga.style.setProperty("--papan", (v.scale > 1.05 || form.hidden ? 0 : Math.max(0, Math.round(innerHeight - v.height - v.offsetTop))) + "px");
+  };
+
+  // ---- Jatuh dari ketinggian waktu halaman digeser ke bawah ----
+  let h = 0, laju = 0, jalan = 0, tadi = 0, yAkhir = scrollY, turun = 0, geserAkhir = 0;
+  function mendarat() {
+    cancelAnimationFrame(jalan); jalan = 0; h = laju = turun = 0;
+    warga.classList.remove("jatuh"); tombol.style.removeProperty("--h");
+  }
+  function jatuh(w) {
+    const dt = Math.min(.05, (w - tadi) / 1000); tadi = w;
+    laju = Math.min(laju + 2400 * dt, 1500);
+    h -= laju * dt;
+    // Selama masih digeser dia belum sampai tanah.
+    const tahan = innerHeight * .34;
+    if (h < tahan && w - geserAkhir < 140) { h = tahan; laju = 300; }
+    if (h <= 0) {
+      mendarat();
+      warga.classList.remove("mendarat"); void warga.offsetWidth; warga.classList.add("mendarat");
+      return;
+    }
+    tombol.style.setProperty("--h", h.toFixed(1) + "px");
+    jalan = requestAnimationFrame(jatuh);
+  }
+  addEventListener("scroll", () => {
+    const d = scrollY - yAkhir; yAkhir = scrollY;
+    if (pelan || !form.hidden) return;
+    if (d <= 0) { turun = 0; return; }
+    turun += d; geserAkhir = performance.now();
+    if (jalan || turun < 60) return;
+    h = innerHeight; laju = 0; tadi = performance.now();
+    warga.classList.remove("mendarat"); warga.classList.add("jatuh");
+    tombol.style.setProperty("--h", h + "px");
+    jalan = requestAnimationFrame(jatuh);
+  }, { passive: true });
 })();

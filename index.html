@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="gaya.css?26">
+<link rel="stylesheet" href="gaya.css?29">
 </head>
 <body>
 <script>{const j=new Date().getHours();document.body.classList.toggle("siang",j>=6&&j<18)}</script>
@@ -143,13 +143,24 @@
     </div>
   </dialog>
 </main>
-<button id="penjaga" type="button" aria-expanded="false" aria-controls="obrolan" aria-label="Tanya Mang Djarot">
-  <span id="ajakan">Tanya Mang Djarot</span>
-  <svg viewBox="0 0 150 146" aria-hidden="true"><g id="djarot">
-    <g class="lambai"><path fill="#b9794c" d="M4 146l2-42 5-24 18 2 0 26 8 38z"/><path fill="#c98a5e" d="M5 82l-3-20 5-2 4 10-1-22 6-1 4 19 2-21 6 1 0 21 6-12 5 3-6 26-9 8-12 0z"/><path fill="#24485e" d="M12 104l6 6 6-7 2 9-8 9-7-8zM12 126l14-3 1 4-14 3z"/></g>
-    <path fill="#22202e" d="M34 146l6-32 26-12 36 0 26 12 10 32z"/>
-    <path fill="#2f6fae" d="M26 146l8-32 24-11 6 43zM142 146l-10-32-24-11-4 43z"/><path fill="#8fd0ff" d="M58 103l4-1 6 44-4 0zM108 103l-4-1-4 44 4 0z"/>
-    <path fill="#ffd23f" d="M114 124l12-2 2 12-12 2z"/><path fill="#d62f20" d="M118 126l4-1 1 7-4 1z"/>
+<div id="warga">
+  <form id="tanya" hidden><input name="tulisan" maxlength="500" autocomplete="off" enterkeyhint="send" aria-label="Ngomong ke Mang Djarot" placeholder="Ngomong aja…"><button>Bilang</button></form>
+  <div id="ucapan" hidden><button id="dadah" type="button">Dadah</button><p><b>Mang Djarot</b><small>a.k.a. warga lokal</small></p><div id="omongan" aria-hidden="true"></div><div id="tautanUcapan"></div></div>
+  <div class="sr" id="suara" role="status"></div>
+  <button id="penjaga" type="button" aria-expanded="false" aria-controls="ucapan" aria-label="Ngobrol sama Mang Djarot">
+  <span id="ajakan">Sini, ngobrol!</span>
+  <svg viewBox="-6 0 166 304" aria-hidden="true"><path class="bayangan" fill="#0004" d="M30 296l30-6 50 0 28 6-26 8-56 0z"/>
+  <g class="debuKaki" fill="#e8dfc8"><path d="M20 300l-14-12 6-14 16 0 8 16z"/><path d="M130 300l16-10-4-16-16 0-8 14z"/><path d="M2 302l-12-6 2-10 12 0 6 10z"/><path d="M148 302l12-6-2-10-12 0-6 10z"/></g>
+  <g id="djarot">
+    <g class="kaki1"><path fill="#33528c" d="M48 194l36 0-4 50-4 44-26 0-2-46z"/><path fill="#c98a5e" d="M55 236l18-2-1 9-16 1zM52 286l22 0 2 8-26 1z"/><path fill="#cfe0ff" d="M53 234l22-2 0 3-21 2zM54 244l20-2 0 3-20 2z"/><path fill="#1f6658" d="M42 293l36-2 0 8-38 1z"/><path fill="#ffd23f" d="M50 286l6-1 5 8-7 0zM64 285l5 0-4 8-4 0z"/></g>
+    <g class="kaki2"><path fill="#2c4677" d="M82 194l38 0 2 48-2 46-26 0-6-44z"/><path fill="#c98a5e" d="M95 286l24 0 3 8-26 1z"/><path fill="#1f6658" d="M92 292l38-1 2 8-40 1z"/><path fill="#ffd23f" d="M100 286l6-1 6 8-7 0zM114 285l5 0-4 8-4 0z"/><path fill="#4a6cae" d="M106 216l14-2 1 16-14 2z"/></g>
+    <g class="tangan2"><path fill="#b9794c" d="M130 116l12 6 14 34-6 12-28 18-8-10 20-18-10-26z"/><path fill="#24485e" d="M140 134l8 3-3 6 4 5-9 2-4-8z"/><path fill="#c98a5e" d="M112 172l12 4 0 12-12 4-6-8z"/></g>
+    <path fill="#22202e" d="M36 134l8-22 24-10 36 0 24 10 8 22-6 64-88 0z"/>
+    <path fill="#f3f6f1" d="M70 152l28-1 0 5-28 1zM74 162l20-1 0 5-20 1z"/>
+    <path fill="#5c2b26" d="M44 188l80-1 0 11-80 1z"/><path fill="#ffc12e" d="M76 186l16 0 0 14-16 0z"/><path fill="none" stroke="#b9bdcb" stroke-width="3" d="M106 198l4 18 12 2 4-20"/>
+    <path fill="#2f6fae" d="M32 142l4-26 22-14 8 36-2 48-28 0zM138 142l-6-26-22-14-6 36 2 48 28 0z"/><path fill="#8fd0ff" d="M58 103l4-1 6 36-2 48-4 0 1-48zM110 103l-4-1-6 36 2 48 4 0-1-48z"/>
+    <path fill="#ffd23f" d="M114 128l12-2 2 12-12 2z"/><path fill="#d62f20" d="M118 130l4-1 1 7-4 1z"/><path fill="#1f5688" d="M40 152l18-1 0 14-17 1zM112 154l18-1 0 14-18 1z"/>
+    <g class="lambai"><path fill="#b9794c" d="M38 114l8 12-14 32-22 4-6-14 14-4z"/><path fill="#b9794c" d="M4 154l2-50 5-24 18 2 0 26 4 44-12 10z"/><path fill="#c98a5e" d="M5 82l-3-20 5-2 4 10-1-22 6-1 4 19 2-21 6 1 0 21 6-12 5 3-6 26-9 8-12 0z"/><path fill="#24485e" d="M12 104l6 6 6-7 2 9-8 9-7-8zM12 126l14-3 1 4-14 3z"/></g>
     <path fill="#a8693f" d="M68 82l32 0 1 20-17 13-17-13z"/>
     <path fill="none" stroke="#ffc12e" stroke-width="4.5" stroke-linejoin="round" d="M64 100l8 18 12 7 12-7 8-18"/><path fill="#ffc12e" d="M78 122l12 0 3 8-9 8-9-8z"/><path fill="#b9770e" d="M83 126l3 0 0 7-3 0z"/>
     <path fill="#c98a5e" d="M50 40l68-2 4 28-10 24-18 13-20 0-18-13-9-23zM40 56l11-4 3 20-10-2zM118 50l11 4-5 16-9 2z"/>
@@ -164,19 +175,13 @@
     <path fill="#d62f20" d="M46 44l3-24 16-14 36-1 16 13 4 24-36-5z"/><path fill="#a81f14" d="M46 44l1-9 37-6 36 5 1 8-37-5zM44 40l-14-8 2 12-8 8 15 0 9-6z"/>
     <path fill="#fff" d="M62 18l5-1 1 5-5 1zM80 10l5 0 0 5-5 0zM99 16l5 1-1 5-5-1zM72 24l4-1 1 4-4 1zM91 23l4 1-1 4-4-1zM56 28l4-1 0 4-4 1zM109 27l4 1-1 4-4-1z"/>
   </g></svg>
-</button>
-<section id="obrolan" role="dialog" aria-labelledby="namaPenjaga" hidden>
-  <header><svg viewBox="30 0 108 108" aria-hidden="true"><use href="#djarot"/></svg><div><h2 id="namaPenjaga">Mang Djarot</h2><small>a.k.a. warga lokal</small></div><button id="tutupObrolan" type="button">Tutup</button></header>
-  <div id="isiObrolan" role="log" aria-live="polite" tabindex="0" aria-label="Isi obrolan"></div>
-  <div id="saranTanya"></div>
-  <form id="tanya"><input name="tulisan" maxlength="500" autocomplete="off" aria-label="Tulis pertanyaan" placeholder="Tulis pertanyaan"><button>Kirim</button></form>
-  <p><span id="ketIngatan">Obrolan diingat di perangkat ini saja. Jangan tulis data pribadi.</span> <button id="lupakan" type="button">Lupakan obrolan</button></p>
-</section>
+  </button>
+</div>
 <script src="project.js?12"></script>
 <script src="studio.js?18"></script>
 <script src="peta.js?5"></script>
 <script src="dino.js?2"></script>
 <script src="dukung.js?2"></script>
-<script src="asisten/asisten.js?7" data-ai="https://mang-djarot.asisten-server.workers.dev"></script>
+<script src="asisten/asisten.js?8" data-ai="https://mang-djarot.asisten-server.workers.dev"></script>
 </body>
 </html>

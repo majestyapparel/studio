@@ -248,40 +248,60 @@ html{scroll-behavior:smooth}
 .surat,.dukung #kabarSaran{width:88%}.surat{padding:22px 20px 24px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* Mang Djarot: penjaga Studio di pojok kanan bawah, dan kotak obrolannya */
-#penjaga{position:fixed;z-index:20;right:24px;bottom:0;display:flex;align-items:flex-end;gap:10px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--tinta);cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 3px 4px #0006)}
-#penjaga svg{display:block;width:124px;transform:translateY(12px);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
-#penjaga:is(:hover,:focus-visible) svg,.ngobrol #penjaga svg{transform:none}
-#ajakan{margin-bottom:34px;padding:9px 20px 9px 16px;background:var(--kertas);clip-path:polygon(0 4%,93% 0,94% 58%,100% 84%,92% 82%,92% 100%,2% 96%)}
-.ngobrol #ajakan{display:none}
-/* Didekati: kacamatanya turun dan tangannya melambai */
-.kacamata{transition:transform .3s cubic-bezier(.3,1.5,.5,1)}#penjaga:is(:hover,:focus-visible) .kacamata,.ngobrol #penjaga .kacamata{transform:translateY(11px)}
-.lambai{transform-origin:22px 120px}#penjaga:is(:hover,:focus-visible) .lambai{animation:lambai .35s ease-in-out infinite alternate}
-@keyframes lambai{from{transform:rotate(-9deg)}to{transform:rotate(10deg)}}
+/* Mang Djarot: warga lokal yang berdiri di pojok kanan bawah. Diajak ngobrol langsung, bukan lewat kotak chat */
+#warga{--tinggi:220px;--papan:0px;position:fixed;z-index:20;right:20px;bottom:var(--papan);color:var(--tinta)}
+#penjaga{position:relative;display:block;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:translateY(calc(-1*var(--h,0px)))}
+#penjaga svg{display:block;height:var(--tinggi);width:auto;overflow:visible;transition:height .3s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 3px 3px #0004)}
+#ajakan{position:absolute;right:88%;bottom:66%;width:max-content;padding:9px 20px 9px 16px;background:var(--kertas);font-weight:600;clip-path:polygon(0 4%,93% 0,94% 58%,100% 84%,92% 82%,92% 100%,2% 96%);transition:opacity .2s}
+.ngobrol #ajakan,.jatuh #ajakan{clip-path:inset(50%)}
+/* Sesudah mendarat dia tidak menutupi peta dengan ajakan, kecuali didekati */
+.mendarat #penjaga:not(:hover,:focus-visible) #ajakan{clip-path:inset(50%)}
 .mulut{transform-box:fill-box;transform-origin:50% 0}.bicara .mulut{animation:bicara .2s ease-in-out infinite alternate}
 @keyframes bicara{to{transform:scaleY(.35)}}
-#obrolan{position:fixed;z-index:19;right:24px;bottom:132px;display:flex;flex-direction:column;width:380px;height:min(560px,calc(100svh - 156px));background:var(--kertas);color:var(--tinta);box-shadow:0 14px 34px #0008;transform-origin:88% 100%;animation:buka .2s ease-out}
-#obrolan[hidden],#saranTanya[hidden]{display:none}
-#obrolan header{display:flex;align-items:center;gap:12px;padding:10px 14px 0 14px;background:#ffd23f}
-#obrolan header svg{width:62px;height:62px;flex:none}#obrolan header div{flex:1;padding-bottom:10px}
-#obrolan h2{margin:0;font-size:24px;line-height:1.1;color:#5c2b26}#obrolan small{font-size:15px;font-weight:600;text-transform:uppercase}
-#obrolan button{font:inherit;font-weight:600;border:0;cursor:pointer;background:#5c2b26;color:var(--kertas);min-height:44px;padding:8px 16px}
-#obrolan :focus-visible{outline-color:#d62f20;outline-offset:2px}
-#isiObrolan{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:16px}
-.kata{max-width:86%;padding:10px 14px;font-size:17px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
-.kata.mang{align-self:flex-start;background:#dfe9f7}.kata.tamu{align-self:flex-end;background:#1f6658;color:#fff}
-.kata a{display:block;width:fit-content;margin-top:8px;padding:8px 14px;background:#5c2b26;color:var(--kertas);font-weight:600;text-decoration:none}
-.mikir{animation:kelip 1s infinite}
-#saranTanya{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px}
-#obrolan #saranTanya button{min-height:40px;padding:6px 12px;background:none;border:2px solid #5c2b26;color:#5c2b26;font-size:16px}
-#tanya{display:flex;gap:8px;padding:0 16px}
-#tanya input{flex:1;min-width:0;font:inherit;color:inherit;padding:8px 12px;border:2px solid #5c2b26;border-radius:0;background:#fff}
-#tanya ::placeholder{color:#5d6b66;opacity:1}
-#obrolan p{margin:0;padding:8px 16px 12px;font-size:14px;line-height:1.35}
-#obrolan #lupakan{min-height:0;padding:4px 0;background:none;color:#8a2016;font-size:14px;text-decoration:underline}
+.kacamata{transition:transform .3s cubic-bezier(.3,1.5,.5,1)}#penjaga:is(:hover,:focus-visible) .kacamata,.ngobrol .kacamata{transform:translateY(11px)}
+.lambai{transform-origin:40px 122px}.tangan2{transform-origin:134px 122px}.kaki1{transform-origin:66px 196px}.kaki2{transform-origin:102px 196px}
+#warga:not(.ngobrol) #penjaga:is(:hover,:focus-visible) .lambai{animation:lambai .35s ease-in-out infinite alternate}
+@keyframes lambai{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+.bicara .lambai{animation:lambai .6s ease-in-out infinite alternate}
+/* Jatuh: tangan dan kaki melambai panik, lalu mendarat gepeng berdebu */
+#djarot{transform-origin:84px 298px}
+.jatuh #djarot{transform-origin:84px 150px;animation:oleng .5s ease-in-out infinite alternate}
+.jatuh .lambai{animation:kepakKiri .16s ease-in-out infinite alternate}.jatuh .tangan2{animation:kepakKanan .16s ease-in-out infinite alternate}
+.jatuh .kaki1{animation:tendang .2s ease-in-out infinite alternate}.jatuh .kaki2{animation:tendang .2s ease-in-out infinite alternate-reverse}
+.jatuh .mulut{transform:scaleY(1.5)}.jatuh .kacamata{transform:translateY(-12px) rotate(-5deg)}.jatuh .bayangan{opacity:0}
+@keyframes oleng{from{transform:rotate(-13deg)}to{transform:rotate(11deg)}}
+@keyframes kepakKiri{from{transform:rotate(-18deg)}to{transform:rotate(26deg)}}
+@keyframes kepakKanan{from{transform:rotate(-105deg)}to{transform:rotate(-60deg)}}
+@keyframes tendang{from{transform:rotate(-17deg)}to{transform:rotate(15deg)}}
+.mendarat #djarot{animation:mendarat .6s}
+@keyframes mendarat{0%{transform:scale(1.3,.5)}35%{transform:scale(.9,1.1)}60%{transform:scale(1.07,.94)}100%{transform:none}}
+.debuKaki{opacity:0;transform-origin:75px 300px}.mendarat .debuKaki{animation:debuKaki .6s ease-out}
+@keyframes debuKaki{0%{opacity:1;transform:scale(.6,.7)}100%{opacity:0;transform:scale(1.7,1.5)}}
+/* Ngobrol: ucapannya keluar dari mulutnya, ucapan pengunjung ditulis di balon hijau */
+#warga.ngobrol{--tinggi:340px}
+#ucapan,#tanya{position:absolute;filter:drop-shadow(0 6px 8px #0005)}#ucapan[hidden],#tanya[hidden]{display:none}
+#ucapan::before,#tanya::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--kertas);clip-path:polygon(1% 3%,40% 0,99% 2%,100% 50%,98.6% 98%,55% 100%,0 97%,1% 48%)}
+#ucapan{right:196px;bottom:214px;width:min(440px,calc(100vw - 260px));padding:18px 26px 22px;animation:muncul .25s cubic-bezier(.3,1.5,.5,1);transform-origin:100% 84%}
+#ucapan::after{content:"";position:absolute;right:-32px;bottom:22px;width:36px;height:26px;background:var(--kertas);clip-path:polygon(0 0,100% 62%,0 100%)}
+@keyframes muncul{from{transform:scale(.4);opacity:0}}
+#ucapan p{margin:0 90px 8px 0;line-height:1.15;color:#5c2b26}#ucapan b{display:block;font-size:20px}#ucapan small{font-size:14px;font-weight:600;text-transform:uppercase}
+#omongan{max-height:min(260px,38vh);overflow-y:auto;font-size:21px;line-height:1.4;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
+.mikir #omongan{animation:kelip 1s infinite}
+#ucapan a{display:inline-block;margin-top:12px;padding:9px 16px;background:#5c2b26;color:var(--kertas);font-weight:600;text-decoration:none}
+#dadah{position:absolute;right:18px;top:14px;min-height:44px;padding:6px 10px;border:0;background:none;font:inherit;font-weight:600;color:#8a2016;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#tanya{right:206px;bottom:54px;display:flex;align-items:center;gap:6px;width:min(400px,calc(100vw - 270px));padding:8px 12px 8px 20px;animation:muncul .25s .1s cubic-bezier(.3,1.5,.5,1) backwards;transform-origin:20% 100%}
+#tanya::before{background:#0f3f36}
+#tanya::after{content:"";position:absolute;left:44px;top:calc(100% - 3px);width:30px;height:26px;background:#0f3f36;clip-path:polygon(0 0,100% 0,20% 100%)}
+#tanya input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:20px;font-weight:600;color:#fff;background:none;border:0;outline:0}
+#tanya ::placeholder{color:#cfe6dd;opacity:1}#tanya:focus-within{outline:3px solid #ffd23f;outline-offset:3px}
+#tanya button{min-height:44px;padding:6px 14px;border:0;background:#ffd23f;color:var(--tinta);font:inherit;font-weight:600;cursor:pointer}
+#warga :focus-visible:not(input){outline-color:#d62f20;outline-offset:2px}
 @media(max-width:759px){
-#penjaga{right:10px}#penjaga svg{width:92px}#ajakan{margin-bottom:24px;font-size:16px;padding:7px 16px 7px 12px;animation:ajak 7s both}
+#warga{--tinggi:150px;right:6px}#warga.ngobrol{--tinggi:210px}
+#ajakan{font-size:16px;padding:7px 16px 7px 12px;animation:ajak 7s both}
 @keyframes ajak{0%,8%{opacity:0;transform:translateY(12px)}14%,90%{opacity:1;transform:none}100%{opacity:0;visibility:hidden}}
-.ngobrol #penjaga{display:none}
-#obrolan{left:0;right:0;bottom:0;width:auto;height:min(600px,86svh);height:min(600px,86dvh)}
+#ucapan{right:4px;bottom:232px;width:calc(100vw - 20px);padding:16px 20px 18px;transform-origin:84% 100%}
+#ucapan::after{right:44px;bottom:-22px;width:28px;height:26px;clip-path:polygon(0 0,100% 0,60% 100%)}
+#omongan{font-size:19px;max-height:34vh}
+#tanya{right:118px;bottom:44px;width:calc(100vw - 134px);padding:6px 8px 6px 14px}#tanya input{font-size:18px}#tanya button{padding:6px 10px}
 }
